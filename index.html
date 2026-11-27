@@ -799,7 +799,7 @@ setMod("D");
 <script>
 {
 const $=id=>document.getElementById(id);
-const VERSION="2026.11.27-2359";
+const VERSION="2026.11.28-0044";
 const KC="optima-cfg-v1",KS="optima-sess-v1",KQ="optima-queue-v1",DAY=864e5;
 const ld=(k,d=null)=>{try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}};
 const sv=(k,v)=>{try{v==null?localStorage.removeItem(k):localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
@@ -878,9 +878,9 @@ function showConfig(dk){
   screen(`<h1>Configuration du restaurant</h1><p class="amut">Ces réglages restent sur cette tablette. Les mots de passe ne sont jamais enregistrés en clair.</p>
   <form id="fCfg" autocomplete="off"><div class="agrid">
    <div><h2>Restaurant</h2>
-    <label class="fld"><span>Nom du restaurant</span><input id="cNom" placeholder="Saint-Gratien" required></label>
-    <label class="fld"><span>Numéro</span><input id="cNum" inputmode="numeric" placeholder="429" required></label>
-    <label class="fld"><span>Adresse qui reçoit les fichiers Excel</span><input id="cTo" type="email" placeholder="0429@net.mcdonalds.fr" required></label>
+    <label class="fld"><span>Nom du restaurant</span><input id="cNom" placeholder="Nom du restaurant" required></label>
+    <label class="fld"><span>Numéro du restaurant</span><input id="cNum" inputmode="numeric" placeholder="Numéro du restaurant" required></label>
+    <label class="fld"><span>Adresse mail du restaurant (reçoit les fichiers Excel)</span><input id="cTo" type="email" placeholder="Adresse mail du restaurant" required></label>
     <label class="fld"><span>Managers (un prénom par ligne)</span><textarea id="cMgr" rows="6" placeholder="Prénom 1&#10;Prénom 2"></textarea></label></div>
    <div><h2>Compte admin (directeur)</h2>
     <label class="fld"><span>Identifiant</span><input id="sAu" autocapitalize="none" spellcheck="false" required></label>
@@ -955,9 +955,9 @@ function settings(){
   const c=cfg(),r=c.resto||{};
   dlgShow(`<h2>Réglages du restaurant</h2><form id="fSet" autocomplete="off"><div class="agrid">
    <div><label class="fld"><span>Nom du restaurant</span><input id="eNom" value="${esc(r.nom)}" required></label>
-    <label class="fld"><span>Numéro</span><input id="eNum" value="${esc(r.num)}" required></label>
-    <label class="fld"><span>Adresse qui reçoit les fichiers Excel</span><input id="eTo" type="email" value="${esc(r.to)}" required></label>
-    <label class="fld"><span>Adresse du script d'envoi (Google)</span><input id="eUrl" value="${esc(c.url)}" placeholder="https://script.google.com/macros/s/…/exec" spellcheck="false"></label></div>
+    <label class="fld"><span>Numéro du restaurant</span><input id="eNum" value="${esc(r.num)}" required></label>
+    <label class="fld"><span>Adresse mail du restaurant (reçoit les fichiers Excel)</span><input id="eTo" type="email" value="${esc(r.to)}" required></label>
+    <label class="fld"><span>Adresse du script d'envoi (facultatif)</span><input id="eUrl" value="${esc(c.url)}" placeholder="Laisser vide : adresse Optima par défaut" spellcheck="false"></label></div>
    <div><label class="fld"><span>Managers (un prénom par ligne)</span><textarea id="eMgr" rows="9">${esc((c.managers||[]).join("\n"))}</textarea></label></div>
   </div><div class="aerr" id="eErr"></div>
   <div class="acts"><button class="btn" type="button" id="eTest">Tester l'envoi</button><button class="btn" type="button" data-x>Annuler</button><button class="btn ok" type="submit">Enregistrer</button></div></form>`);
@@ -965,7 +965,7 @@ function settings(){
   $("fSet").addEventListener("submit",e=>{e.preventDefault();sv(KC,read());closeMenu();P&&P.refresh();flush()});
   $("eTest").addEventListener("click",async()=>{
     const c2=read(),err=$("eErr");sv(KC,c2);
-    if(!c2.url)return err.textContent="Renseigne d'abord l'adresse du script d'envoi.";
+    if(!sURL(c2))return err.textContent="Aucune adresse de script d'envoi n'est disponible.";
     err.textContent="Envoi du mail de test…";
     const x=xlsx([{name:"Test",w:[30,30],rows:[[{v:"Optima – test d'envoi",s:2}],["Restaurant",`${c2.resto.nom} (${c2.resto.num})`],["Date",dhm(Date.now())]]}]);
     const res=await post({id:"test-"+Date.now(),to:c2.resto.to,subject:`Optima – test d'envoi – ${c2.resto.nom}`,body:"Si tu reçois ce mail avec le fichier joint, l'envoi automatique d'Optima fonctionne.",name:"Test Optima.xlsx",b64:b64(x)});
@@ -1068,24 +1068,25 @@ function closeService({svc,mgr,W,lines,s}){
   const body=`Pertes ${svc} du ${dLong} – ${r.nom||""} (${r.num||""})\nClôturé par ${mgr} le ${dhm(now)}.\n\nPertes vides : ${e(s.vides)}\nPertes complètes : ${e(s.completes)}\nTotal : ${e(s.vides+s.completes)} (${nb.toLocaleString("fr-FR")} articles)\nDLC suivies pendant le service : ${J.length}\n\nLe détail et le journal des DLC sont dans le fichier Excel joint.\n— Optima`;
   const it={id,to:r.to,subject:`Optima – Pertes ${svc} du ${dmy(W.day)} – ${r.nom||""}`,body,name,b64:b64(bytes),t:now};
   enqueue(it);
-  const msg=!r.to?"Aucune adresse de réception n'est réglée : le fichier est gardé en attente. Demande à l'admin de la renseigner.":!c.url?"Le fichier Excel est prêt et gardé en attente : l'envoi automatique n'est pas encore configuré (Réglages du restaurant).":navigator.onLine?`Le fichier Excel part maintenant à ${r.to}.`:`Pas de connexion : le fichier Excel partira automatiquement à ${r.to} dès que le wifi revient.`;
+  const msg=!r.to?"Aucune adresse de réception n'est réglée : le fichier est gardé en attente. Demande à l'admin de la renseigner.":!sURL(c)?"Le fichier Excel est prêt et gardé en attente : l'envoi automatique n'est pas encore configuré.":navigator.onLine?`Le fichier Excel part maintenant à ${r.to}.`:`Pas de connexion : le fichier Excel partira automatiquement à ${r.to} dès que le wifi revient.`;
   return {id,name,b64:it.b64,msg};
 }
 
 /* ---------- file d'envoi ---------- */
 const Q=()=>ld(KQ,[]);
+const sURL=c=>(c&&c.url)||(DATA&&DATA.u)||"";
 function enqueue(it){const q=Q();q.push(it);sv(KQ,q);stUI();setTimeout(flush,300)}
-function why(){const c=cfg();return !c.url?"envoi automatique pas encore configuré":!navigator.onLine?"pas de connexion":"nouvel essai automatique toutes les minutes"}
+function why(){const c=cfg();return !sURL(c)?"envoi automatique pas encore configuré":!navigator.onLine?"pas de connexion":"nouvel essai automatique toutes les minutes"}
 async function post(it){
   try{
-    const r=await fetch(cfg().url,{method:"POST",body:JSON.stringify({token:DATA&&DATA.t,id:it.id,to:it.to,subject:it.subject,body:it.body,filename:it.name,b64:it.b64})});
+    const r=await fetch(sURL(cfg()),{method:"POST",body:JSON.stringify({token:DATA&&DATA.t,id:it.id,to:it.to,subject:it.subject,body:it.body,filename:it.name,b64:it.b64})});
     const j=await r.json();return j&&j.ok?{ok:true}:{ok:false,err:(j&&j.err)||"refusé par le script"};
   }catch(x){return {ok:false,err:"pas de réponse du script (connexion ou adresse du script)"}}
 }
 let busy=false;
 async function flush(force){
   if(busy||!DATA)return stUI();const c=cfg();
-  if(!c.url||!Q().length||(!navigator.onLine&&!force))return stUI();
+  if(!sURL(c)||!Q().length||(!navigator.onLine&&!force))return stUI();
   busy=true;
   for(const it of Q()){
     if(!it.to)continue;
