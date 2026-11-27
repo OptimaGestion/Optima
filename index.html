@@ -1,0 +1,1142 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#124429">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="robots" content="noindex,nofollow">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<title>Optima</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE professional back-office tool, calm and exact, usable in a rush
+   IDEA a clean restaurant management terminal: white surfaces, one green, yellow only for "en cours"
+   PICTURE the product grid itself, with single-ink line pictograms
+   COLOUR white and light grey ground, deep green #1b5e3b, ink #1d2420, yellow #ffbc0d accent
+   TYPE Inter, tabular figures for every number
+   LAYOUT white top bar (cost left, clôtures right), tabs, toolbar (search, categories, undo, journal), 3/2/1 column grid */
+:root{color-scheme:light;--bg:#f3f4f2;--card:#fff;--ink:#1d2420;--mut:#66706a;--line:#dde2de;--g:#1b5e3b;--gd:#124429;--gl:#eaf3ed;--y:#ffbc0d}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;background:var(--bg);color:var(--ink)}
+body{font:16px/1.4 Inter,system-ui,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
+button,input{font:inherit;color:inherit}
+button{border:0;background:none;cursor:pointer;touch-action:manipulation}
+button:focus-visible,input:focus-visible{outline:3px solid var(--y);outline-offset:2px}
+.num{font-variant-numeric:tabular-nums;white-space:nowrap}
+.bar{background:var(--card);border-bottom:1px solid var(--line);position:sticky;top:0;z-index:5}
+.in{max-width:1400px;margin:0 auto;padding-inline:max(16px,2.5vw)}
+.top{display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap;padding-block:14px}
+.left{display:flex;align-items:center;gap:18px;flex-wrap:wrap}
+.cost{background:var(--g);color:#fff;border-radius:12px;padding:10px 20px 11px;min-width:250px}
+.cost small{display:block;font-size:13px;opacity:.85}
+.cost strong{display:block;font-size:clamp(28px,3.4vw,36px);line-height:1.1;font-weight:700;letter-spacing:-.02em}
+.cost .sp{font-size:13px;opacity:.85}
+.pulse{animation:pulse .4s ease-out}
+@keyframes pulse{40%{color:var(--y)}}
+.meta b{display:block;font-size:20px;letter-spacing:-.01em}
+.meta span{color:var(--mut);font-size:14px}
+.dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--y);margin-right:6px;vertical-align:1px}
+.clos{display:flex;gap:10px;flex-wrap:wrap}
+.clo{white-space:nowrap;min-height:56px;padding:0 22px;border-radius:12px;border:1.5px solid var(--g);color:var(--g);font-weight:600;font-size:16px;background:#fff}
+.clo.now{background:var(--g);color:#fff}
+.clo.now::after{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--y);margin-left:10px;vertical-align:1px}
+.clo:active{transform:scale(.98)}
+.tabs{display:grid;grid-template-columns:1fr 1fr 1fr;gap:0;border:1.5px solid var(--g);border-radius:12px;overflow:hidden;margin-bottom:14px}
+.tab{min-height:52px;font-weight:600;font-size:17px;color:var(--mut);background:#fff}
+.tab+.tab{border-left:1.5px solid var(--g)}
+.tab span{font-weight:500;font-size:14px;margin-left:8px}
+.tab.on{background:var(--g);color:#fff}
+.tools{display:flex;gap:10px;align-items:center;flex-wrap:wrap;padding-bottom:14px}
+.srch{flex:1 1 240px;max-width:360px;position:relative}
+.srch svg{position:absolute;left:14px;top:50%;translate:0 -50%;color:var(--mut)}
+.srch input{width:100%;height:48px;border:1px solid var(--line);border-radius:10px;padding:0 14px 0 42px;font-size:16px;background:var(--bg)}
+.chips{display:flex;gap:6px;overflow-x:auto;flex:1 1 300px;scrollbar-width:none}
+.chip{flex:none;height:40px;padding:0 14px;border-radius:20px;border:1px solid var(--line);font-size:14px;font-weight:500;color:var(--mut);background:#fff}
+.chip.on{border-color:var(--g);background:var(--gl);color:var(--gd)}
+.tool{height:48px;padding:0 16px;border-radius:10px;border:1px solid var(--line);font-size:14px;font-weight:600;background:#fff;color:var(--ink);white-space:nowrap}
+.tool{overflow:hidden;text-overflow:ellipsis}
+.tool:disabled{opacity:.45;cursor:default}
+.tool svg{vertical-align:-4px;margin-right:6px}
+main{padding-block:18px 28px}
+.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.tile{display:grid;grid-template-columns:48px minmax(0,1fr) auto auto auto;align-items:center;gap:12px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 12px}
+.tile.has{border-color:var(--g);box-shadow:inset 4px 0 0 var(--g);background:#f7fbf8}
+.ic{width:48px;height:48px;border-radius:10px;background:var(--gl);color:var(--g);padding:7px;display:block}
+.nm b{display:block;font-weight:600;font-size:16px;line-height:1.2}
+.nm span{display:block;font-size:13px;color:var(--mut)}
+.q{font-size:24px;font-weight:700;min-width:2ch;text-align:right;color:#b3bab5}
+.has .q{color:var(--gd)}
+.mi,.pl{width:52px;height:52px;border-radius:10px;font-size:26px;font-weight:500;line-height:1;display:grid;place-items:center}
+.mi{border:1.5px solid var(--line);color:var(--ink);background:#fff}
+.pl{background:var(--g);color:#fff}
+.mi:active,.pl:active{transform:scale(.94)}
+.pl:active{background:var(--gd)}
+.empty{grid-column:1/-1;text-align:center;color:var(--mut);padding:40px 0}
+.note{color:var(--mut);font-size:13px;margin-top:18px}
+.ov{position:fixed;inset:0;background:rgba(18,30,24,.45);display:none;place-items:center;padding:16px;z-index:10}
+.ov.on{display:grid}
+.dlg{background:#fff;border-radius:16px;width:100%;max-width:760px;max-height:90vh;overflow:auto;padding:24px}
+.dlg h2{margin:0;font-size:28px;letter-spacing:-.02em;line-height:1.1}
+.dlg p{margin:6px 0 16px;color:var(--mut)}
+.scroll{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th{text-align:left;color:var(--mut);font-weight:500;font-size:13px;border-bottom:1px solid var(--line);padding:8px}
+td{border-bottom:1px solid #eef0ee;padding:9px 8px}
+.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+tfoot td{font-weight:700;border:0;border-top:1.5px solid var(--ink);font-size:16px}
+.acts{display:flex;gap:10px;justify-content:flex-end;flex-wrap:wrap;margin-top:20px}
+.btn{min-height:52px;padding:0 22px;border-radius:12px;font-weight:600;border:1.5px solid var(--line);background:#fff}
+.btn.ok{background:var(--g);border-color:var(--g);color:#fff}
+.plus{color:var(--g);font-weight:600}.moins{color:#b4402a;font-weight:600}
+.mgrs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:6px}
+.mgr{min-height:64px;border-radius:12px;border:1.5px solid var(--line);background:#fff;font-size:18px;font-weight:600}
+.mgr:active,.mgr:hover{border-color:var(--g);background:var(--gl);color:var(--gd)}
+.who{color:var(--gd)}
+.lnk{color:var(--g);font-weight:600;text-decoration:underline;padding:4px 6px;margin-left:4px}
+@media(max-width:640px){.mgrs{grid-template-columns:repeat(2,minmax(0,1fr))}}
+[hidden]{display:none!important}
+.kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-bottom:12px}
+.kpi{background:#fff;border:1px solid var(--line);border-radius:12px;padding:14px 16px}
+.kpi small{display:block;color:var(--mut);font-size:13px}
+.kpi b{display:block;font-size:24px;letter-spacing:-.02em;line-height:1.2;margin:2px 0}
+.kpi span{font-size:13px;color:var(--mut)}
+.panel{background:#fff;border:1px solid var(--line);border-radius:12px;padding:16px 18px;margin-bottom:12px}
+.panel h3{margin:0 0 12px;font-size:17px}
+.days{display:grid;gap:8px}
+.day{display:grid;grid-template-columns:96px minmax(0,1fr) 84px;align-items:center;gap:12px;font-size:14px}
+.trk{display:flex;height:22px;background:var(--bg);border-radius:6px;overflow:hidden}
+.trk i{display:block}
+.bo{background:#6aa580}.bc{background:var(--gd)}
+.leg{display:flex;gap:18px;font-size:13px;color:var(--mut);margin-top:12px}
+.leg i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:6px}
+.hf{display:flex;gap:6px;margin-bottom:10px}
+.hrow{cursor:pointer}
+.hrow:hover td{background:var(--gl)}
+.hint{color:var(--mut);font-size:13px;margin:10px 0 0}
+@media(max-width:900px){.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:640px){.day{grid-template-columns:72px minmax(0,1fr) 70px;gap:8px}.kpi b{font-size:20px}}
+@media(max-width:1100px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:640px){.bar{position:static}.tile{grid-template-columns:40px minmax(0,1fr) auto auto auto;gap:8px;padding:8px 10px}.ic{width:40px;height:40px;padding:5px}.mi,.pl{width:46px;height:46px}.q{font-size:20px}.nm .num{white-space:normal}.tool{flex:1}.chips{flex:1 1 100%}.grid{grid-template-columns:minmax(0,1fr)}.left,.cost,.clos{flex:1 1 100%}.clo{flex:1}.tab span{display:block;margin:0}.srch{max-width:none}th,td{padding:6px 4px}table{font-size:14px}}
+@media(prefers-reduced-motion:reduce){.pulse{animation:none}}
+:root{--r:#c8102e;--rd:#8f0b21;--rl:#fdecee}
+.nav{background:var(--gd);color:#fff}
+.nav .in{display:flex;align-items:center;gap:12px 16px;flex-wrap:wrap;padding-block:10px}
+.brand{font-weight:700;font-size:19px;letter-spacing:-.01em}
+.brand span{color:var(--y)}
+.mods{display:flex;gap:4px;background:rgba(255,255,255,.12);padding:4px;border-radius:12px}
+.mod{min-height:46px;padding:0 26px;border-radius:9px;font-weight:600;font-size:16px;color:#fff}
+.mod.on{background:#fff;color:var(--gd)}
+.sp1{flex:1}
+.bdg{display:inline-grid;place-items:center;min-width:24px;height:24px;padding:0 7px;border-radius:12px;background:var(--r);color:#fff;font-size:13px;font-weight:700;margin-left:8px;vertical-align:1px}
+.nav .bdg{animation:dbl 1s steps(2,start) infinite}
+@keyframes dbl{50%{opacity:.35}}
+.snd{min-height:42px;padding:0 14px;border-radius:10px;border:1px solid rgba(255,255,255,.4);color:#fff;font-size:14px;font-weight:600}
+.snd.off{background:var(--y);border-color:var(--y);color:var(--ink)}
+.clk{font-size:22px;font-weight:700;letter-spacing:-.01em}
+.stat{background:var(--g);color:#fff;border-radius:12px;padding:10px 20px 11px;min-width:280px}
+.stat small{display:block;font-size:13px;opacity:.85}
+.stat strong{display:block;font-size:clamp(24px,3vw,32px);line-height:1.15;font-weight:700;letter-spacing:-.02em}
+.stat .sp{font-size:13px;opacity:.9}
+.stat.al{background:var(--r)}
+.dtabs{display:flex;border:1.5px solid var(--g);border-radius:12px;overflow-x:auto;margin-bottom:14px;scrollbar-width:none;background:#fff}
+.dtab{flex:1 0 auto;min-height:52px;padding:0 16px;font-weight:600;font-size:16px;color:var(--mut);white-space:nowrap}
+.dtab+.dtab{border-left:1.5px solid var(--g)}
+.dtab.on{background:var(--g);color:#fff}
+.dtab .num{font-weight:500;font-size:14px}
+.dgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.sec{grid-column:1/-1;font-size:13px;font-weight:600;color:var(--mut);text-transform:uppercase;letter-spacing:.05em;margin:8px 2px 0}
+.dc{display:grid;grid-template-columns:48px minmax(0,1fr);gap:10px 12px;align-items:center;background:#fff;border:1px solid var(--line);border-radius:12px;padding:12px}
+.dt{grid-column:1/-1;display:flex;align-items:flex-end;gap:16px;border-top:1px solid #eef0ee;padding-top:10px;min-height:58px}
+.tm small,.cd small{display:block;font-size:12px;color:var(--mut);margin-bottom:2px}
+.tm b{font-size:15px;font-weight:600}
+.cd{margin-left:auto;text-align:right}
+.cd span{display:block;font-size:26px;font-weight:700;line-height:1;letter-spacing:-.02em}
+.mt{color:var(--mut);font-size:14px;align-self:center}
+.da{grid-column:1/-1;display:flex;gap:8px}
+.go{flex:1;min-height:54px;border-radius:10px;background:var(--g);color:#fff;font-weight:600;font-size:16px}
+.opt{min-height:54px;padding:0 18px;border-radius:10px;border:1.5px solid var(--line);background:#fff;font-weight:600;font-size:15px}
+.opt.w{flex:1}
+.go:active,.opt:active{transform:scale(.98)}
+.dc.none .go{background:#fff;color:var(--g);border:1.5px solid var(--g)}
+.dc.ok{border-color:var(--g);box-shadow:inset 4px 0 0 var(--g)}
+.dc.ok .cd span{color:var(--gd)}
+.dc.tp{border-color:var(--y);box-shadow:inset 4px 0 0 var(--y)}
+.dc.rd{border-color:var(--g);box-shadow:inset 4px 0 0 var(--g);background:var(--gl)}
+.dc.rd .cd span{color:var(--gd)}
+.dc.al{border-color:var(--r);background:var(--rl);box-shadow:inset 4px 0 0 var(--r)}
+.dc.al .cd span{color:var(--r)}
+.dc.al .ic{background:#fff;color:var(--r)}
+.dc.al .go{background:var(--r)}
+.dc.ex{border-color:var(--r);background:var(--r);color:#fff;animation:dex 1.2s steps(2,start) infinite}
+@keyframes dex{50%{background:var(--rl);color:var(--rd)}}
+.dc.ex .nm span,.dc.ex .tm small,.dc.ex .cd small{color:inherit;opacity:.85}
+.dc.ex .ic{background:rgba(255,255,255,.22);color:inherit}
+.dc.ex .dt{border-color:rgba(255,255,255,.3)}
+.dc.ex .go{background:#fff;color:var(--r)}
+.dc.ex .opt{background:transparent;border-color:currentColor;color:inherit}
+.olist{display:grid;gap:10px}
+.ob{display:grid;text-align:left;gap:2px;padding:12px 18px;width:100%}
+.ob span{font-weight:400;font-size:14px;color:var(--mut)}
+.lbl{display:block;color:var(--mut);font-size:13px;margin-top:2px}
+.fixb{font-size:44px;font-weight:700;letter-spacing:-.02em;line-height:1.1}
+.stp{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px;margin:16px 0 4px}
+.stp .btn{padding:0}
+.hf{flex-wrap:wrap}
+.toast{position:fixed;left:50%;bottom:20px;translate:-50% 0;width:max-content;max-width:calc(100vw - 32px);background:var(--ink);color:#fff;border-radius:12px;padding:8px 8px 8px 18px;display:flex;gap:12px;align-items:center;z-index:12;box-shadow:0 8px 24px rgba(0,0,0,.2);font-size:15px}
+.toast button{color:var(--y);font-weight:700;min-height:44px;padding:0 12px}
+@media(max-width:1100px){.dgrid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:640px){.dgrid{grid-template-columns:minmax(0,1fr)}.stat{flex:1 1 100%}.stp{grid-template-columns:repeat(3,minmax(0,1fr))}.mod{padding:0 16px}.sp1{display:none}}
+@media(prefers-reduced-motion:reduce){.dc.ex,.nav .bdg{animation:none}}
+#auth{position:fixed;inset:0;z-index:100;background:var(--bg);display:grid;place-items:center;padding:24px 16px;overflow:auto}
+#auth[hidden]{display:none}
+.acard{background:#fff;border:1px solid var(--line);border-radius:16px;width:100%;max-width:440px;padding:28px}
+.acard.wide{max-width:760px}
+.abrand{display:inline-block;background:var(--gd);color:#fff;padding:8px 14px;border-radius:10px;font-weight:700;font-size:18px}
+.abrand span{color:var(--y)}
+.acard h1{margin:18px 0 4px;font-size:30px;letter-spacing:-.02em;line-height:1.1}
+.amut{color:var(--mut);margin:4px 0 8px}
+.agrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px 24px}
+.agrid h2{font-size:18px;margin:16px 0 0}
+.fld{display:block;margin-top:14px}
+.fld span{display:block;font-size:14px;font-weight:600;margin-bottom:6px}
+.fld input{width:100%;height:52px;border:1px solid #c9d0cb;border-radius:10px;padding:0 14px;font-size:17px;background:#fff}
+.chk{display:flex;align-items:center;gap:10px;margin-top:12px;font-size:15px;color:var(--mut);min-height:32px}
+.chk input{width:22px;height:22px;accent-color:var(--g)}
+.abtn{width:100%;min-height:56px;margin-top:18px;border-radius:12px;background:var(--g);color:#fff;font-weight:700;font-size:17px}
+.abtn.sec{background:#fff;color:var(--ink);border:1.5px solid var(--line)}
+.aerr{color:#b4402a;font-weight:600;margin-top:12px;min-height:1.4em}
+.aok{color:var(--gd);font-weight:600;margin-top:12px}
+.aalert{background:#fdecea;color:#8f2a17;border-radius:10px;padding:10px 14px;font-weight:600;margin:12px 0 0}
+.usr{min-height:42px;padding:0 14px;border-radius:10px;border:1px solid rgba(255,255,255,.4);color:#fff;font-size:14px;font-weight:600}
+.usr[hidden]{display:none}
+@media(max-width:640px){.agrid{grid-template-columns:minmax(0,1fr)}.acard{padding:22px}}
+.top>.left{flex:1 1 480px}
+.clo{padding:0 18px}
+.sst{display:block;color:#b4402a;font-size:13px;font-weight:600;margin-top:2px}
+.bn{background:#3d5566}
+.fld textarea{width:100%;border:1px solid #c9d0cb;border-radius:10px;padding:10px 14px;font:inherit;font-size:16px;background:#fff;resize:vertical}
+.upd{position:fixed;left:50%;bottom:16px;translate:-50% 0;z-index:90;display:flex;align-items:center;gap:14px;background:var(--ink);color:#fff;border-radius:14px;padding:10px 12px 10px 18px;box-shadow:0 6px 24px rgba(0,0,0,.25);max-width:calc(100% - 32px)}
+.upd[hidden]{display:none}
+.upd button{min-height:44px;padding:0 16px;border-radius:10px;background:var(--y);color:var(--ink);font-weight:700}
+</style>
+</head>
+<body>
+<div id="auth" role="dialog" aria-modal="true" aria-label="Connexion"><div class="acard" id="acard"></div></div>
+<div class="upd" id="upd" role="status" hidden><span>Nouvelle version d'Optima disponible.</span><button id="updB">Mettre à jour</button></div>
+<div class="ov" id="aov"><div class="dlg" id="adlg" role="dialog" aria-modal="true"></div></div>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+<symbol id="i-burger" viewBox="0 0 48 48"><g fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M8 21c0-7 7-12 16-12s16 5 16 12z"/><path d="M7 26c3 0 3 2 6 2s3-2 6-2 3 2 6 2 3-2 6-2 3 2 6 2"/><path d="M9 32h30"/><path d="M9 36h30v1a4 4 0 0 1-4 4H13a4 4 0 0 1-4-4z"/><path d="M18 15h.01M25 13h.01M30 16h.01"/></g></symbol>
+<symbol id="i-steak" viewBox="0 0 48 48"><g fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="24" cy="24" rx="17" ry="11"/><path d="M14 20l5 8M21 16l7 12M29 16l5 8"/></g></symbol>
+<symbol id="i-nugget" viewBox="0 0 48 48"><g fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 27c-2-8 4-15 12-15 5 0 7 3 12 3 6 0 9 5 7 11-2 7-9 11-16 11S11 34 9 27z"/><path d="M20 27h.01M28 24h.01M24 31h.01"/></g></symbol>
+<symbol id="i-frites" viewBox="0 0 48 48"><g fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M16 20l-2-12M21 20V6M27 20l1-13M32 20l3-10"/><path d="M11 20h26l-4 21H15z"/></g></symbol>
+<symbol id="i-pain" viewBox="0 0 48 48"><g fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M7 29c0-9 8-16 17-16s17 7 17 16z"/><path d="M8 34h32"/><path d="M17 21h.01M24 18h.01M31 22h.01"/></g></symbol>
+<symbol id="i-fromage" viewBox="0 0 48 48"><g fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 12a3 3 0 0 1 3-3h24a3 3 0 0 1 3 3v17L29 39H12a3 3 0 0 1-3-3z"/><path d="M39 29h-7a3 3 0 0 0-3 3v7"/><circle cx="19" cy="19" r="2.5"/><circle cx="20" cy="30" r="1.5"/></g></symbol>
+<symbol id="i-bacon" viewBox="0 0 48 48"><g fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 18c6-6 10 4 16-2s10 4 16-2l5 9c-6 6-10-4-16 2s-10-4-16 2z"/><path d="M9 22.5c5-4 9 3 14-1s9 3 14-1"/></g></symbol>
+<symbol id="i-salade" viewBox="0 0 48 48"><g fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M24 42C9 34 8 18 18 7c4 6 14 4 18 13 4 9-2 17-12 22z"/><path d="M24 42c-2-10 0-20 7-28M22 30l-6-4M24 22l-5-4"/></g></symbol>
+<symbol id="i-poisson" viewBox="0 0 48 48"><g fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 24c6-9 19-11 28-4l9-6v20l-9-6C24 35 11 33 5 24z"/><path d="M13 22h.01M21 18c2 4 2 8 0 12"/></g></symbol>
+<symbol id="i-poulet" viewBox="0 0 48 48"><g fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M29 7c8 0 13 6 12 13-1 8-9 12-15 10l-8 8c1 3-1 6-3.5 6S11 43 11 41c-2 0-4-1.5-4-3.5S9 34 12 35l8-8c-2-6 2-20 9-20z"/></g></symbol>
+<symbol id="i-oeuf" viewBox="0 0 48 48"><g fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M8 28c-2-8 4-15 12-15 3 0 5 2 9 1 8-2 13 4 11 11-2 8-10 11-17 10-7 0-13-1-15-7z"/><circle cx="24" cy="25" r="6"/></g></symbol>
+<symbol id="i-sauce" viewBox="0 0 48 48"><g fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 5h8l3 8H17z"/><rect x="15" y="13" width="18" height="30" rx="6"/><path d="M19 24h10M19 30h10"/></g></symbol>
+<symbol id="i-boisson" viewBox="0 0 48 48"><g fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M27 10l5-7"/><path d="M10 12h28M13 16h22l-3 27H16z"/><path d="M14.5 26h19"/></g></symbol>
+<symbol id="i-glace" viewBox="0 0 48 48"><g fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 25c0-4 3-6 6-6 0-5 4-8 7-8s6 3 6 7c3 0 6 2 6 7z"/><path d="M12 25h25l-3 17H15z"/><path d="M18 20c3 2 9 2 12-1"/></g></symbol>
+<symbol id="i-muffin" viewBox="0 0 48 48"><g fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="24" cy="21" rx="16" ry="8"/><path d="M8 21v9c0 5 7 9 16 9s16-4 16-9v-9"/><path d="M8 29c0 5 7 8 16 8s16-3 16-8"/></g></symbol>
+<symbol id="i-boite" viewBox="0 0 48 48"><g fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M8 16l16-8 16 8v18l-16 8-16-8z"/><path d="M8 16l16 8 16-8M24 24v18"/></g></symbol>
+<symbol id="i-jouet" viewBox="0 0 48 48"><g fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M24 6l5 11 12 1-9 8 3 12-11-6-11 6 3-12-9-8 12-1z"/></g></symbol>
+<symbol id="i-reset" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 4v5h5"/></g></symbol>
+<symbol id="i-loupe" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M16.5 16.5L21 21"/></g></symbol>
+<symbol id="i-undo" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 14L4 9l5-5"/><path d="M4 9h11a5 5 0 0 1 0 10h-3"/></g></symbol>
+<symbol id="i-list" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M9 6h11M9 12h11M9 18h11M4 6h.01M4 12h.01M4 18h.01"/></g></symbol>
+</svg>
+
+<nav class="nav">
+  <div class="in">
+    <div class="brand">Optima<span>.</span></div>
+    <div class="mods" role="tablist">
+      <button class="mod" data-m="P" role="tab">Pertes</button>
+      <button class="mod on" data-m="D" role="tab">DLC<span class="bdg num" id="navB" hidden></span></button>
+    </div>
+    <div class="sp1"></div>
+    <button class="snd off" id="snd">Touchez l'écran pour activer le son</button>
+    <span class="clk num" id="clk"></span>
+    <button class="usr" id="usr" hidden></button>
+  </div>
+</nav>
+<div id="modP" hidden>
+<header class="bar">
+  <div class="in top">
+    <div class="left">
+      <div class="cost" aria-live="polite">
+        <small>Coût des pertes du service</small>
+        <strong class="num" id="tot">0,00 €</strong>
+        <div class="sp num" id="split">Vides 0,00 € · Complètes 0,00 €</div>
+      </div>
+      <div class="meta"><b>Saisie des pertes</b><span id="when"></span><span class="sst" id="sendSt" hidden></span></div>
+    </div>
+    <div class="clos">
+      <button class="clo" id="cloOpen" data-s="Open">Clôturer Open</button>
+      <button class="clo" id="cloClose" data-s="Close">Clôturer Close</button>
+      <button class="clo" id="cloNuit" data-s="Nuit" hidden>Clôturer Nuit</button>
+    </div>
+  </div>
+  <div class="in">
+    <div class="tabs" role="tablist">
+      <button class="tab on" data-t="vides" role="tab">Pertes vides<span class="num" id="cV"></span></button>
+      <button class="tab" data-t="completes" role="tab">Pertes complètes<span class="num" id="cC"></span></button>
+      <button class="tab" data-t="hist" role="tab">Historique<span class="num" id="cH"></span></button>
+    </div>
+    <div class="tools" id="tools">
+      <label class="srch"><svg width="20" height="20" aria-hidden="true"><use href="#i-loupe"/></svg><input id="q" type="search" placeholder="Produit, WRIN ou code" autocomplete="off"></label>
+      <div class="chips" id="chips"></div>
+      <button class="tool" id="undo" disabled><svg width="18" height="18" aria-hidden="true"><use href="#i-undo"/></svg><span id="undoL">Annuler</span></button>
+      <button class="tool" id="jrn"><svg width="18" height="18" aria-hidden="true"><use href="#i-list"/></svg>Journal <span class="num" id="jn"></span></button>
+    </div>
+  </div>
+</header>
+
+<main class="in">
+  <div class="grid" id="grid"></div>
+  <div id="hv" hidden></div>
+  <p class="note" id="mnote" hidden>Listes et prix NP6 du 27/11/2026 : 162 pertes vides (prix par unité d'usage) et 210 pertes complètes (coût sur place). Bascule Open / Close à 15h, à confirmer.</p>
+</main>
+</div>
+<div id="modD">
+<header class="bar">
+  <div class="in top">
+    <div class="left">
+      <div class="stat" id="dStat"><small id="dS1">Traçabilité DLC</small><strong id="dS2">Tout est à jour</strong><div class="sp" id="dS3"></div></div>
+      <div class="meta"><b>Traçabilité des DLC</b><span id="dNext"></span></div>
+    </div>
+  </div>
+  <div class="in">
+    <div class="dtabs" id="dTabs" role="tablist"></div>
+    <div class="tools" id="dTools"><label class="srch"><svg width="20" height="20" aria-hidden="true"><use href="#i-loupe"/></svg><input id="dQ" type="search" placeholder="Rechercher un produit" autocomplete="off"></label><button class="tool" id="dReset"><svg width="18" height="18" aria-hidden="true"><use href="#i-reset"/></svg>Tout réinitialiser</button></div>
+  </div>
+</header>
+<main class="in">
+  <div class="dgrid" id="dGrid"></div>
+  <div id="dView" hidden></div>
+  <p class="note" id="dNote"></p>
+</main>
+</div>
+<div class="ov" id="dov"><div class="dlg" id="ddlg" role="dialog" aria-modal="true"></div></div>
+<div class="toast" id="dToast" role="status" hidden></div>
+
+<div class="ov" id="ov"><div class="dlg" id="dlg" role="dialog" aria-modal="true"></div></div>
+
+<script>
+window.initPertes=function(D){
+const VIDES=D.v;
+const COMPLETES=D.c;
+const LIST={vides:VIDES,completes:COMPLETES},LBL={vides:"Vide",completes:"Complète"};
+const K="optima-pertes-v1";
+const IDX={vides:new Map(VIDES.map(p=>[p.w,p])),completes:new Map(COMPLETES.map(p=>[p.w,p]))};
+const UNIT={PC:"pièce",KG:"kg",TR:"tranche",L:"litre",LT:"litre",LI:"litre",FE:"feuille"};
+const fq=(q,p)=>q&&p.s?q.toLocaleString("fr-FR",{minimumFractionDigits:1,maximumFractionDigits:1}):String(q);
+const nf=x=>x.toLocaleString("fr-FR",{maximumFractionDigits:1});
+const pr=p=>p.p==null?"prix à venir":eur(p.p);
+const $=id=>document.getElementById(id);
+const grid=$("grid"),ov=$("ov"),dlg=$("dlg");
+const eur=x=>x.toLocaleString("fr-FR",{style:"currency",currency:"EUR"});
+const hm=t=>new Date(t).toLocaleTimeString("fr-FR",{hour:"2-digit",minute:"2-digit"});
+const norm=s=>s.normalize("NFD").replace(/[̀-ͯ]/g,"").toLowerCase();
+const esc=x=>String(x).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+let st={counts:{},log:[],seen:false,hist:[],histSeed:false};
+try{st=Object.assign(st,JSON.parse(localStorage.getItem(K)||"{}"))}catch(e){}
+const save=()=>{try{localStorage.setItem(K,JSON.stringify(st))}catch(e){}};
+let tab="vides",cat="Tous",query="";
+const service=()=>OPT.service().svc;
+const prod=k=>{const i=k.indexOf(":"),t=k.slice(0,i);return {t,p:IDX[t]?IDX[t].get(k.slice(i+1)):null}};
+for(const k of Object.keys(st.counts))if(!prod(k).p)delete st.counts[k];
+st.log=st.log.filter(l=>prod(l.k).p);
+const lim=Date.now()-14*864e5;for(const h of st.hist)if(h.f&&new Date(h.date).getTime()<lim){delete h.f}
+st.hist=st.hist.filter(h=>new Date(h.date).getTime()>Date.now()-120*864e5);
+
+function lines(){
+  return Object.keys(st.counts).filter(k=>st.counts[k]>0).map(k=>{const {t,p}=prod(k);return {k,t,p,q:st.counts[k],c:st.counts[k]*(p.p||0)}})
+    .sort((a,b)=>a.t===b.t?LIST[a.t].indexOf(a.p)-LIST[b.t].indexOf(b.p):a.t==="vides"?-1:1);
+}
+function sums(){const s={vides:0,completes:0,nv:0,nc:0};for(const l of lines()){s[l.t]+=l.c;l.t==="vides"?s.nv+=l.q:s.nc+=l.q}return s}
+
+function renderChips(){
+  const cats=["Tous",...new Set(LIST[tab].map(p=>p.c))];
+  if(!cats.includes(cat))cat="Tous";
+  $("chips").innerHTML=cats.map(c=>`<button class="chip${c===cat?" on":""}" data-c="${c}">${c}</button>`).join("");
+}
+function renderGrid(){
+  const qn=norm(query.trim());
+  const items=LIST[tab].map((p,i)=>({p,i})).filter(({p})=>(cat==="Tous"||p.c===cat)&&(!qn||norm(p.n).includes(qn)||p.w.includes(qn)));
+  grid.innerHTML=items.length?items.map(({p,i})=>{
+    const k=tab+":"+p.w,q=st.counts[k]||0;
+    return `<div class="tile${q?" has":""}" data-k="${k}">
+      <svg class="ic" viewBox="0 0 48 48" aria-hidden="true"><use href="#i-${p.i}"/></svg>
+      <div class="nm"><b>${p.n}</b><span>${tab==="vides"?"WRIN":"Code"} ${p.w} · ${UNIT[p.u]||p.u}${p.p==null?"":" · "+eur(p.p)}</span></div>
+      <output class="q num">${fq(q,p)}</output>
+      <button class="mi" data-k="${k}" data-d="-1" aria-label="Retirer : ${p.n}">−</button>
+      <button class="pl" data-k="${k}" data-d="1" aria-label="Ajouter : ${p.n}">+</button>
+    </div>`}).join(""):`<div class="empty">Aucun produit ne correspond à « ${query.replace(/[&<>"']/g,"")} ».</div>`;
+}
+function renderHead(pulse){
+  const s=sums(),SV0=OPT.service(),svc=SV0.svc;
+  const t=$("tot");t.textContent=eur(s.vides+s.completes);
+  if(pulse){t.classList.remove("pulse");void t.offsetWidth;t.classList.add("pulse")}
+  $("split").textContent="Vides "+eur(s.vides)+" · Complètes "+eur(s.completes);
+  const d=new Date().toLocaleDateString("fr-FR",{weekday:"long",day:"numeric",month:"long"});
+  $("when").innerHTML=SV0.open?`<i class="dot"></i>${svc} en cours · ${d}`:`Restaurant fermé · dernier service : ${svc} · ${d}`;
+  $("cV").textContent=s.nv?`${nf(s.nv)} · ${eur(s.vides)}`:"";
+  $("cC").textContent=s.nc?`${nf(s.nc)} · ${eur(s.completes)}`:"";
+  $("cH").textContent=st.hist.length?`${st.hist.length} clôture${st.hist.length>1?"s":""}`:"";
+  const SV=OPT.service();for(const b of document.querySelectorAll(".clo"))b.classList.toggle("now",b.dataset.s===svc);
+  $("cloNuit").hidden=!SV.hasNuit;
+  for(const b of document.querySelectorAll(".tab")){const on=b.dataset.t===tab;b.classList.toggle("on",on);b.setAttribute("aria-selected",on)}
+  const last=st.log[st.log.length-1];
+  $("undo").disabled=!last;
+  $("undoL").textContent=last?`Annuler : ${last.d>0?"+1":"−1"} ${prod(last.k).p.n}`:"Annuler";
+  $("jn").textContent=st.log.length?`(${st.log.length})`:"";
+}
+function change(k,d,log=true){
+  const P=prod(k).p,cur=st.counts[k]||0,q=Math.max(0,Math.round((cur+d*(P.s||1))*10)/10);
+  if(q===cur)return;
+  if(q)st.counts[k]=q;else delete st.counts[k];
+  if(log)st.log.push({k,d,t:Date.now()});
+  save();
+  const tile=grid.querySelector(`.tile[data-k="${k}"]`);
+  if(tile){tile.querySelector(".q").textContent=fq(q,P);tile.classList.toggle("has",q>0)}
+  renderHead(true);
+}
+
+grid.addEventListener("click",e=>{const b=e.target.closest("button[data-d]");if(b)change(b.dataset.k,+b.dataset.d)});
+for(const b of document.querySelectorAll(".tab"))b.addEventListener("click",()=>{
+  tab=b.dataset.t;const h=tab==="hist";
+  $("tools").hidden=h;grid.hidden=h;$("hv").hidden=!h;$("mnote").hidden=h;
+  if(h)renderHist();else{cat="Tous";renderChips();renderGrid()}
+  renderHead();window.scrollTo({top:0});
+});
+$("chips").addEventListener("click",e=>{const b=e.target.closest(".chip");if(!b)return;cat=b.dataset.c;renderChips();renderGrid()});
+$("q").addEventListener("input",e=>{query=e.target.value;renderGrid()});
+$("undo").addEventListener("click",()=>{const l=st.log.pop();if(!l)return;change(l.k,-l.d,false);save();renderHead()});
+
+function close(){ov.classList.remove("on")}
+ov.addEventListener("click",e=>{if(e.target===ov)close()});
+document.addEventListener("keydown",e=>{if(e.key==="Escape")close()});
+function show(html){dlg.innerHTML=html;for(const b of dlg.querySelectorAll("[data-x]"))b.addEventListener("click",close);ov.classList.add("on")}
+
+$("jrn").addEventListener("click",()=>{
+  const L=[...st.log].reverse();
+  show(`<h2>Journal du service</h2><p>${L.length?L.length+" saisies depuis la dernière clôture, la plus récente en haut.":"Aucune saisie depuis la dernière clôture."}</p>
+  ${L.length?`<div class="scroll"><table><thead><tr><th>Heure</th><th>Produit</th><th>Type</th><th class="n">Action</th></tr></thead><tbody>
+  ${L.map(l=>{const {t,p}=prod(l.k);return `<tr><td class="num">${hm(l.t)}</td><td>${p.n}</td><td>${LBL[t]}</td><td class="n ${l.d>0?"plus":"moins"}">${l.d>0?"+1":"−1"}</td></tr>`}).join("")}
+  </tbody></table></div>`:""}<div class="acts"><button class="btn ok" data-x>Fermer</button></div>`);
+});
+
+const MGR=()=>OPT.cfg().managers||[];
+function openClo(svc){
+  const M=MGR();
+  if(!M.length){show(`<h2>Clôturer ${svc}</h2><p>Aucun manager n'est enregistré. L'admin doit les ajouter dans Réglages du restaurant (bouton en haut à droite).</p><div class="acts"><button class="btn ok" data-x>Fermer</button></div>`);return}
+  show(`<h2>Clôturer ${svc}</h2><p>Qui clôture ? Sélectionne ton nom.</p>
+  <div class="mgrs">${M.map(m=>`<button class="mgr" data-m="${esc(m)}">${esc(m)}</button>`).join("")}</div>
+  <div class="acts"><button class="btn" data-x>Annuler</button></div>`);
+  for(const b of dlg.querySelectorAll(".mgr"))b.addEventListener("click",()=>recap(svc,b.dataset.m));
+}
+function recap(svc,mgr){
+  const L=lines(),s=sums(),tot=s.vides+s.completes;
+  const W=OPT.windowOf(svc),d=W.day.toLocaleDateString("fr-FR",{weekday:"long",day:"numeric",month:"long"});
+  show(`<h2>Clôturer ${svc}</h2><p>${svc} du ${d} · clôturé par <b class="who">${esc(mgr)}</b> <button class="lnk" id="dChg">Changer</button></p>
+  ${L.length?"":`<p>Aucune perte saisie pendant ce service. Le fichier part quand même, avec 0 perte et le journal des DLC.</p>`}
+  <div class="scroll"><table><thead><tr><th>Produit</th><th>WRIN / code</th><th>Type</th><th class="n">Qté</th><th class="n">Coût</th></tr></thead>
+  <tbody>${L.map(l=>`<tr><td>${l.p.n}</td><td class="num">${l.p.w}</td><td>${LBL[l.t]}</td><td class="n">${fq(l.q,l.p)}${l.p.s?" "+(UNIT[l.p.u]||""):""}</td><td class="n">${l.p.p==null?"–":eur(l.c)}</td></tr>`).join("")}</tbody>
+  <tfoot><tr><td colspan="3">Total · vides ${eur(s.vides)} · complètes ${eur(s.completes)}</td><td class="n">${nf(s.nv+s.nc)}</td><td class="n">${eur(tot)}</td></tr></tfoot></table></div>
+  <div class="acts"><button class="btn" data-x>Annuler</button><button class="btn ok" id="dOk">Valider et envoyer</button></div>`);
+  $("dChg").addEventListener("click",()=>openClo(svc));
+  $("dOk").addEventListener("click",()=>{
+    const R=OPT.closeService({svc,mgr,W,lines:L,s});
+    st.hist.push({id:R.id,svc,mgr,date:new Date().toISOString(),sd:W.day.toISOString(),f:R.b64,fn:R.name,sent:false,lines:L.map(l=>({n:l.p.n,w:l.p.w,t:l.t,u:l.p.u,q:l.q,c:l.c}))});
+    st.counts={};st.log=[];save();renderGrid();renderHead();
+    show(`<h2>${svc} clôturé</h2><p>Clôture faite par <b class="who">${esc(mgr)}</b> : ${nf(s.nv+s.nc)} articles perdus pour ${eur(tot)}. Les compteurs et le journal sont remis à zéro.</p>
+    <p>${esc(R.msg)}</p>
+    <div class="acts"><button class="btn ok" data-x>Fermer</button></div>`);
+  });
+}
+for(const b of document.querySelectorAll(".clo"))b.addEventListener("click",()=>openClo(b.dataset.s));
+
+const fmtD=t=>new Date(t).toLocaleDateString("fr-FR",{weekday:"short",day:"2-digit",month:"2-digit"});
+const sumH=h=>{const r={v:0,c:0,n:0};for(const l of h.lines){l.t==="vides"?r.v+=l.c:r.c+=l.c;r.n+=l.q}return r};
+let hf="Tous";
+const hv=$("hv");
+function renderHist(){
+  const all=[...st.hist].sort((a,b)=>b.date.localeCompare(a.date));
+  const since=Date.now()-7*864e5,wk=all.filter(h=>new Date(h.date).getTime()>=since);
+  let tot=0,to=0,tc=0,tn=0,no=0,nc=0,nn=0;const agg={};
+  for(const h of wk){const r=sumH(h),t=r.v+r.c;tot+=t;if(h.svc==="Open"){to+=t;no++}else if(h.svc==="Nuit"){tn+=t;nn++}else{tc+=t;nc++}
+    for(const l of h.lines){const a=agg[l.n]||(agg[l.n]={n:l.n,q:0,c:0});a.q+=l.q;a.c+=l.c}}
+  const A=Object.values(agg),topQ=A.sort((a,b)=>b.q-a.q)[0],topC=[...A].sort((a,b)=>b.c-a.c)[0];
+  const days=[];for(let d=6;d>=0;d--){const x=new Date();x.setHours(0,0,0,0);x.setDate(x.getDate()-d);const y=x.getTime()+864e5;
+    let o=0,c=0,n=0;for(const h of all){const t=new Date(h.sd||h.date).getTime();if(t>=x.getTime()&&t<y){const r=sumH(h),v=r.v+r.c;h.svc==="Open"?o+=v:h.svc==="Nuit"?n+=v:c+=v}}days.push({x,o,c,n})}
+  const mx=Math.max(...days.map(d=>d.o+d.c+d.n),0.01);
+  const F=all.filter(h=>hf==="Tous"||h.svc===hf);
+  hv.innerHTML=`<div class="kpis">
+    <div class="kpi"><small>Pertes sur 7 jours</small><b class="num">${eur(tot)}</b><span>${wk.length} service${wk.length>1?"s":""} clôturé${wk.length>1?"s":""}</span></div>
+    <div class="kpi"><small>Moyenne par service</small><b class="num">${eur(wk.length?tot/wk.length:0)}</b><span>Open ${eur(no?to/no:0)} · Close ${eur(nc?tc/nc:0)}${nn?" · Nuit "+eur(tn/nn):""}</span></div>
+    <div class="kpi"><small>Le plus perdu en quantité</small><b>${topQ?topQ.n:"–"}</b><span class="num">${topQ?nf(topQ.q)+" unités · "+eur(topQ.c):""}</span></div>
+    <div class="kpi"><small>Le plus coûteux</small><b>${topC?topC.n:"–"}</b><span class="num">${topC?eur(topC.c)+" sur 7 jours":""}</span></div>
+  </div>
+  <div class="panel"><h3>Coût des pertes par jour</h3><div class="days">${days.map(d=>`<div class="day"><span class="num">${fmtD(d.x)}</span><div class="trk"><i class="bo" style="width:${d.o/mx*100}%"></i><i class="bc" style="width:${d.c/mx*100}%"></i><i class="bn" style="width:${d.n/mx*100}%"></i></div><span class="n num">${eur(d.o+d.c+d.n)}</span></div>`).join("")}</div>
+  <div class="leg"><span><i style="background:#6aa580"></i>Open</span><span><i style="background:var(--gd)"></i>Close</span><span><i style="background:#3d5566"></i>Nuit</span></div></div>
+  <div class="panel"><h3>Clôtures</h3><div class="hf">${["Tous","Open","Close","Nuit"].map(f=>`<button class="chip${f===hf?" on":""}" data-f="${f}">${f}</button>`).join("")}</div>
+  <div class="scroll"><table><thead><tr><th>Date</th><th>Service</th><th>Manager</th><th class="n">Articles</th><th class="n">Vides</th><th class="n">Complètes</th><th class="n">Total</th><th>Envoi</th></tr></thead>
+  <tbody>${F.length?F.map(h=>{const r=sumH(h);return `<tr class="hrow" data-id="${h.id}"><td class="num">${fmtD(h.date)} · ${hm(h.date)}</td><td>${h.svc}</td><td>${esc(h.mgr)}</td><td class="n">${nf(r.n)}</td><td class="n">${eur(r.v)}</td><td class="n">${eur(r.c)}</td><td class="n"><b>${eur(r.v+r.c)}</b></td><td>${h.sent?"Envoyé":`<span class="moins">En attente</span>`}</td></tr>`}).join(""):`<tr><td colspan="8">Aucune clôture pour l'instant.</td></tr>`}</tbody></table></div>
+  <p class="hint">Touche une ligne pour voir le détail et renvoyer ou partager le fichier Excel. L'historique est gardé 120 jours sur la tablette ; les fichiers Excel, 14 jours.</p></div>`;
+}
+hv.addEventListener("click",e=>{
+  const f=e.target.closest("[data-f]");if(f){hf=f.dataset.f;renderHist();return}
+  const r=e.target.closest(".hrow");if(!r)return;
+  const h=st.hist.find(x=>x.id===r.dataset.id);if(!h)return;
+  const s=sumH(h),d=new Date(h.date).toLocaleDateString("fr-FR",{weekday:"long",day:"numeric",month:"long"});
+  const L=[...h.lines].sort((a,b)=>a.t===b.t?b.c-a.c:a.t==="vides"?-1:1);
+  show(`<h2>${h.svc} du ${h.sd?new Date(h.sd).toLocaleDateString("fr-FR",{weekday:"long",day:"numeric",month:"long"}):d}</h2><p>Clôturé par <b class="who">${esc(h.mgr)}</b> le ${fmtD(h.date)} à ${hm(h.date)} · ${h.sent?"fichier envoyé":"envoi en attente"}</p>
+  <div class="scroll"><table><thead><tr><th>Produit</th><th>WRIN / code</th><th>Type</th><th class="n">Qté</th><th class="n">Coût</th></tr></thead>
+  <tbody>${L.map(l=>`<tr><td>${esc(l.n)}</td><td class="num">${l.w}</td><td>${LBL[l.t]}</td><td class="n">${nf(l.q)}</td><td class="n">${eur(l.c)}</td></tr>`).join("")}</tbody>
+  <tfoot><tr><td colspan="3">Total · vides ${eur(s.v)} · complètes ${eur(s.c)}</td><td class="n">${nf(s.n)}</td><td class="n">${eur(s.v+s.c)}</td></tr></tfoot></table></div>
+  <div class="acts">${h.f?`<button class="btn" id="hSh">Partager le fichier</button><button class="btn" id="hDl">Télécharger</button>`:""}${h.f&&h.sent?`<button class="btn" id="hRe">Renvoyer par mail</button>`:""}<button class="btn ok" data-x>Fermer</button></div>`);
+  if(h.f){$("hSh").addEventListener("click",()=>OPT.share(h.f,h.fn));$("hDl").addEventListener("click",()=>OPT.download(h.f,h.fn))}
+  if($("hRe"))$("hRe").addEventListener("click",()=>{OPT.resend(h);close()});
+});
+save();renderChips();renderGrid();renderHead();
+setInterval(()=>renderHead(),60000);
+function markSent(id,ok){const h=st.hist.find(x=>x.id===id);if(h){h.sent=ok;save()}if(!hv.hidden)renderHist()}
+return {refresh:()=>{renderHead();if(!hv.hidden)renderHist()},markSent};
+};
+</script>
+<script>
+{
+const $=id=>document.getElementById(id);
+const M=6e4,H=36e5,AL=5*M,BEEP=30e3;
+const pd=s=>{let m=0;s.replace(/(\d+(?:,\d+)?)\s*(j|h|min)/g,(_,v,u)=>{v=+v.replace(",",".");m+=u==="j"?v*1440:u==="h"?v*60:v;return _});const r=/h\s*(\d+)$/.exec(s);if(r)m+=+r[1];return Math.round(m*M)};
+const L=(n,d,i,x,q)=>({n,d,i,x,q,ms:pd(d)});
+const G=o=>Object.assign(o,{g:"DLC"});
+const T=(n,d,a)=>({n,d,i:"muffin",t:1,a,g:"Tempering (décongélation)",ms:pd(d)});
+const LISTS={
+LIGNE:[
+  L("Salade Mac","3 h","salade"),
+  L("Salade Batavia","3 h","salade"),
+  L("Tomates","4 h","salade"),
+  L("Oignons frais","3 h","salade"),
+  L("Oignons frits","4 h","salade"),
+  L("Oignons Reg","4 h","salade"),
+  L("Cornichons","24 h","salade"),
+  L("Bacon strips","12 h","bacon"),
+  L("Bacon long","12 h","bacon"),
+  L("Cheddar orange","2 h","fromage"),
+  L("Cheddar blanc","2 h","fromage"),
+  L("Sauce Ranch","24 h","sauce","En FIFO"),
+  L("Ketchup","24 h","sauce","En distributeur"),
+  L("Moutarde","24 h","sauce","En distributeur"),
+  L("Sauce Maple","72 h","sauce","À timer sur la cartouche"),
+  L("Fromage Beaufort","3 h","fromage"),
+  L("Fromage Raclette","3 h","fromage"),
+  L("Sauce Beaufort","12 h","sauce")
+],
+FP:[
+  L("Croques assemblés","6 h","pain","À timer sur le plateau"),
+  L("Jambon croque","24 h","steak","Sachet cellophane"),
+  L("Bacon strips","48 h","bacon"),
+  L("Bacon long","48 h","bacon",null,1),
+  L("Seau d'oignons Reg","24 h","salade","À timer sur le seau"),
+  L("Oignons frais","16 h","salade","Sachet cellophane",1),
+  L("Oignons Reg","24 h","salade","En shakers, à timer sur les shakers"),
+  L("Oignons frits","3 j","salade","Sachet cellophane"),
+  L("Salade Mac","8 h","salade","En cambro",1),
+  L("Salade Batavia","8 h","salade","En cambro"),
+  L("Base salade Caesar","8 h","salade"),
+  L("Œufs coquilles","72 h","oeuf","À timer sur la boîte"),
+  L("Salade Mac","16 h","salade","Sachet cellophane",1),
+  L("Salade Batavia","24 h","salade","Sachet cellophane"),
+  L("Salade Mix Hiver","36 h","salade","Sachet cellophane"),
+  L("Cornichons","48 h","salade","Sachet cellophane"),
+  L("Cheddar orange","48 h","fromage","Sachet cellophane"),
+  L("Cheddar blanc","48 h","fromage","Sachet cellophane"),
+  L("Gouda","48 h","fromage","Sachet cellophane"),
+  L("Fromage Raclette","72 h","fromage","Sachet cellophane"),
+  L("Moutarde","5 j","sauce","Poche cellophanée"),
+  L("BIB Ketchup","7 j","sauce"),
+  L("Sauce Ranch","48 h","sauce","Poche cellophanée"),
+  L("Fromage Beaufort","4 j","fromage","Dont 12 h de décongélation")
+],
+AMB:[
+  L("Sauce Reblochon","12 h","sauce","Température ambiante, à timer sur la cartouche"),
+  L("Bacon","4 h","bacon","Température ambiante"),
+  L("Bacon","48 h","bacon","Positif, à timer sur le sachet")
+],
+MC:[
+  L("P'tite salade","16 h","salade"),
+  L("Sirop shake fraise","7 j","boisson"),
+  L("Sirop shake vanille","7 j","boisson"),
+  L("Sirop cannelle poire","30 j","boisson","À timer sur la bouteille"),
+  L("Café cellophané","5 j","boisson","À timer sur le sachet"),
+  L("Caramel en pompe","3,5 j","sauce"),
+  L("Chocolat en pompe","3,5 j","sauce"),
+  L("Nappage Nocciolata en pompe","7 j","sauce",null,1),
+  L("Coulis myrtille en pompe","7 j","sauce"),
+  L("Shortbread cellophané","5 j","glace"),
+  L("Topping cajou miel cellophané","7 j","glace","À timer sur le sachet"),
+  L("Lait en brique ouverte","5 j","boisson","À timer sur la brique"),
+  L("Lait Sundae entamé","3 j","glace","À timer sur le BIB"),
+  L("Lait Shake entamé","3 j","glace","À timer sur le BIB")
+],
+DS:[
+  G(L("Macarons","5 j","muffin")),
+  G(L("McPops","48 h","muffin")),
+  G(L("Donuts chocolat","72 h","muffin")),
+  G(L("Donuts nature","72 h","muffin")),
+  T("Macarons","4 h",0),
+  T("McPops","1 h 30",1),
+  T("Donuts chocolat","30 min",2),
+  T("Donuts nature","30 min",3)
+]};
+const ZONES=[{id:"L1",n:"Ligne 1",l:"LIGNE"},{id:"L2",n:"Ligne 2",l:"LIGNE"},{id:"FP",n:"Frigo positif",l:"FP"},{id:"AMB",n:"Ambiant & bacon",l:"AMB"},{id:"MC",n:"McCafé",l:"MC"},{id:"DS",n:"Desserts",l:"DS"}];
+const ZN=Object.fromEntries(ZONES.map(z=>[z.id,z]));
+const prod=(z,i)=>LISTS[ZN[z].l][i];
+const NOTE="Vert : DLC en cours. Rouge : moins de 5 minutes, bip toutes les 30 secondes jusqu'au changement. Rouge clignotant : DLC dépassée. « Nom à confirmer » : nom à vérifier sur les feuilles des frigos.";
+const K="optima-dlc-v1";
+let S={lots:{},rec:[],n:0,seed:false,demo:false};
+try{S=Object.assign(S,JSON.parse(localStorage.getItem(K)||"{}"))}catch(e){}
+const save=()=>{const lim=Date.now()-4*864e5;S.rec=S.rec.filter(r=>r.f==null||r.f>lim);try{localStorage.setItem(K,JSON.stringify(S))}catch(e){}};
+const recOf=k=>{const id=S.lots[k];return id?S.rec.find(r=>r.id===id)||null:null};
+function newRec(z,i,s){const r={id:"r"+(++S.n),z,i,s,e:s+prod(z,i).ms,f:null,o:null};S.rec.push(r);S.lots[z+":"+i]=r.id;return r}
+function closeK(k,o,t){const r=recOf(k);if(r){r.f=t;r.o=o}delete S.lots[k]}
+const snap=()=>JSON.stringify({lots:S.lots,rec:S.rec,n:S.n});
+const p2=n=>String(n).padStart(2,"0");
+const hm=t=>{const d=new Date(t);return p2(d.getHours())+":"+p2(d.getMinutes())};
+const day0=t=>{const d=new Date(t);d.setHours(0,0,0,0);return d.getTime()};
+const ft=t=>day0(t)===day0(Date.now())?hm(t):new Date(t).toLocaleDateString("fr-FR",{weekday:"short",day:"2-digit",month:"2-digit"})+" "+hm(t);
+const dur=ms=>{const m=Math.floor(Math.abs(ms)/M);if(m<60)return m+" min";const h=Math.floor(m/60);if(h<24)return h+" h "+p2(m%60);return Math.floor(h/24)+" j "+(h%24)+" h"};
+const cdn=ms=>{if(ms>0&&ms<=AL){const s=Math.ceil(ms/1000);return Math.floor(s/60)+":"+p2(s%60)}return dur(ms)};
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const norm=s=>s.normalize("NFD").replace(/[̀-ͯ]/g,"").toLowerCase();
+function stOf(p,r,now){if(!r)return"none";if(p.t)return now>=r.e?"rd":"tp";const x=r.e-now;return x<=0?"ex":x<=AL?"al":"ok"}
+const LAB={ok:"Reste",al:"Reste",ex:"Dépassée depuis",tp:"Prêt dans",rd:"Tempering"};
+const cdv=(s,rem)=>s==="rd"?"Prêt":s==="ex"?dur(rem):cdn(rem);
+function card(z,i,now,wz){
+  const p=prod(z,i),k=z+":"+i,r=recOf(k),s=stOf(p,r,now);
+  const sub=[wz?ZN[z].n:"",(p.t?"Tempering ":"DLC ")+p.d,p.x||"",p.q?"nom à confirmer":""].filter(Boolean).join(" · ");
+  const mid=r?`<div class="tm"><small>${p.t?"Lancé":"Sortie"}</small><b class="num">${ft(r.s)}</b></div><div class="tm"><small>${p.t?"Prêt à":"DLC"}</small><b class="num">${ft(r.e)}</b></div><div class="cd"><small>${LAB[s]}</small><span class="num">${cdv(s,r.e-now)}</span></div>`
+    :`<span class="mt">${p.t?"Pas de tempering en cours":"Aucun produit en cours"}</span>`;
+  const btn=s==="none"?`<button class="go" data-a="start">${p.t?"Lancer le tempering":"Timer maintenant"}</button>`
+    :s==="tp"?`<button class="opt w" data-a="opt">Options</button>`
+    :s==="rd"?`<button class="go" data-a="dlc">Lancer la DLC</button><button class="opt" data-a="opt">Options</button>`
+    :`<button class="go" data-a="chg">Changer</button><button class="opt" data-a="opt">Options</button>`;
+  return `<div class="dc ${s}" data-k="${k}" data-s="${s}"><svg class="ic" viewBox="0 0 48 48" aria-hidden="true"><use href="#i-${p.i}"/></svg><div class="nm"><b>${esc(p.n)}</b><span>${esc(sub)}</span></div><div class="dt">${mid}</div><div class="da">${btn}</div></div>`;
+}
+const active=()=>Object.keys(S.lots).map(k=>{const [z,i]=k.split(":");return {k,z,i:+i,p:prod(z,+i),r:recOf(k)}}).filter(x=>x.r);
+const alerts=now=>active().filter(x=>!x.p.t&&x.r.e-now<=AL).sort((a,b)=>a.r.e-b.r.e);
+
+let zone="L1",view="zone",qy="",jf="Tous",tabSig="";
+const grid=$("dGrid"),dv=$("dView");
+function renderTabs(now,force){
+  const a=alerts(now),cnt={};for(const x of a)cnt[x.z]=(cnt[x.z]||0)+1;
+  const n=active().length,sig=JSON.stringify([cnt,n,zone,view]);
+  if(!force&&sig===tabSig)return;tabSig=sig;
+  $("dTabs").innerHTML=ZONES.map(z=>`<button class="dtab${view==="zone"&&zone===z.id?" on":""}" data-z="${z.id}" role="tab">${z.n}${cnt[z.id]?`<span class="bdg">${cnt[z.id]}</span>`:""}</button>`).join("")
+    +`<button class="dtab${view==="watch"?" on":""}" data-v="watch" role="tab">À surveiller${a.length?`<span class="bdg">${a.length}</span>`:n?` <span class="num">(${n})</span>`:""}</button>`
+    +`<button class="dtab${view==="jrn"?" on":""}" data-v="jrn" role="tab">Journal</button>`;
+}
+function renderHead(now){
+  const a=alerts(now),ex=a.filter(x=>x.r.e<=now).length,act=active(),n=act.length;
+  $("dStat").classList.toggle("al",a.length>0);
+  $("dS1").textContent=a.length?"Alerte DLC":"Traçabilité DLC";
+  $("dS2").textContent=a.length?a.length+(a.length>1?" produits à remplacer":" produit à remplacer"):"Tout est à jour";
+  $("dS3").textContent=a.length?(ex?`dont ${ex} DLC dépassée${ex>1?"s":""}`:"moins de 5 minutes restantes"):`${n} produit${n>1?"s":""} en cours`;
+  const nx=act.filter(x=>!x.p.t&&x.r.e>now).sort((a,b)=>a.r.e-b.r.e)[0];
+  $("dNext").textContent=nx?`Prochaine DLC : ${nx.p.n} · ${ZN[nx.z].n} à ${ft(nx.r.e)}`:"Aucune DLC en cours";
+  const b=$("navB");b.hidden=!a.length;b.textContent=a.length;
+  renderTabs(now);
+}
+function renderView(){
+  const now=Date.now(),j=view==="jrn";
+  grid.hidden=j;dv.hidden=!j;$("dTools").hidden=view!=="zone";
+  if(j)renderJ();
+  else if(view==="watch"){
+    const A=active().sort((a,b)=>a.r.e-b.r.e);
+    grid.innerHTML=A.length?A.map(x=>card(x.z,x.i,now,true)).join(""):`<div class="empty">Aucun produit en cours.</div>`;
+  }else{
+    const qn=norm(qy.trim());let g=null,h="";
+    LISTS[ZN[zone].l].forEach((p,i)=>{if(qn&&!norm(p.n).includes(qn))return;if(p.g&&p.g!==g){g=p.g;h+=`<div class="sec">${esc(g)}</div>`}h+=card(zone,i,now,false)});
+    grid.innerHTML=h||`<div class="empty">Aucun produit ne correspond à « ${esc(qy)} ».</div>`;
+  }
+  $("dNote").textContent=NOTE;
+  renderTabs(now,true);
+}
+function refresh(){renderView();renderHead(Date.now())}
+
+const ov=$("dov"),dl=$("ddlg");
+function hide(){ov.classList.remove("on")}
+function show(h){dl.innerHTML=h;for(const b of dl.querySelectorAll("[data-x]"))b.addEventListener("click",hide);ov.classList.add("on")}
+ov.addEventListener("click",e=>{if(e.target===ov)hide()});
+document.addEventListener("keydown",e=>{if(e.key==="Escape")hide()});
+
+let tT=null;
+function toast(msg,b){
+  const el=$("dToast");el.innerHTML=`<span>${esc(msg)}</span>${b?'<button id="dUndo">Annuler</button>':""}`;el.hidden=false;
+  clearTimeout(tT);tT=setTimeout(()=>{el.hidden=true},6000);
+  if(b)$("dUndo").addEventListener("click",()=>{const o=JSON.parse(b);S.lots=o.lots;S.rec=o.rec;S.n=o.n;save();refresh();el.hidden=true});
+}
+function done(b,msg){save();refresh();toast(msg,b)}
+function act(a,k){
+  const [z,is]=k.split(":"),i=+is,p=prod(z,i),now=Date.now();
+  if(a==="opt")return opts(k);
+  const b=snap();
+  if(a==="start"){const r=newRec(z,i,now);done(b,`${p.n} · ${ZN[z].n} : ${p.t?"prêt à":"DLC"} ${ft(r.e)}`)}
+  else if(a==="chg"){closeK(k,"Remplacé",now);const r=newRec(z,i,now);done(b,`${p.n} · ${ZN[z].n} changé, nouvelle DLC ${ft(r.e)}`)}
+  else if(a==="dlc"){closeK(k,"Terminé",now);const k2=z+":"+p.a;if(S.lots[k2])closeK(k2,"Remplacé",now);const r=newRec(z,p.a,now);done(b,`${prod(z,p.a).n} : DLC lancée, fin ${ft(r.e)}`)}
+}
+$("dReset").addEventListener("click",()=>{
+  const ks=Object.keys(S.lots),n=ks.length;
+  if(!n){show(`<h2>Tout réinitialiser</h2><p>Aucune DLC en cours : rien à remettre à zéro.</p><div class="acts"><button class="btn ok" data-x>Fermer</button></div>`);return}
+  const zc=new Set(ks.map(k=>k.split(":")[0])).size;
+  show(`<h2>Tout réinitialiser ?</h2><p>${n} produit${n>1?"s":""} en cours sur ${zc} zone${zc>1?"s":""} ${n>1?"vont être retirés":"va être retiré"}. Toutes les cases repassent à « Aucun produit en cours » : il faudra retimer ce qui est réellement en place.</p>
+  <p>Les DLC retirées restent visibles dans le journal avec le statut « Réinitialisé ».</p>
+  <div class="acts"><button class="btn" data-x>Annuler</button><button class="btn ok" id="dRok">Tout remettre à zéro</button></div>`);
+  $("dRok").addEventListener("click",()=>{const b=snap(),now=Date.now();for(const k of Object.keys(S.lots))closeK(k,"Réinitialisé",now);hide();done(b,`${n} DLC remise${n>1?"s":""} à zéro`)});
+});
+function opts(k){
+  const [z,is]=k.split(":"),p=prod(z,+is),r=recOf(k);if(!r)return;
+  show(`<h2>${esc(p.n)}</h2><p>${ZN[z].n} · ${p.t?"lancé":"sorti"} à ${ft(r.s)} · ${p.t?"prêt à":"DLC"} ${ft(r.e)}</p>
+  <div class="olist"><button class="btn ob" data-o="fix"><b>Corriger l'heure de ${p.t?"lancement":"sortie"}</b><span>Le produit a été ouvert plus tôt et saisi en retard.</span></button>
+  <button class="btn ob" data-o="rm"><b>Retirer sans remplacer</b><span>Produit plus utilisé, fin de service, poste fermé.</span></button></div>
+  <div class="acts"><button class="btn ok" data-x>Fermer</button></div>`);
+  dl.querySelector('[data-o="fix"]').addEventListener("click",()=>fix(k));
+  dl.querySelector('[data-o="rm"]').addEventListener("click",()=>{const b=snap();closeK(k,"Retiré",Date.now());hide();done(b,`${p.n} · ${ZN[z].n} retiré`)});
+}
+function fix(k){
+  const [z,is]=k.split(":"),p=prod(z,+is),r=recOf(k);if(!r)return;
+  let ns=r.s;const lo=Date.now()-24*H;
+  const upd=()=>{ns=Math.min(Date.now(),Math.max(lo,ns));$("fxS").textContent=ft(ns);$("fxE").textContent=(p.t?"Prêt à ":"Nouvelle DLC : ")+ft(ns+p.ms)};
+  show(`<h2>Corriger l'heure</h2><p>${esc(p.n)} · ${ZN[z].n}</p><small class="lbl">Heure de ${p.t?"lancement":"sortie"}</small><div class="fixb num" id="fxS"></div><p class="num" id="fxE"></p>
+  <div class="stp">${[-15,-5,-1,1,5,15].map(d=>`<button class="btn" data-d="${d}">${d>0?"+":"−"}${Math.abs(d)} min</button>`).join("")}</div>
+  <div class="acts"><button class="btn" data-x>Annuler</button><button class="btn ok" id="fxOk">Valider</button></div>`);
+  for(const b of dl.querySelectorAll("[data-d]"))b.addEventListener("click",()=>{ns+=+b.dataset.d*M;upd()});
+  $("fxOk").addEventListener("click",()=>{const b=snap();r.s=ns;r.e=ns+p.ms;r.c=1;hide();done(b,`Heure corrigée : ${p.n} · ${ZN[z].n}, ${p.t?"prêt à":"DLC"} ${ft(r.e)}`)});
+  upd();
+}
+
+const late=(r,now)=>!prod(r.z,r.i).t&&(r.f??now)>r.e;
+function stat(r,now){
+  const p=prod(r.z,r.i);let s;
+  if(p.t)s=r.f?"Terminé":now>=r.e?"Prêt":"En cours";
+  else if(r.f==null)s=now>r.e?`<span class="moins">DLC dépassée de ${dur(now-r.e)}</span>`:"En cours";
+  else s=r.f>r.e?`<span class="moins">${r.o} avec ${dur(r.f-r.e)} de retard</span>`:`${r.o} à temps`;
+  return s+(r.c?" · heure corrigée":"");
+}
+function renderJ(){
+  const now=Date.now(),t0=day0(now);
+  const R=S.rec.filter(r=>r.s>=t0||r.f==null||r.f>=t0).sort((a,b)=>b.s-a.s);
+  const F=R.filter(r=>jf==="Tous"||r.z===jf);
+  const nT=R.filter(r=>r.s>=t0).length,nA=active().length,nL=R.filter(r=>late(r,now)).length,nC=R.filter(r=>r.c).length;
+  dv.innerHTML=`<div class="kpis">
+    <div class="kpi"><small>Timages aujourd'hui</small><b class="num">${nT}</b><span>depuis minuit</span></div>
+    <div class="kpi"><small>Produits en cours</small><b class="num">${nA}</b><span>toutes zones</span></div>
+    <div class="kpi"><small>DLC dépassées</small><b class="num${nL?" moins":""}">${nL}</b><span>remplacées en retard ou encore en place</span></div>
+    <div class="kpi"><small>Heures corrigées</small><b class="num">${nC}</b><span>saisies faites en retard</span></div></div>
+  <div class="panel"><h3>Journal de traçabilité du jour</h3>
+  <div class="hf">${["Tous",...ZONES.map(z=>z.id)].map(f=>`<button class="chip${f===jf?" on":""}" data-f="${f}">${f==="Tous"?"Tous":ZN[f].n}</button>`).join("")}</div>
+  <div class="scroll"><table><thead><tr><th>Produit</th><th>Zone</th><th>Sortie</th><th>DLC</th><th>Fin</th><th>Statut</th></tr></thead><tbody>
+  ${F.length?F.map(r=>{const p=prod(r.z,r.i);return `<tr><td>${esc(p.n)}${p.t?" (tempering)":""}${p.x&&!p.t?`<small class="lbl">${esc(p.x)}</small>`:""}</td><td>${ZN[r.z].n}</td><td class="num">${ft(r.s)}</td><td class="num">${ft(r.e)}</td><td class="num">${r.f?ft(r.f):"–"}</td><td>${stat(r,now)}</td></tr>`}).join(""):`<tr><td colspan="6">Rien d'enregistré aujourd'hui.</td></tr>`}
+  </tbody></table></div>
+  <p class="hint">À chaque clôture Open, Close ou Nuit, ce journal part aussi dans le fichier Excel envoyé par mail, avec les pertes. C'est la preuve de traçabilité en cas de contrôle ou d'audit.</p></div>`;
+}
+dv.addEventListener("click",e=>{
+  const f=e.target.closest("[data-f]");if(f){jf=f.dataset.f;renderJ();return}
+});
+$("dTabs").addEventListener("click",e=>{const b=e.target.closest(".dtab");if(!b)return;if(b.dataset.z){zone=b.dataset.z;view="zone";qy="";$("dQ").value=""}else view=b.dataset.v;renderView();window.scrollTo({top:0})});
+$("dQ").addEventListener("input",e=>{qy=e.target.value;renderView()});
+grid.addEventListener("click",e=>{const b=e.target.closest("button[data-a]");if(b)act(b.dataset.a,b.closest(".dc").dataset.k)});
+
+let AC=null,lastB=0,prev=new Set();
+function unlock(){try{if(!AC)AC=new (window.AudioContext||window.webkitAudioContext)();if(AC.state==="suspended")AC.resume().then(sndUI,()=>{})}catch(e){}setTimeout(sndUI,60)}
+document.addEventListener("pointerdown",unlock,true);
+document.addEventListener("keydown",unlock,true);
+function beep(){
+  if(!AC||AC.state!=="running")return false;
+  const t0=AC.currentTime;
+  for(let j=0;j<3;j++){const t=t0+j*.2,o=AC.createOscillator(),g=AC.createGain();o.type="square";o.frequency.value=2000;g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.3,t+.01);g.gain.exponentialRampToValueAtTime(.0001,t+.14);o.connect(g);g.connect(AC.destination);o.start(t);o.stop(t+.16)}
+  return true;
+}
+function sndUI(){const on=!!AC&&AC.state==="running",b=$("snd");b.classList.toggle("off",!on);b.textContent=on?"Son activé":"Touchez l'écran pour activer le son"}
+$("snd").addEventListener("click",()=>{unlock();if(AC)AC.resume().then(beep,()=>{})});
+
+function tick(){
+  const now=Date.now();
+  $("clk").textContent=hm(now);
+  if(!grid.hidden)for(const el of grid.querySelectorAll(".dc")){
+    const k=el.dataset.k,[z,i]=k.split(":"),p=prod(z,+i),r=recOf(k),s=stOf(p,r,now);
+    if(s!==el.dataset.s)el.outerHTML=card(z,+i,now,view==="watch");
+    else if(r){const sp=el.querySelector(".cd span");if(sp)sp.textContent=cdv(s,r.e-now)}
+  }
+  renderHead(now);
+  const cur=new Set(alerts(now).map(x=>x.k));let fresh=false;
+  for(const k of cur)if(!prev.has(k))fresh=true;
+  if(cur.size&&(fresh||now-lastB>=BEEP)){if(beep())lastB=now}
+  prev=cur;
+  sndUI();
+}
+
+const mP=$("modP"),mD=$("modD");
+function setMod(m){mP.hidden=m!=="P";mD.hidden=m!=="D";for(const b of document.querySelectorAll(".mod"))b.classList.toggle("on",b.dataset.m===m);window.scrollTo({top:0})}
+for(const b of document.querySelectorAll(".mod"))b.addEventListener("click",()=>setMod(b.dataset.m));
+
+window.OptimaDLC={journal(from,to){
+  const now=Date.now(),strip=x=>String(x).replace(/<[^>]+>/g,"");
+  return S.rec.filter(r=>r.s<to&&(r.f==null||r.f>=from)).sort((a,b)=>a.s-b.s).map(r=>{const p=prod(r.z,r.i);return {n:p.n+(p.t?" (tempering)":""),z:ZN[r.z].n,s:r.s,e:r.e,f:r.f,st:strip(stat(r,now))}});
+}};
+refresh();sndUI();tick();setInterval(tick,1000);
+setMod("D");
+}
+</script>
+<script>
+{
+const $=id=>document.getElementById(id);
+const VERSION="2026.11.27-2359";
+const KC="optima-cfg-v1",KS="optima-sess-v1",KQ="optima-queue-v1",DAY=864e5;
+const ld=(k,d=null)=>{try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}};
+const sv=(k,v)=>{try{v==null?localStorage.removeItem(k):localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
+const esc=x=>String(x??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const te=new TextEncoder(),td=new TextDecoder();
+const b64=u=>{const a=u instanceof Uint8Array?u:new Uint8Array(u);let s="";for(let i=0;i<a.length;i+=32768)s+=String.fromCharCode.apply(null,a.subarray(i,i+32768));return btoa(s)};
+const ub64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
+const rnd=n=>crypto.getRandomValues(new Uint8Array(n));
+const hasCrypto=!!(window.crypto&&crypto.subtle);
+async function pbk(pw,salt,it){const k=await crypto.subtle.importKey("raw",te.encode(pw),"PBKDF2",false,["deriveBits"]);return new Uint8Array(await crypto.subtle.deriveBits({name:"PBKDF2",salt:typeof salt==="string"?te.encode(salt):salt,iterations:it,hash:"SHA-256"},k,256))}
+const aes=raw=>crypto.subtle.importKey("raw",raw,"AES-GCM",false,["encrypt","decrypt"]);
+async function enc(raw,data){const iv=rnd(12),ct=await crypto.subtle.encrypt({name:"AES-GCM",iv},await aes(raw),data);return b64(iv)+"."+b64(ct)}
+async function dec(raw,str){const [iv,ct]=str.split(".");return new Uint8Array(await crypto.subtle.decrypt({name:"AES-GCM",iv:ub64(iv)},await aes(raw),ub64(ct)))}
+const normCode=c=>c.toUpperCase().replace(/[^A-Z0-9]/g,"");
+const nu=x=>x.trim().toLowerCase();
+const pwOk=p=>p.length>=6;
+const fdt=t=>new Date(t).toLocaleString("fr-FR",{weekday:"short",day:"2-digit",month:"2-digit",hour:"2-digit",minute:"2-digit"});
+const f2=n=>String(n).padStart(2,"0");
+const dmy=t=>{const d=new Date(t);return f2(d.getDate())+"/"+f2(d.getMonth()+1)+"/"+d.getFullYear()};
+const dhm=t=>{const d=new Date(t);return f2(d.getDate())+"/"+f2(d.getMonth()+1)+" "+f2(d.getHours())+":"+f2(d.getMinutes())};
+
+/* ---------- horaires des services ---------- */
+const S3=[["Open",540,1020],["Close",1020,1590]],SJ=[["Open",540,960],["Close",960,1440],["Nuit",1440,1920]],SV=[["Open",480,960],["Close",960,1440],["Nuit",1440,1920]],SD=[["Open",480,960],["Close",960,1590]];
+const WEEK={1:S3,2:S3,3:S3,4:SJ,5:SV,6:SV,0:SD};
+const at=(day,min)=>{const d=new Date(day);d.setHours(0,min,0,0);return d.getTime()};
+function wins(now){
+  const t0=new Date(now);t0.setHours(0,0,0,0);const out=[];
+  for(const back of [1,0]){const day=new Date(t0);day.setDate(day.getDate()-back);
+    for(const [svc,a,b] of WEEK[day.getDay()]||[])out.push({svc,day,start:at(day,a),end:at(day,b)})}
+  return out;
+}
+function service(now=Date.now()){
+  const W=wins(now);let cur=W.find(w=>now>=w.start&&now<w.end),open=!!cur;
+  if(!cur)cur=W.filter(w=>w.end<=now).sort((a,b)=>b.end-a.end)[0]||W[W.length-1];
+  const hasNuit=cur.svc==="Nuit"||(WEEK[cur.day.getDay()]||[]).some(x=>x[0]==="Nuit");
+  return Object.assign({open,hasNuit},cur);
+}
+function windowOf(svc,now=Date.now()){
+  const cur=service(now);if(cur.svc===svc)return cur;
+  const W=wins(now).filter(w=>w.svc===svc&&w.start<=now).sort((a,b)=>b.start-a.start);
+  return W[0]||cur;
+}
+
+/* ---------- données chiffrées ---------- */
+let BLOB=null,DATA=null,P=null;
+async function getBlob(){if(BLOB)return BLOB;const r=await fetch("data.enc.json",{cache:"no-cache"});BLOB=(await r.json()).d;return BLOB}
+async function openData(dk){if(!DATA)DATA=JSON.parse(td.decode(await dec(dk,await getBlob())));return DATA}
+
+/* ---------- écrans d'accès ---------- */
+const A=$("auth"),card=$("acard"),aov=$("aov"),adlg=$("adlg"),usr=$("usr");
+const ROLE={admin:"Admin",resto:"Restaurant"};
+let fails=0,lockUntil=0,mode="";
+const cfg=()=>ld(KC,{});
+const sess=()=>{const x=ld(KS);return x&&x.exp>Date.now()?x:null};
+const dlcAl=()=>{const b=document.getElementById("navB");return b&&!b.hidden?b.textContent.trim():""};
+const alHtml=()=>{const n=dlcAl();return n?`${esc(n)} alerte${n==="1"?"":"s"} DLC en cours : connecte-toi pour ${n==="1"?"la":"les"} voir.`:""};
+const brand='<div class="abrand">Optima<span>.</span></div>';
+function screen(html,wide){A.hidden=false;card.className="acard"+(wide?" wide":"");card.innerHTML=brand+html;closeMenu()}
+
+function showActivate(msg){
+  mode="act";
+  screen(`<h1>Activer Optima</h1><p class="amut">${esc(msg||"Première utilisation sur cette tablette. Entre le code d'activation fourni par ton directeur.")}</p>
+  <form id="fAct" autocomplete="off"><label class="fld"><span>Code d'activation</span><input id="aCode" autocapitalize="characters" spellcheck="false" placeholder="OPTI-XXXX-XXXX-XXXX-XXXX" required></label>
+  <div class="aerr" id="aErr"></div><button class="abtn" type="submit">Activer</button></form>`);
+  $("fAct").addEventListener("submit",async e=>{
+    e.preventDefault();const err=$("aErr");
+    if(!hasCrypto)return err.textContent="Ce navigateur ne permet pas le chiffrement. Ouvre Optima dans Chrome, à son adresse https.";
+    err.textContent="Vérification…";
+    try{const dk=await pbk(normCode($("aCode").value),"optima-activation-v1",250000);await openData(dk);showConfig(dk)}
+    catch(x){DATA=null;err.textContent=navigator.onLine||BLOB?"Code d'activation incorrect.":"Pas de connexion : la première activation a besoin d'internet."}
+  });
+  $("aCode").focus();
+}
+function showConfig(dk){
+  mode="cfg";
+  screen(`<h1>Configuration du restaurant</h1><p class="amut">Ces réglages restent sur cette tablette. Les mots de passe ne sont jamais enregistrés en clair.</p>
+  <form id="fCfg" autocomplete="off"><div class="agrid">
+   <div><h2>Restaurant</h2>
+    <label class="fld"><span>Nom du restaurant</span><input id="cNom" placeholder="Saint-Gratien" required></label>
+    <label class="fld"><span>Numéro</span><input id="cNum" inputmode="numeric" placeholder="429" required></label>
+    <label class="fld"><span>Adresse qui reçoit les fichiers Excel</span><input id="cTo" type="email" placeholder="0429@net.mcdonalds.fr" required></label>
+    <label class="fld"><span>Managers (un prénom par ligne)</span><textarea id="cMgr" rows="6" placeholder="Prénom 1&#10;Prénom 2"></textarea></label></div>
+   <div><h2>Compte admin (directeur)</h2>
+    <label class="fld"><span>Identifiant</span><input id="sAu" autocapitalize="none" spellcheck="false" required></label>
+    <label class="fld"><span>Mot de passe (6 caractères minimum)</span><input id="sAp" type="password" autocomplete="new-password" required></label>
+    <label class="fld"><span>Confirmation</span><input id="sAc" type="password" autocomplete="new-password" required></label>
+    <h2>Compte restaurant (équipe)</h2>
+    <label class="fld"><span>Identifiant</span><input id="sRu" autocapitalize="none" spellcheck="false" required></label>
+    <label class="fld"><span>Mot de passe (6 caractères minimum)</span><input id="sRp" type="password" autocomplete="new-password" required></label>
+    <label class="fld"><span>Confirmation</span><input id="sRc" type="password" autocomplete="new-password" required></label></div>
+  </div><div class="aerr" id="sErr"></div><button class="abtn" type="submit">Enregistrer et ouvrir Optima</button></form>`,true);
+  $("fCfg").addEventListener("submit",async e=>{
+    e.preventDefault();const v=id=>$(id).value,err=$("sErr");
+    const au=nu(v("sAu")),ru=nu(v("sRu"));
+    if(au===ru)return err.textContent="Les deux comptes doivent avoir des identifiants différents.";
+    if(!pwOk(v("sAp"))||!pwOk(v("sRp")))return err.textContent="Chaque mot de passe doit faire au moins 6 caractères.";
+    if(v("sAp")!==v("sAc")||v("sRp")!==v("sRc"))return err.textContent="Un mot de passe et sa confirmation ne correspondent pas.";
+    err.textContent="Enregistrement…";
+    const sa=rnd(16),sr=rnd(16);
+    const acc=[{u:au,role:"admin",s:b64(sa),w:await enc(await pbk(v("sAp"),sa,150000),dk)},{u:ru,role:"resto",s:b64(sr),w:await enc(await pbk(v("sRp"),sr,150000),dk)}];
+    sv(KC,{resto:{nom:v("cNom").trim(),num:v("cNum").trim(),to:v("cTo").trim()},managers:v("cMgr").split("\n").map(x=>x.trim()).filter(Boolean),url:"",acc});
+    startSess(acc[0],dk);await enter(dk);
+  });
+  $("cNom").focus();
+}
+function showLogin(msg){
+  mode="login";
+  screen(`<h1>Connexion</h1><p class="amut">${esc(msg||"Accès réservé à l'équipe du restaurant.")}</p>
+  <div class="aalert" id="lAl"${alHtml()?"":" hidden"}>${alHtml()}</div>
+  <form id="fLog"><label class="fld"><span>Identifiant</span><input id="lu" autocomplete="username" autocapitalize="none" spellcheck="false" required></label>
+  <label class="fld"><span>Mot de passe</span><input id="lp" type="password" autocomplete="current-password" required></label>
+  <label class="chk"><input type="checkbox" id="lsh">Afficher le mot de passe</label>
+  <div class="aerr" id="lErr"></div><button class="abtn" type="submit">Se connecter</button></form>`);
+  $("lsh").addEventListener("change",e=>{$("lp").type=e.target.checked?"text":"password"});
+  $("fLog").addEventListener("submit",async e=>{
+    e.preventDefault();const err=$("lErr"),now=Date.now();
+    if(now<lockUntil)return err.textContent=`Trop d'essais. Réessaie dans ${Math.ceil((lockUntil-now)/1000)} s.`;
+    const u=(cfg().acc||[]).find(x=>x.u===nu($("lu").value)),p=$("lp").value;
+    err.textContent="Vérification…";
+    let dk=null;
+    if(u)try{dk=await dec(await pbk(p,ub64(u.s),150000),u.w)}catch(x){dk=null}
+    if(dk){fails=0;startSess(u,dk);try{await enter(dk)}catch(x){err.textContent="Impossible d'ouvrir les données. Vérifie la connexion internet puis réessaie."}return}
+    fails++;$("lp").value="";
+    if(fails>=5){fails=0;lockUntil=Date.now()+60000;err.textContent="5 essais ratés : connexion bloquée 1 minute."}
+    else err.textContent="Identifiant ou mot de passe incorrect.";
+  });
+  $("lu").focus();
+}
+function startSess(u,dk){const now=Date.now();sv(KS,{u:u.u,role:u.role,t:now,exp:now+DAY,dk:b64(dk)})}
+async function enter(dk){
+  await openData(dk);
+  if(!P)P=window.initPertes(DATA);else P.refresh();
+  A.hidden=true;card.innerHTML="";mode="";renderUsr();stUI();flush();
+}
+function renderUsr(){const x=sess();usr.hidden=!x;if(x)usr.textContent=ROLE[x.role]||"Connecté"}
+
+/* ---------- menu ---------- */
+function closeMenu(){aov.classList.remove("on");adlg.innerHTML=""}
+aov.addEventListener("click",e=>{if(e.target===aov)closeMenu()});
+function dlgShow(h){adlg.innerHTML=h;for(const b of adlg.querySelectorAll("[data-x]"))b.addEventListener("click",closeMenu);aov.classList.add("on")}
+function menu(){
+  const x=sess();if(!x)return showLogin("Connexion expirée. Reconnecte-toi.");
+  const c=cfg(),q=Q();
+  dlgShow(`<h2>${ROLE[x.role]}</h2><p>${esc(c.resto?.nom||"")} (${esc(c.resto?.num||"")}) · identifiant <b>${esc(x.u)}</b>, connecté depuis ${fdt(x.t)}, jusqu'au ${fdt(x.exp)}.</p>
+  <p>${q.length?`<b class="moins">${q.length} fichier${q.length>1?"s":""} en attente d'envoi</b> (${esc(why())}).`:"Tous les fichiers Excel sont envoyés."} Optima version ${VERSION}.</p>
+  <div class="acts">${q.length?`<button class="btn" id="mFl">Réessayer l'envoi</button>`:""}${x.role==="admin"?`<button class="btn" id="mSet">Réglages du restaurant</button><button class="btn" id="mAcc">Gestion des accès</button><button class="btn" id="mRaz">Réinitialiser la tablette</button>`:""}<button class="btn" id="mOut">Déconnexion</button><button class="btn ok" data-x>Fermer</button></div>`);
+  $("mOut").addEventListener("click",()=>{sv(KS,null);usr.hidden=true;showLogin("Tu es déconnecté.")});
+  if($("mFl"))$("mFl").addEventListener("click",()=>{closeMenu();flush(true)});
+  if($("mSet")){$("mSet").addEventListener("click",settings);$("mAcc").addEventListener("click",manage);$("mRaz").addEventListener("click",razT)}
+  aov.classList.add("on");
+}
+function settings(){
+  const c=cfg(),r=c.resto||{};
+  dlgShow(`<h2>Réglages du restaurant</h2><form id="fSet" autocomplete="off"><div class="agrid">
+   <div><label class="fld"><span>Nom du restaurant</span><input id="eNom" value="${esc(r.nom)}" required></label>
+    <label class="fld"><span>Numéro</span><input id="eNum" value="${esc(r.num)}" required></label>
+    <label class="fld"><span>Adresse qui reçoit les fichiers Excel</span><input id="eTo" type="email" value="${esc(r.to)}" required></label>
+    <label class="fld"><span>Adresse du script d'envoi (Google)</span><input id="eUrl" value="${esc(c.url)}" placeholder="https://script.google.com/macros/s/…/exec" spellcheck="false"></label></div>
+   <div><label class="fld"><span>Managers (un prénom par ligne)</span><textarea id="eMgr" rows="9">${esc((c.managers||[]).join("\n"))}</textarea></label></div>
+  </div><div class="aerr" id="eErr"></div>
+  <div class="acts"><button class="btn" type="button" id="eTest">Tester l'envoi</button><button class="btn" type="button" data-x>Annuler</button><button class="btn ok" type="submit">Enregistrer</button></div></form>`);
+  const read=()=>Object.assign(cfg(),{resto:{nom:$("eNom").value.trim(),num:$("eNum").value.trim(),to:$("eTo").value.trim()},url:$("eUrl").value.trim(),managers:$("eMgr").value.split("\n").map(x=>x.trim()).filter(Boolean)});
+  $("fSet").addEventListener("submit",e=>{e.preventDefault();sv(KC,read());closeMenu();P&&P.refresh();flush()});
+  $("eTest").addEventListener("click",async()=>{
+    const c2=read(),err=$("eErr");sv(KC,c2);
+    if(!c2.url)return err.textContent="Renseigne d'abord l'adresse du script d'envoi.";
+    err.textContent="Envoi du mail de test…";
+    const x=xlsx([{name:"Test",w:[30,30],rows:[[{v:"Optima – test d'envoi",s:2}],["Restaurant",`${c2.resto.nom} (${c2.resto.num})`],["Date",dhm(Date.now())]]}]);
+    const res=await post({id:"test-"+Date.now(),to:c2.resto.to,subject:`Optima – test d'envoi – ${c2.resto.nom}`,body:"Si tu reçois ce mail avec le fichier joint, l'envoi automatique d'Optima fonctionne.",name:"Test Optima.xlsx",b64:b64(x)});
+    err.textContent=res.ok?`Mail de test envoyé à ${c2.resto.to}.`:`Échec de l'envoi : ${res.err}.`;
+    err.className=res.ok?"aok":"aerr";
+  });
+}
+function manage(){
+  const c=cfg(),ad=c.acc.find(u=>u.role==="admin"),re=c.acc.find(u=>u.role==="resto");
+  dlgShow(`<h2>Gestion des accès</h2><p>Laisse un mot de passe vide pour le garder. Ton mot de passe admin actuel est demandé pour valider.</p>
+  <form id="fMan" autocomplete="off"><div class="agrid">
+   <div><h3>Compte restaurant</h3><label class="fld"><span>Identifiant</span><input id="mRu" value="${esc(re.u)}" autocapitalize="none" spellcheck="false" required></label>
+    <label class="fld"><span>Nouveau mot de passe</span><input id="mRp" type="password" autocomplete="new-password"></label>
+    <label class="fld"><span>Confirmation</span><input id="mRc" type="password" autocomplete="new-password"></label></div>
+   <div><h3>Compte admin</h3><label class="fld"><span>Identifiant</span><input id="mAu" value="${esc(ad.u)}" autocapitalize="none" spellcheck="false" required></label>
+    <label class="fld"><span>Nouveau mot de passe</span><input id="mAp" type="password" autocomplete="new-password"></label>
+    <label class="fld"><span>Confirmation</span><input id="mAc" type="password" autocomplete="new-password"></label></div>
+  </div>
+  <label class="fld"><span>Ton mot de passe admin actuel</span><input id="mCur" type="password" autocomplete="current-password" required></label>
+  <div class="aerr" id="mErr"></div>
+  <div class="acts"><button class="btn" type="button" data-x>Annuler</button><button class="btn ok" type="submit">Enregistrer</button></div></form>`);
+  $("fMan").addEventListener("submit",async e=>{
+    e.preventDefault();const v=id=>$(id).value,err=$("mErr");
+    let dk;try{dk=await dec(await pbk(v("mCur"),ub64(ad.s),150000),ad.w)}catch(x){return err.textContent="Mot de passe admin actuel incorrect."}
+    const au=nu(v("mAu")),ru=nu(v("mRu"));
+    if(!au||!ru||au===ru)return err.textContent="Deux identifiants différents sont obligatoires.";
+    for(const [p,q] of [["mRp","mRc"],["mAp","mAc"]]){if(v(p)&&!pwOk(v(p)))return err.textContent="Un nouveau mot de passe doit faire au moins 6 caractères.";if(v(p)!==v(q))return err.textContent="Un mot de passe et sa confirmation ne correspondent pas."}
+    err.textContent="Enregistrement…";
+    ad.u=au;re.u=ru;
+    if(v("mAp")){const s=rnd(16);ad.s=b64(s);ad.w=await enc(await pbk(v("mAp"),s,150000),dk)}
+    if(v("mRp")){const s=rnd(16);re.s=b64(s);re.w=await enc(await pbk(v("mRp"),s,150000),dk)}
+    sv(KC,c);const x=sess();if(x){x.u=au;sv(KS,x)}
+    dlgShow(`<h2>Accès mis à jour</h2><p>Les nouveaux identifiants sont actifs sur cette tablette.</p><div class="acts"><button class="btn ok" data-x>Fermer</button></div>`);
+  });
+}
+function razT(){
+  const ad=cfg().acc.find(u=>u.role==="admin");
+  dlgShow(`<h2>Réinitialiser la tablette ?</h2><p>Tout ce qui est enregistré sur cette tablette est effacé : réglages, comptes, pertes en cours, historique, DLC et fichiers en attente d'envoi. Il faudra de nouveau le code d'activation.</p>
+  <form id="fRaz"><label class="fld"><span>Ton mot de passe admin</span><input id="zPw" type="password" autocomplete="current-password" required></label><div class="aerr" id="zErr"></div>
+  <div class="acts"><button class="btn" type="button" data-x>Annuler</button><button class="btn ok" type="submit">Tout effacer</button></div></form>`);
+  $("fRaz").addEventListener("submit",async e=>{
+    e.preventDefault();try{await dec(await pbk($("zPw").value,ub64(ad.s),150000),ad.w)}catch(x){return $("zErr").textContent="Mot de passe incorrect."}
+    try{for(const k of Object.keys(localStorage))if(k.startsWith("optima-"))localStorage.removeItem(k)}catch(x){}
+    location.reload();
+  });
+}
+usr.addEventListener("click",menu);
+
+/* ---------- fichier Excel (.xlsx) ---------- */
+const CRC=(()=>{const t=new Uint32Array(256);for(let n=0;n<256;n++){let c=n;for(let k=0;k<8;k++)c=c&1?0xEDB88320^(c>>>1):c>>>1;t[n]=c>>>0}return t})();
+const crc=u=>{let c=0xFFFFFFFF;for(let i=0;i<u.length;i++)c=CRC[(c^u[i])&255]^(c>>>8);return (c^0xFFFFFFFF)>>>0};
+function zip(files){
+  const parts=[],cent=[];let off=0;
+  for(const f of files){
+    const nm=te.encode(f.n),d=f.d,c=crc(d),h=new DataView(new ArrayBuffer(30)),ce=new DataView(new ArrayBuffer(46));
+    h.setUint32(0,0x04034b50,true);h.setUint16(4,20,true);h.setUint16(6,0x0800,true);h.setUint16(12,0x21,true);h.setUint32(14,c,true);h.setUint32(18,d.length,true);h.setUint32(22,d.length,true);h.setUint16(26,nm.length,true);
+    ce.setUint32(0,0x02014b50,true);ce.setUint16(4,20,true);ce.setUint16(6,20,true);ce.setUint16(8,0x0800,true);ce.setUint16(14,0x21,true);ce.setUint32(16,c,true);ce.setUint32(20,d.length,true);ce.setUint32(24,d.length,true);ce.setUint16(28,nm.length,true);ce.setUint32(42,off,true);
+    parts.push(new Uint8Array(h.buffer),nm,d);cent.push(new Uint8Array(ce.buffer),nm);off+=30+nm.length+d.length;
+  }
+  const cs=cent.reduce((a,b)=>a+b.length,0),e=new DataView(new ArrayBuffer(22));
+  e.setUint32(0,0x06054b50,true);e.setUint16(8,files.length,true);e.setUint16(10,files.length,true);e.setUint32(12,cs,true);e.setUint32(16,off,true);
+  const all=[...parts,...cent,new Uint8Array(e.buffer)],out=new Uint8Array(all.reduce((a,b)=>a+b.length,0));let p=0;for(const a of all){out.set(a,p);p+=a.length}
+  return out;
+}
+const xe=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c])).replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F]/g,"");
+const colL=i=>{let s="";i++;while(i){const m=(i-1)%26;s=String.fromCharCode(65+m)+s;i=Math.floor((i-1)/26)}return s};
+function sheetXml(rows,w){
+  let x='<?xml version="1.0" encoding="UTF-8" standalone="yes"?><worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><cols>'+w.map((v,i)=>`<col min="${i+1}" max="${i+1}" width="${v}" customWidth="1"/>`).join("")+"</cols><sheetData>";
+  rows.forEach((r,ri)=>{x+=`<row r="${ri+1}">`;(r||[]).forEach((c,ci)=>{if(c==null||c==="")return;const o=typeof c==="object"?c:{v:c},ref=colL(ci)+(ri+1),s=o.s?` s="${o.s}"`:"";
+    x+=typeof o.v==="number"?`<c r="${ref}"${s}><v>${Math.round(o.v*1e6)/1e6}</v></c>`:`<c r="${ref}"${s} t="inlineStr"><is><t xml:space="preserve">${xe(o.v)}</t></is></c>`});x+="</row>"});
+  return x+"</sheetData></worksheet>";
+}
+const STY='<?xml version="1.0" encoding="UTF-8" standalone="yes"?><styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><numFmts count="2"><numFmt numFmtId="164" formatCode="#,##0.00\\ &quot;€&quot;"/><numFmt numFmtId="165" formatCode="#,##0.000\\ &quot;€&quot;"/></numFmts><fonts count="3"><font><sz val="11"/><name val="Calibri"/></font><font><b/><sz val="11"/><name val="Calibri"/></font><font><b/><sz val="14"/><name val="Calibri"/></font></fonts><fills count="3"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill><fill><patternFill patternType="solid"><fgColor rgb="FFEAF3ED"/><bgColor indexed="64"/></patternFill></fill></fills><borders count="1"><border><left/><right/><top/><bottom/><diagonal/></border></borders><cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs><cellXfs count="7"><xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/><xf numFmtId="0" fontId="1" fillId="0" borderId="0" xfId="0" applyFont="1"/><xf numFmtId="0" fontId="2" fillId="0" borderId="0" xfId="0" applyFont="1"/><xf numFmtId="0" fontId="1" fillId="2" borderId="0" xfId="0" applyFont="1" applyFill="1"/><xf numFmtId="164" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/><xf numFmtId="164" fontId="1" fillId="0" borderId="0" xfId="0" applyNumberFormat="1" applyFont="1"/><xf numFmtId="165" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/></cellXfs><cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles></styleSheet>';
+function xlsx(sheets){
+  const X='<?xml version="1.0" encoding="UTF-8" standalone="yes"?>',R="http://schemas.openxmlformats.org/officeDocument/2006/relationships";
+  const f=[{n:"[Content_Types].xml",d:X+'<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/>'+sheets.map((s,i)=>`<Override PartName="/xl/worksheets/sheet${i+1}.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>`).join("")+"</Types>"},
+    {n:"_rels/.rels",d:X+`<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="${R}/officeDocument" Target="xl/workbook.xml"/></Relationships>`},
+    {n:"xl/workbook.xml",d:X+`<workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="${R}"><sheets>`+sheets.map((s,i)=>`<sheet name="${xe(s.name)}" sheetId="${i+1}" r:id="rId${i+1}"/>`).join("")+"</sheets></workbook>"},
+    {n:"xl/_rels/workbook.xml.rels",d:X+'<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">'+sheets.map((s,i)=>`<Relationship Id="rId${i+1}" Type="${R}/worksheet" Target="worksheets/sheet${i+1}.xml"/>`).join("")+`<Relationship Id="rId${sheets.length+1}" Type="${R}/styles" Target="styles.xml"/></Relationships>`},
+    {n:"xl/styles.xml",d:STY},...sheets.map((s,i)=>({n:`xl/worksheets/sheet${i+1}.xml`,d:sheetXml(s.rows,s.w)}))];
+  return zip(f.map(x=>({n:x.n,d:te.encode(x.d)})));
+}
+const UN={PC:"pièce",KG:"kg",TR:"tranche",L:"litre",LT:"litre",LI:"litre",FE:"feuille"};
+function closeService({svc,mgr,W,lines,s}){
+  const c=cfg(),r=c.resto||{},now=Date.now(),id=`${svc}-${now}`;
+  const dLong=W.day.toLocaleDateString("fr-FR",{weekday:"long",day:"numeric",month:"long",year:"numeric"});
+  const H=[{v:"Type",s:3},{v:"WRIN / Code",s:3},{v:"Produit",s:3},{v:"Unité",s:3},{v:"Quantité",s:3},{v:"Prix unitaire",s:3},{v:"Coût",s:3}];
+  const rows=[[{v:`Optima – Pertes ${svc}`,s:2}],["Restaurant",`${r.nom||""} (${r.num||""})`],["Service",`${svc} du ${dLong}`],["Clôturé par",mgr],["Clôturé le",dhm(now)],[],H];
+  for(const t of ["vides","completes"])for(const l of lines.filter(x=>x.t===t))rows.push([t==="vides"?"Vide":"Complète",l.p.w,l.p.n,UN[l.p.u]||l.p.u,l.q,{v:l.p.p||0,s:6},{v:l.c,s:4}]);
+  if(!lines.length)rows.push(["Aucune perte saisie pendant ce service"]);
+  rows.push([],[{v:"Total pertes vides",s:1},null,null,null,null,null,{v:s.vides,s:5}],[{v:"Total pertes complètes",s:1},null,null,null,null,null,{v:s.completes,s:5}],[{v:"Total des pertes",s:1},null,null,null,null,null,{v:s.vides+s.completes,s:5}]);
+  const J=window.OptimaDLC?window.OptimaDLC.journal(W.start,now):[];
+  const rj=[[{v:`Optima – Traçabilité DLC ${svc}`,s:2}],["Restaurant",`${r.nom||""} (${r.num||""})`],["Service",`${svc} du ${dLong}`],[],[{v:"Produit",s:3},{v:"Zone",s:3},{v:"Sortie",s:3},{v:"Fin de DLC",s:3},{v:"Retiré / changé",s:3},{v:"Statut",s:3}]];
+  for(const j of J)rj.push([j.n,j.z,dhm(j.s),dhm(j.e),j.f?dhm(j.f):"en cours",j.st]);
+  if(!J.length)rj.push(["Aucun produit timé pendant ce service"]);
+  const bytes=xlsx([{name:"Pertes",w:[12,14,30,10,11,14,12],rows},{name:"DLC",w:[30,18,14,14,16,40],rows:rj}]);
+  const ds=dmy(W.day).replace(/\//g,"-"),name=`Pertes ${svc} ${ds} - ${(r.nom||"Optima").replace(/[\\/:*?"<>|]/g,"")}.xlsx`;
+  const e=n=>n.toLocaleString("fr-FR",{style:"currency",currency:"EUR"});
+  const nb=lines.reduce((a,l)=>a+l.q,0);
+  const body=`Pertes ${svc} du ${dLong} – ${r.nom||""} (${r.num||""})\nClôturé par ${mgr} le ${dhm(now)}.\n\nPertes vides : ${e(s.vides)}\nPertes complètes : ${e(s.completes)}\nTotal : ${e(s.vides+s.completes)} (${nb.toLocaleString("fr-FR")} articles)\nDLC suivies pendant le service : ${J.length}\n\nLe détail et le journal des DLC sont dans le fichier Excel joint.\n— Optima`;
+  const it={id,to:r.to,subject:`Optima – Pertes ${svc} du ${dmy(W.day)} – ${r.nom||""}`,body,name,b64:b64(bytes),t:now};
+  enqueue(it);
+  const msg=!r.to?"Aucune adresse de réception n'est réglée : le fichier est gardé en attente. Demande à l'admin de la renseigner.":!c.url?"Le fichier Excel est prêt et gardé en attente : l'envoi automatique n'est pas encore configuré (Réglages du restaurant).":navigator.onLine?`Le fichier Excel part maintenant à ${r.to}.`:`Pas de connexion : le fichier Excel partira automatiquement à ${r.to} dès que le wifi revient.`;
+  return {id,name,b64:it.b64,msg};
+}
+
+/* ---------- file d'envoi ---------- */
+const Q=()=>ld(KQ,[]);
+function enqueue(it){const q=Q();q.push(it);sv(KQ,q);stUI();setTimeout(flush,300)}
+function why(){const c=cfg();return !c.url?"envoi automatique pas encore configuré":!navigator.onLine?"pas de connexion":"nouvel essai automatique toutes les minutes"}
+async function post(it){
+  try{
+    const r=await fetch(cfg().url,{method:"POST",body:JSON.stringify({token:DATA&&DATA.t,id:it.id,to:it.to,subject:it.subject,body:it.body,filename:it.name,b64:it.b64})});
+    const j=await r.json();return j&&j.ok?{ok:true}:{ok:false,err:(j&&j.err)||"refusé par le script"};
+  }catch(x){return {ok:false,err:"pas de réponse du script (connexion ou adresse du script)"}}
+}
+let busy=false;
+async function flush(force){
+  if(busy||!DATA)return stUI();const c=cfg();
+  if(!c.url||!Q().length||(!navigator.onLine&&!force))return stUI();
+  busy=true;
+  for(const it of Q()){
+    if(!it.to)continue;
+    const r=await post(it);
+    if(r.ok){sv(KQ,Q().filter(x=>x.id!==it.id));P&&P.markSent(it.id,true)}
+    else{const q=Q(),x=q.find(y=>y.id===it.id);if(x){x.err=r.err;sv(KQ,q)}if(/connexion/.test(r.err))break}
+  }
+  busy=false;stUI();
+}
+function stUI(){
+  const el=$("sendSt");if(!el)return;const n=Q().length;
+  el.hidden=!n;if(n)el.textContent=`${n} fichier${n>1?"s":""} en attente d'envoi · ${why()}`;
+}
+function resend(h){const c=cfg(),r=c.resto||{};enqueue({id:h.id+"-r"+Date.now(),to:r.to,subject:`Optima – Pertes ${h.svc} (renvoi) – ${r.nom||""}`,body:"Renvoi du fichier Excel de la clôture, en pièce jointe.\n— Optima",name:h.fn,b64:h.f,t:Date.now()})}
+const mime="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet";
+function download(b,n){const u=URL.createObjectURL(new Blob([ub64(b)],{type:mime})),a=document.createElement("a");a.href=u;a.download=n;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),5000)}
+async function share(b,n){
+  try{const f=new File([ub64(b)],n,{type:mime});if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],title:n});return}}catch(x){if(x&&x.name==="AbortError")return}
+  download(b,n);
+}
+window.addEventListener("online",()=>flush());
+setInterval(()=>flush(),60000);
+
+/* ---------- mises à jour ---------- */
+let REG=null,wantReload=false;
+function regSW(){
+  if(!("serviceWorker" in navigator)||!(location.protocol==="https:"||location.hostname==="localhost"))return;
+  navigator.serviceWorker.register("sw.js").then(r=>{
+    REG=r;if(r.waiting&&navigator.serviceWorker.controller)$("upd").hidden=false;
+    r.addEventListener("updatefound",()=>{const w=r.installing;w&&w.addEventListener("statechange",()=>{if(w.state==="installed"&&navigator.serviceWorker.controller)$("upd").hidden=false})});
+    setInterval(()=>r.update().catch(()=>{}),30*60000);
+  }).catch(()=>{});
+  navigator.serviceWorker.addEventListener("controllerchange",()=>{if(wantReload)location.reload()});
+}
+$("updB").addEventListener("click",()=>{wantReload=true;if(REG&&REG.waiting)REG.waiting.postMessage("skip");else location.reload()});
+
+/* ---------- démarrage ---------- */
+window.OPT={service,windowOf,cfg,closeService,share,download,resend};
+setInterval(()=>{
+  if(A.hidden){if(!sess()&&cfg().acc){sv(KS,null);usr.hidden=true;showLogin("Connexion expirée après 24 h. Reconnecte-toi.")}}
+  else if(mode==="login"){const el=$("lAl");if(el){const h=alHtml();el.hidden=!h;el.textContent=h}}
+},20000);
+(async()=>{
+  regSW();
+  const c=cfg();
+  if(!c.acc)return showActivate();
+  const x=sess();if(!x)return showLogin();
+  try{await enter(ub64(x.dk))}catch(e){sv(KS,null);showLogin("Reconnecte-toi pour ouvrir Optima.")}
+})();
+}
+
+</script>
+</body>
+</html>
