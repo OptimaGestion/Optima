@@ -222,6 +222,10 @@ tfoot td{font-weight:700;border:0;border-top:1.5px solid var(--ink);font-size:16
 .arep b{display:block}
 .arep span{display:block;color:var(--mut);font-size:15px;margin-top:2px}
 .arep .acts{justify-content:flex-start;margin-top:12px}
+.ccode{font-size:clamp(40px,9vw,64px);font-weight:700;letter-spacing:.08em;text-align:center;background:var(--gl);color:var(--gd);border-radius:14px;padding:14px 10px;margin:8px 0 4px}
+.cnt{text-align:center}
+.qrw.small .qr{width:min(50vw,200px)}
+.cin{text-transform:uppercase;letter-spacing:.12em;font-size:22px!important;text-align:center}
 .qrw{display:grid;place-items:center;margin:10px 0}
 .qr{width:min(84vw,600px);height:auto;border:1px solid var(--line);border-radius:12px}
 .cam{background:#000;border-radius:12px;overflow:hidden;aspect-ratio:4/3;display:grid;place-items:center}
@@ -2068,7 +2072,7 @@ return {QRCode:R("index"),L:R("QRErrorCorrectLevel")};})();
 <script>
 {
 const $=id=>document.getElementById(id);
-const VERSION="2026.11.30-1749";
+const VERSION="2026.11.30-1756";
 const KC="optima-cfg-v1",KS="optima-sess-v1",KQ="optima-queue-v1",DAY=864e5;
 const ld=(k,d=null)=>{try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}};
 const sv=(k,v)=>{try{v==null?localStorage.removeItem(k):localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
@@ -2145,8 +2149,8 @@ function showActivate(msg){
 function showConfig(dk){
   mode="cfg";
   screen(`<h1>Configuration du restaurant</h1>
-  <div class="arep"><b>Optima est déjà configuré sur un autre appareil de ce restaurant ?</b><span>Reprends sa configuration en un geste : restaurant, managers et comptes.</span>
-  <div class="acts"><button class="btn ok" type="button" id="rScan">Scanner le QR code</button><button class="btn" type="button" id="rPaste">Coller un code</button></div></div>
+  <div class="arep"><b>Optima est déjà configuré sur un autre appareil de ce restaurant ?</b><span>Reprends sa configuration : restaurant, managers et comptes. Sur l'autre appareil : Admin > Configurer une autre tablette.</span>
+  <div class="acts"><button class="btn ok" type="button" id="rScan">Scanner le QR code</button><button class="btn" type="button" id="rPaste">Entrer un code</button></div></div>
   <p class="amut">Sinon, remplis la configuration ci-dessous. Ces réglages restent sur cette tablette. Les mots de passe ne sont jamais enregistrés en clair.</p>
   <form id="fCfg" autocomplete="off"><div class="agrid">
    <div><h2>Restaurant</h2>
@@ -2302,15 +2306,33 @@ function qrSvg(t){
   for(let r=0;r<n;r++)for(let c=0;c<n;c++)if(q.isDark(r,c))d+=`M${c+m} ${r+m}h1v1h-1z`;
   return `<svg class="qr" viewBox="0 0 ${n+2*m} ${n+2*m}" shape-rendering="crispEdges" role="img" aria-label="QR code de configuration"><rect width="100%" height="100%" fill="#fff"/><path d="${d}" fill="#000"/></svg>`;
 }
+const fmtC=c=>c.slice(0,4)+"-"+c.slice(4);
 async function showQR(){
-  let code;try{code=await cfgCode()}catch(e){return dlgShow(`<h2>Configurer une autre tablette</h2><p>Reconnecte-toi avec le compte admin pour afficher le QR code.</p><div class="acts"><button class="btn ok" data-x>Fermer</button></div>`)}
+  let code;try{code=await cfgCode()}catch(e){return dlgShow(`<h2>Configurer une autre tablette</h2><p>Reconnecte-toi avec le compte admin pour continuer.</p><div class="acts"><button class="btn ok" data-x>Fermer</button></div>`)}
+  dlgShow(`<h2>Configurer une autre tablette</h2><p>Préparation du code…</p>`);
+  let r=null;try{r=await api({action:"cfgPut",data:code})}catch(e){r=null}
+  if(!r||!r.ok||!r.code){
+    dlgShow(`<h2>Configurer une autre tablette</h2>
+    <p>${navigator.onLine?"Le code court n'est pas disponible : le script Google d'Optima doit être mis à jour.":"Pas de connexion internet : le code court n'est pas disponible."} En attendant, scanne ce QR code depuis la nouvelle tablette (« Scanner le QR code »).</p>
+    <div class="qrw">${qrSvg(code)}</div><div class="acts"><button class="btn ok" data-x>Fermer</button></div>`);return;
+  }
+  const end=Date.now()+(r.ttl||900)*1000;
   dlgShow(`<h2>Configurer une autre tablette</h2>
-  <p>Sur la nouvelle tablette : ouvre Optima, entre le code d'activation, puis touche « Scanner le QR code » et vise ce code. Restaurant, managers et comptes sont repris tels quels, avec les mêmes mots de passe.</p>
-  <div class="qrw">${qrSvg(code)}</div>
-  <p class="amut">Le contenu est chiffré : il ne sert qu'avec le code d'activation d'Optima. Sans caméra, utilise « Copier le code » et colle-le sur l'autre appareil avec « Coller un code ».</p>
-  <div class="aok" id="qOk" hidden></div>
-  <div class="acts"><button class="btn" id="qCp">Copier le code</button><button class="btn ok" data-x>Fermer</button></div>`);
-  $("qCp").addEventListener("click",async()=>{const o=$("qOk");try{await navigator.clipboard.writeText(code);o.textContent="Code copié."}catch(e){o.textContent="Copie impossible ici : utilise le QR code."}o.hidden=false});
+  <p>Sur la nouvelle tablette : ouvre Optima, entre le code d'activation, puis touche « Entrer un code » et tape :</p>
+  <div class="ccode num">${fmtC(r.code)}</div>
+  <p class="amut cnt" id="qT"></p>
+  <div class="qrw small">${qrSvg("OPTIMA2:"+r.code)}</div>
+  <p class="amut">Ou, sur la nouvelle tablette, touche « Scanner le QR code » et vise ce QR code. Le code ne sert qu'une fois et seulement avec le code d'activation d'Optima. Restaurant, managers et comptes sont repris avec les mêmes mots de passe.</p>
+  <div class="acts"><button class="btn" id="qN">Nouveau code</button><button class="btn ok" data-x>Fermer</button></div>`);
+  $("qN").addEventListener("click",showQR);
+  const tick=()=>{const el=$("qT");if(!el)return;const s=Math.max(0,Math.round((end-Date.now())/1000));el.textContent=s?`Valable encore ${Math.floor(s/60)} min ${f2(s%60)} s.`:"Code expiré : touche « Nouveau code ».";if(s)setTimeout(tick,1000)};tick();
+}
+async function getShort(dk,c){
+  const code=String(c).toUpperCase().replace(/[^A-Z0-9]/g,"");
+  if(code.length!==8)throw new Error("Le code fait 8 caractères, par exemple K7P2-9XQM.");
+  let r;try{r=await api({action:"cfgGet",code})}catch(e){throw new Error("Pas de réponse : vérifie la connexion internet de la tablette.")}
+  if(!r||!r.ok)throw new Error(r&&r.err==="code inconnu ou expiré"?"Code inconnu ou expiré (15 minutes, une seule utilisation). Demande un nouveau code sur l'autre appareil.":"Le code n'a pas pu être vérifié"+(r&&r.err?` (${r.err})`:"")+".");
+  await importCfg(dk,r.data);
 }
 async function importCfg(dk,txt){
   const t=String(txt||"").replace(/\s+/g,"");
@@ -2323,28 +2345,29 @@ async function importCfg(dk,txt){
   showLogin(`Configuration de ${p.r.nom||"ce restaurant"} reprise. Connecte-toi avec ton compte admin ou restaurant.`);
 }
 function pasteCfg(dk){
-  dlgShow(`<h2>Coller un code de configuration</h2><p>Sur l'appareil déjà configuré : Admin > Configurer une autre tablette > Copier le code. Colle-le ici.</p>
-  <label class="fld"><span>Code de configuration</span><textarea id="pTx" rows="5" spellcheck="false" placeholder="OPTIMA1:…"></textarea></label><div class="aerr" id="pErr"></div>
+  dlgShow(`<h2>Entrer un code</h2><p>Sur l'appareil déjà configuré : Admin > Configurer une autre tablette. Tape le code affiché.</p>
+  <label class="fld"><span>Code (8 caractères)</span><input id="pTx" class="cin" autocapitalize="characters" autocomplete="off" spellcheck="false" maxlength="40" placeholder="XXXX-XXXX"></label><div class="aerr" id="pErr"></div>
   <div class="acts"><button class="btn" data-x>Annuler</button><button class="btn ok" id="pOk">Reprendre la configuration</button></div>`);
-  $("pOk").addEventListener("click",async()=>{try{await importCfg(dk,$("pTx").value)}catch(e){$("pErr").textContent=e.message}});
+  const go=async()=>{const v=$("pTx").value.trim(),err=$("pErr");err.textContent="Vérification…";try{v.startsWith(QP)?await importCfg(dk,v):await getShort(dk,v)}catch(e){err.textContent=e.message}};
+  $("pOk").addEventListener("click",go);$("pTx").addEventListener("keydown",e=>{if(e.key==="Enter")go()});$("pTx").focus();
 }
 let CAM=null;
 function stopCam(){if(CAM){CAM.getTracks().forEach(t=>t.stop());CAM=null}}
 async function scanCfg(dk){
   dlgShow(`<h2>Scanner le QR code</h2><p>Vise le QR code affiché sur l'autre appareil (Admin > Configurer une autre tablette).</p>
   <div class="cam"><video id="qV" playsinline muted autoplay></video></div><div class="aerr" id="qErr"></div>
-  <div class="acts"><button class="btn" id="qPa">Coller un code</button><button class="btn ok" id="qX">Annuler</button></div>`);
+  <div class="acts"><button class="btn" id="qPa">Entrer un code</button><button class="btn ok" id="qX">Annuler</button></div>`);
   $("qX").addEventListener("click",()=>{stopCam();closeMenu()});
   $("qPa").addEventListener("click",()=>{stopCam();pasteCfg(dk)});
   const err=$("qErr");
-  if(!("BarcodeDetector" in window)){err.textContent="Ce navigateur ne sait pas lire les QR codes. Utilise Chrome sur la tablette, ou « Coller un code ».";return}
-  let det;try{det=new BarcodeDetector({formats:["qr_code"]})}catch(e){err.textContent="Lecture des QR codes indisponible ici. Utilise « Coller un code ».";return}
-  try{CAM=await navigator.mediaDevices.getUserMedia({video:{facingMode:"environment"},audio:false})}catch(e){err.textContent="Caméra inaccessible : autorise l'accès à la caméra pour Optima, ou utilise « Coller un code ».";return}
+  if(!("BarcodeDetector" in window)){err.textContent="Ce navigateur ne sait pas lire les QR codes. Utilise Chrome sur la tablette, ou « Entrer un code ».";return}
+  let det;try{det=new BarcodeDetector({formats:["qr_code"]})}catch(e){err.textContent="Lecture des QR codes indisponible ici. Utilise « Entrer un code ».";return}
+  try{CAM=await navigator.mediaDevices.getUserMedia({video:{facingMode:"environment"},audio:false})}catch(e){err.textContent="Caméra inaccessible : autorise l'accès à la caméra pour Optima, ou utilise « Entrer un code ».";return}
   const v=$("qV");v.srcObject=CAM;
   const loop=async()=>{
     if(!CAM||!document.body.contains(v))return stopCam();
-    try{const r=await det.detect(v);const hit=r.find(x=>String(x.rawValue).startsWith(QP));
-      if(hit){try{await importCfg(dk,hit.rawValue);return}catch(e){err.textContent=e.message}}}catch(e){}
+    try{const r=await det.detect(v);const hit=r.find(x=>/^OPTIMA[12]:/.test(String(x.rawValue)));
+      if(hit){const v=String(hit.rawValue);try{v.startsWith(QP)?await importCfg(dk,v):await getShort(dk,v.slice(8));return}catch(e){err.textContent=e.message}}}catch(e){}
     setTimeout(loop,300);
   };
   v.addEventListener("loadeddata",loop,{once:true});
@@ -2419,6 +2442,10 @@ async function post(it){
     const r=await fetch(sURL(cfg()),{method:"POST",body:JSON.stringify({token:DATA&&DATA.t,id:it.id,to:it.to,subject:it.subject,body:it.body,filename:it.name,b64:it.b64})});
     const j=await r.json();return j&&j.ok?{ok:true}:{ok:false,err:(j&&j.err)||"refusé par le script"};
   }catch(x){return {ok:false,err:"pas de réponse du script (connexion ou adresse du script)"}}
+}
+async function api(body){
+  const r=await fetch(sURL(cfg()),{method:"POST",body:JSON.stringify(Object.assign({token:DATA&&DATA.t},body))});
+  return await r.json();
 }
 let busy=false;
 async function flush(force){
