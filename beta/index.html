@@ -296,6 +296,23 @@ body.kitchen.ffopen #modF{display:block!important;grid-column:1/-1;grid-row:2/-1
 .depbar{position:fixed;top:84px;left:50%;translate:-50% 0;z-index:60;display:flex;flex-direction:column;gap:8px;max-width:calc(100vw - 32px)}
 .dep{display:flex;gap:16px;align-items:center;justify-content:space-between;background:#d71920;color:#fff;border-radius:14px;padding:10px 12px 10px 20px;font-size:20px;box-shadow:0 8px 24px rgba(0,0,0,.3)}
 .dep .btn.ok{background:#fff;color:#d71920;border-color:#fff;min-height:52px;font-size:18px}
+/* dictée vocale */
+.vbtn{display:inline-flex;align-items:center;gap:8px;min-height:46px;padding:0 20px;border-radius:12px;background:var(--y);color:var(--ink);font-weight:700;font-size:17px;border:0}
+.vbtn svg{width:22px;height:22px}
+.vov{position:fixed;inset:0;z-index:95;background:rgba(18,30,24,.5);display:grid;place-items:center;padding:16px}
+.vpan{background:#fff;border-radius:18px;width:min(760px,100%);max-height:calc(100vh - 32px);overflow:auto;padding:18px 20px;box-shadow:0 12px 40px rgba(0,0,0,.3)}
+.vtop{display:flex;align-items:center;gap:10px;font-size:20px}
+.vdot{width:14px;height:14px;border-radius:50%;background:#bbb}.vdot.on{background:#d71920;animation:ffbl 1s steps(2) infinite}
+.vmode{margin-left:auto;font-size:13px;color:var(--mut);text-transform:uppercase;letter-spacing:.05em}
+.vtxt{color:var(--mut);font-style:italic;min-height:24px;margin:8px 0}
+.vlist{display:flex;flex-direction:column;gap:8px}
+.vl{display:flex;align-items:center;gap:10px;border:1.5px solid var(--line);border-radius:12px;padding:8px 10px;font-size:18px}
+.vl.ok{border-color:var(--g);background:var(--gl)}.vl.bad{border-color:#e8890c;background:#fff4e5}
+.vl .vq{font-weight:800;min-width:70px}.vl .vn{flex:1}.vl small{color:var(--mut);display:block;font-size:13px}
+.vl button{min-width:44px;min-height:44px;border-radius:10px;border:1.5px solid var(--line);background:#fff;font-size:20px;font-weight:700}
+.vch{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}.vch button{font-size:14px;padding:0 10px;min-width:0}
+.vhint{font-size:14px;color:var(--mut)}
+.vacts{display:flex;gap:10px;justify-content:flex-end;flex-wrap:wrap;margin-top:12px}.vacts .btn{min-height:60px;font-size:19px;padding:0 24px}
 </style>
 </head>
 <body>
@@ -337,6 +354,7 @@ body.kitchen.ffopen #modF{display:block!important;grid-column:1/-1;grid-row:2/-1
       <button class="mod" data-m="F" role="tab" id="modFbtn" hidden>Football field</button>
     </div>
     <button class="kff" id="kFF">Football field</button>
+    <button class="vbtn" id="vBtn" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>Dicter</button>
     <div class="sp1"></div>
     <button class="snd off" id="snd">Touchez l'écran pour activer le son</button>
     <span class="clk num" id="clk"></span>
@@ -382,6 +400,7 @@ body.kitchen.ffopen #modF{display:block!important;grid-column:1/-1;grid-row:2/-1
 </main>
 </div>
 <div class="depbar" id="depBar" hidden></div>
+<div class="vov" id="vOv" hidden><div class="vpan"><div class="vtop"><span class="vdot" id="vDot"></span><b id="vTitle">J'écoute…</b><span class="vmode" id="vMode"></span></div><p class="vtxt" id="vTxt"></p><div class="vlist" id="vList"></div><p class="vhint" id="vHint"></p><div class="vacts"><button class="btn" id="vNo">Annuler</button><button class="btn" id="vAgain">Reprendre l'écoute</button><button class="btn ok" id="vOk">Valider</button></div></div></div>
 <div id="modF" hidden><div id="ffRoot" class="in"></div></div>
 <div id="modD">
 <header class="bar">
@@ -624,7 +643,8 @@ function closeRequest(R0){
   save();renderHead();if(!hv.hidden)renderHist();
   return R;
 }
-return {refresh:()=>{renderHead();if(!hv.hidden)renderHist()},markSent,setProducts,attach,pushLocal,closeRequest};
+return window.OptimaPertes={refresh:()=>{renderHead();if(!hv.hidden)renderHist()},markSent,setProducts,attach,pushLocal,closeRequest,
+  voice:{lists:()=>LIST,add:(t,w,q)=>{const k=t+":"+w;for(let i=0;i<Math.round(q);i++)change(k,1)}}};
 };
 </script>
 <script>
@@ -927,7 +947,10 @@ function attach(live){
   });
 }
 async function pushLocal(live){await live.set({lots:S.lots,rec:Object.fromEntries(S.rec.map(r=>[r.id,r]))},false)}
-window.OptimaDLC={attach,pushLocal,journal(from,to){
+window.OptimaDLC={attach,pushLocal,
+  items(){const out=[];for(const z of ZONES)LISTS[z.l].forEach((p,i)=>{if(!p.t)out.push({z:z.id,zn:z.n,i,n:p.n})});return out},
+  apply(z,i){const k=z+":"+i;act(S.lots[k]?"chg":"start",k)},
+  journal(from,to){
   const now=Date.now(),strip=x=>String(x).replace(/<[^>]+>/g,"");
   return S.rec.filter(r=>r.s<to&&(r.f==null||r.f>=from)).sort((a,b)=>a.s-b.s).map(r=>{const p=prod(r.z,r.i);return {n:p.n+(p.t?" (tempering)":""),z:ZN[r.z].n,s:r.s,e:r.e,f:r.f,st:strip(stat(r,now))}});
 }};
@@ -1220,7 +1243,241 @@ function attach(c,rid,role){
   },5000);
   render();tickDep(true);
 }
-window.OptimaFF={attach,parsePlanning,savePlanning:(k,s,src)=>savePlanning(k,s,src),team,render:()=>render()};
+window.OptimaFF={attach,parsePlanning,savePlanning:(k,s,src)=>savePlanning(k,s,src),team,render:()=>render(),
+  voice:{postes:POSTES,people:()=>C?people():[],placed:()=>FF.slots||{},assign:(n,k)=>assign(n,k),unassign:n=>unassign(n),canEdit:()=>canEdit(),
+    unlock:async()=>{if(canEdit())return true;const ok=await OPT.askPin("Football field à la voix");if(ok){unlockUntil=Date.now()+15*60000;render()}return ok},
+    visible:()=>{const m=$("modF");return document.body.classList.contains("ffopen")||(m&&!m.hidden)},ready:()=>!!C,svc:()=>curSvc}};
+})();
+
+</script>
+<script>
+/* Optima – dictée vocale (pertes, DLC, football field) : appuyer puis parler, liste à l'écran, valider */
+(function(){
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+const NUM={zero:0,un:1,une:1,deux:2,trois:3,quatre:4,cinq:5,six:6,sept:7,huit:8,neuf:9,dix:10,onze:11,douze:12,treize:13,quatorze:14,quinze:15,seize:16,vingt:20,trente:30,quarante:40,cinquante:50};
+const deacc=s=>String(s).normalize("NFD").replace(/[̀-ͯ]/g,"").toLowerCase();
+function tok(w){
+  w=deacc(w).replace(/[^a-z0-9]/g,"");if(!w)return "";
+  if(NUM[w]!=null)return String(NUM[w]);
+  if(w.length>3&&/[sx]$/.test(w)&&!/^\d+$/.test(w))w=w.slice(0,-1);   /* pluriel */
+  return w;
+}
+/* découpe : lettres épelées regroupées (« o a t » → « oat »), « dix-sept » géré, 10/1 → 10 1 */
+function words(txt){
+  const raw=deacc(txt).replace(/(\d)[\/,.](\d)/g,"$1 $2").replace(/-/g," ").split(/[^a-z0-9]+/).filter(Boolean);
+  const out=[];
+  for(let i=0;i<raw.length;i++){
+    let w=raw[i];
+    if(w.length===1&&/[a-z]/.test(w)&&!["a","y"].includes(w)||(w.length===1&&/[a-z]/.test(w)&&raw[i+1]&&raw[i+1].length===1)){
+      let j=i,acc="";while(j<raw.length&&raw[j].length===1&&/[a-z]/.test(raw[j])){acc+=raw[j];j++}
+      if(acc.length>1){out.push(acc);i=j-1;continue}
+    }
+    if(w==="dix"&&["sept","huit","neuf"].includes(raw[i+1])){out.push(String(10+NUM[raw[i+1]]));i++;continue}
+    if(["vingt","trente","quarante","cinquante"].includes(w)&&NUM[raw[i+1]]!=null&&NUM[raw[i+1]]<10){out.push(String(NUM[w]+NUM[raw[i+1]]));i++;continue}
+    const t=tok(w);if(t)out.push(t);
+  }
+  return out;
+}
+const lev=(a,b)=>{if(Math.abs(a.length-b.length)>1)return 9;const d=Array.from({length:a.length+1},(_,i)=>[i]);for(let j=1;j<=b.length;j++)d[0][j]=j;for(let i=1;i<=a.length;i++)for(let j=1;j<=b.length;j++)d[i][j]=Math.min(d[i-1][j]+1,d[i][j-1]+1,d[i-1][j-1]+(a[i-1]===b[j-1]?0:1));return d[a.length][b.length]};
+const same=(a,b)=>a===b||(a.length>=5&&b.length>=5&&!/^\d/.test(a)&&lev(a,b)<=1);
+const ptoks=n=>words(n);
+/* score d'un morceau de phrase contre un nom */
+function score(span,nameT){
+  /* mots collés à l'oral (« big mac » → « bigmac ») */
+  const S=[];for(let k=0;k<span.length;k++){if(k+1<span.length&&nameT.includes(span[k]+span[k+1])&&!nameT.includes(span[k])){S.push(span[k]+span[k+1]);k++}else S.push(span[k])}
+  const used=new Array(nameT.length).fill(false);let m=0,alpha=0;const hit=[];
+  for(const w of S){const j=nameT.findIndex((x,k)=>!used[k]&&same(w,x));hit.push(j>=0);if(j>=0){used[j]=true;m++;if(!/^\d+$/.test(w))alpha++}}
+  if(!alpha||!hit[0]||!hit[hit.length-1]||m<Math.ceil(nameT.length*0.5))return -1;   /* le morceau doit commencer et finir sur un mot du nom */
+  return m*2-2*(S.length-m)-0.6*(nameT.length-m);
+}
+/* meilleur élément d'une liste à partir de la position i ; renvoie {len, best:[candidats]} */
+function bestMatch(W,i,cands,maxLen=6){
+  let top=null;
+  for(let L=1;L<=maxLen&&i+L<=W.length;L++){
+    const span=W.slice(i,i+L);if(/^\d+$/.test(span[0])&&L===1)continue;
+    let bs=-1,bc=[];
+    for(const c of cands){const sc=score(span,c.t);if(sc>bs+1e-9){bs=sc;bc=[c]}else if(sc>=0&&Math.abs(sc-bs)<1e-9)bc.push(c)}
+    if(bs<0)continue;
+    if(!top||bs>top.s+1e-9||(Math.abs(bs-top.s)<1e-9&&L>top.len))top={s:bs,len:L,best:bc};
+  }
+  return top;
+}
+const CORR=[["ah","non"],["non"],["pardon"],["en","fait"],["plutot"],["enfin"],["je","veux","dire"],["je","me","suis","trompe"],["corrige"],["oup"],["oups"],["correction"]];
+const isCorr=(W,i)=>{for(const c of CORR)if(c.every((x,k)=>W[i+k]===x))return c.length;return 0};
+const STOP=new Set(["et","puis","plus","aussi","de","du","des","le","la","les","l","a","au","en","sur","il","y","je","ai","met","mets","mettre","ajoute","ajouter","perte","perdu","jete","jeter","poubelle","alor","euh","ben","bon","virgule","stp"]);
+
+/* ---------- interprétation ---------- */
+let CTX=null;
+function context(){
+  const P=window.OptimaPertes,FF=window.OptimaFF,D=window.OptimaDLC;
+  const ffOn=FF&&FF.voice&&FF.voice.visible()&&FF.voice.ready();
+  if(ffOn){
+    const people=FF.voice.people().map(o=>({nom:o.nom,t:words(o.nom)}));
+    const postes=[];for(const p of FF.voice.postes)for(const v of p.v)postes.push({p,t:words(v)});
+    return {mode:"ff",people,postes};
+  }
+  const L=P?P.voice.lists():{vides:[],completes:[]};
+  const mk=t=>(L[t]||[]).map(p=>({t:ptoks(p.n),p,type:t}));
+  const dlc=D?D.items().map(x=>Object.assign(x,{t:ptoks(x.n)})):[];
+  return {mode:"pertes",vides:mk("vides"),completes:mk("completes"),dlc};
+}
+const ZW=[[["ligne","1"],"L1"],[["ligne","2"],"L2"],[["frigo"],"FP"],[["positif"],"FP"],[["ambiant"],"AMB"],[["mccafe"],"MC"],[["cafe"],"MC"],[["dessert"],"DS"],[["hygiene"],"HYG"]];
+function parse(txt){
+  const W=words(txt),items=[];let cmd=null,mode=null,corr=false,i=0;
+  const push=it=>{
+    if(corr){corr=false;
+      if(it.kind==="num"){const last=items[items.length-1];if(last&&last.kind==="perte"){last.q=it.q;last.hist=[it.q];return}}
+      if(it.kind==="perte"){const ex=items.find(x=>x.kind==="perte"&&x.key===it.key);if(ex){ex.q=it.q;ex.hist=[it.q];return}}
+      if(it.kind==="ff"){const ex=items.find(x=>x.kind==="ff"&&x.nom===it.nom);if(ex){Object.assign(ex,it);return}}
+    }
+    if(it.kind==="num")return;
+    if(it.kind==="perte"&&it.key){const ex=items.find(x=>x.kind==="perte"&&x.key===it.key);if(ex){ex.hist.push(it.q);ex.q+=it.q;return}}
+    items.push(it);
+  };
+  while(i<W.length){
+    const w=W[i];
+    if(w==="valider"||w==="valide"||w==="validez"){cmd="ok";i++;continue}
+    if(w==="annuler"||w==="annule"||w==="annulez"){cmd="no";i++;continue}
+    const c=isCorr(W,i);if(c){corr=true;i+=c;continue}
+    if(CTX.mode==="ff"){
+      if(["enleve","retire","enlever","retirer","supprime"].includes(w)){const m=bestMatch(W,i+1,CTX.people,3);if(m){push({kind:"ffdel",nom:m.best[0].nom,alt:m.best.length>1?m.best.map(x=>x.nom):null});i+=1+m.len;continue}i++;continue}
+      const posteAt=(k,it)=>{const pm=bestMatch(W,k,CTX.postes,4);if(!pm)return k;k+=pm.len;let line=null;
+        if(W[k]==="ligne"&&/^\d$/.test(W[k+1]||"")){line=W[k+1];k+=2}else if(/^[1-4]$/.test(W[k]||"")&&pm.best[0].p.lines){line=W[k];k++}
+        const b=(line&&pm.best.find(x=>x.p.lines&&x.p.lines.includes(line)))||pm.best[0];it.poste=b.p;it.line=b.p.lines?line:null;return k};
+      const lastFF=[...items].reverse().find(x=>x.kind==="ff");
+      if(corr&&lastFF){const k=posteAt(i,lastFF);if(k>i){corr=false;i=k;continue}}
+      const m=bestMatch(W,i,CTX.people,3);
+      if(m){i+=m.len;let it={kind:"ff",nom:m.best[0].nom,alt:m.best.length>1?m.best.map(x=>x.nom):null,poste:null,line:null};
+        i=posteAt(i,it);push(it);continue}
+      i++;continue;
+    }
+    /* DLC : « timer … » */
+    if(["timer","time","timez","chrono","changer","change","lancer"].includes(w)){mode="dlc";i++;continue}
+    if(mode==="dlc"){
+      const m=bestMatch(W,i,CTX.dlc,4);
+      if(m){i+=m.len;let zone=null;for(const [zw,z] of ZW)if(zw.every((x,k)=>W[i+k]===x)){zone=z;i+=zw.length;break}
+        const cands=m.best.length>1||!zone?CTX.dlc.filter(x=>m.best.some(b=>b.n===x.n)):[];
+        let pick=zone?CTX.dlc.find(x=>x.z===zone&&m.best.some(b=>b.n===x.n)):null;
+        if(!pick&&cands.length===1)pick=cands[0];
+        items.push({kind:"dlc",n:m.best[0].n,pick,choices:pick?null:cands});continue}
+      if(!STOP.has(w))items.push({kind:"bad",txt:w});i++;continue;
+    }
+    /* pertes : [quantité] produit [complète] */
+    let q=1,qi=i;if(/^\d+$/.test(w)&&!(/^\d+$/.test(W[i+1]||""))){q=+w;qi=i+1}
+    /* vide par défaut ; « complet(e) » juste après le produit = perte complète */
+    const isC=k=>/^complet/.test(W[k]||"");
+    let typ="vides",m=bestMatch(W,qi,CTX.vides,6);
+    const mc=bestMatch(W,qi,CTX.completes,6);
+    if(mc&&isC(qi+mc.len)&&(!m||isC(qi+m.len)||mc.len>=m.len)){typ="completes";m=mc}
+    else if(!m&&mc){items.push({kind:"bad",txt:W.slice(qi,qi+mc.len).join(" ")+" (dis « complet » pour une perte complète)"});i=qi+mc.len;continue}
+    if(m){i=qi+m.len;if(isC(i))i++;
+      const names=new Set(m.best.map(b=>b.p.n));const b=m.best[0];
+      push({kind:"perte",type:typ,q,hist:[q],key:names.size===1?typ+":"+b.p.w:"?"+typ+":"+[...names].sort().join("|"),p:names.size===1?b.p:null,choices:names.size>1?m.best.map(x=>x.p):null});continue}
+    if(/^\d+$/.test(w)){push({kind:"num",q:+w});i++;continue}
+    if(!STOP.has(w)&&!/^complet/.test(w))items.push({kind:"bad",txt:w});
+    i++;
+  }
+  /* mots inconnus consécutifs regroupés */
+  const out=[];for(const it of items){const l=out[out.length-1];if(it.kind==="bad"&&l&&l.kind==="bad")l.txt+=" "+it.txt;else out.push(it)}
+  return {items:out,cmd};
+}
+
+/* ---------- écoute ---------- */
+let rec=null,listening=false,finalTxt="",interim="",silT=null,RES={items:[],cmd:null},edits=[];
+function ui(){
+  $("vDot").classList.toggle("on",listening);
+  $("vTitle").textContent=listening?"J'écoute… parle maintenant":"Vérifie puis valide";
+  $("vMode").textContent=CTX.mode==="ff"?"Football field":"Pertes et DLC";
+  $("vTxt").textContent=(finalTxt+" "+interim).trim()||"…";
+  const L=RES.items;
+  $("vList").innerHTML=L.length?L.map((it,ix)=>{
+    if(it.kind==="perte"){
+      if(it.choices)return `<div class="vl bad"><span class="vq">${it.q}×</span><div class="vn">Quel produit ?<div class="vch">${it.choices.map((p,j)=>`<button data-ch="${ix}:${j}">${esc(p.n)} · ${p.w}</button>`).join("")}</div></div><button data-del="${ix}">✕</button></div>`;
+      return `<div class="vl ok"><span class="vq num">${it.hist.length>1?it.hist.join(" + ")+" = ":""}${it.q}</span><div class="vn">${esc(it.p.n)}<small>${it.type==="vides"?"Perte vide · WRIN":"Perte complète · code"} ${esc(it.p.w)}</small></div><button data-m="${ix}">−</button><button data-p="${ix}">+</button><button data-del="${ix}">✕</button></div>`}
+    if(it.kind==="dlc"){
+      if(!it.pick)return `<div class="vl bad"><span class="vq">DLC</span><div class="vn">${esc(it.n)} : quel emplacement ?<div class="vch">${(it.choices||[]).map((x,j)=>`<button data-dz="${ix}:${j}">${esc(x.zn)}</button>`).join("")}</div></div><button data-del="${ix}">✕</button></div>`;
+      return `<div class="vl ok"><span class="vq">DLC</span><div class="vn">Timer ${esc(it.pick.n)}<small>${esc(it.pick.zn)}</small></div><button data-del="${ix}">✕</button></div>`}
+    if(it.kind==="ff"){
+      const okp=it.poste&&(!it.poste.lines||it.line);
+      const nm=it.nom.split(" ")[0];
+      if(!it.poste)return `<div class="vl bad"><span class="vq">?</span><div class="vn">${esc(nm)} : poste non compris</div><button data-del="${ix}">✕</button></div>`;
+      if(!okp)return `<div class="vl bad"><span class="vq">→</span><div class="vn">${esc(nm)} · ${esc(it.poste.n)} : quelle ligne ?<div class="vch">${it.poste.lines.map(l=>`<button data-ln="${ix}:${l}">Ligne ${l}</button>`).join("")}</div></div><button data-del="${ix}">✕</button></div>`;
+      return `<div class="vl ok"><span class="vq">→</span><div class="vn">${esc(it.nom)}<small>${esc(it.poste.n)}${it.line?" ligne "+it.line:""}</small></div><button data-del="${ix}">✕</button></div>`}
+    if(it.kind==="ffdel")return `<div class="vl ok"><span class="vq">✕</span><div class="vn">Retirer ${esc(it.nom)} de son poste</div><button data-del="${ix}">✕</button></div>`;
+    return `<div class="vl bad"><span class="vq">?</span><div class="vn">Pas compris : « ${esc(it.txt)} »<small>non enregistré</small></div><button data-del="${ix}">✕</button></div>`;
+  }).join(""):`<p class="vhint">${listening?"Exemple : « 2 nuggets, 3 viandes 10 1, 1 Big Mac complet » ou « timer salade Mac ligne 1 ».":"Rien compris. Touche « Reprendre l'écoute »."}</p>`;
+  const nOk=L.filter(x=>(x.kind==="perte"&&x.p)||(x.kind==="dlc"&&x.pick)||(x.kind==="ff"&&x.poste&&(!x.poste.lines||x.line))||x.kind==="ffdel").length;
+  $("vOk").disabled=!nOk||listening&&false;
+  $("vOk").textContent=nOk?`Valider (${nOk})`:"Valider";
+  $("vHint").textContent=CTX.mode==="ff"?"« Rudy init ligne 1, Jennifer boissons drive » · « enlève Rudy » · dis « valider » ou « annuler ».":"Les lignes en orange ne seront pas enregistrées. Dis « valider » ou « annuler », ou touche les boutons. Pédale : appui court = valider, long = annuler.";
+}
+function reparse(){const r=parse(finalTxt+" "+interim);RES.items=applyEdits(r.items);RES.cmd=r.cmd;ui();if(r.cmd&&!interim){stop();if(r.cmd==="ok")validate();else cancel()}}
+/* corrections faites au doigt, rejouées après chaque nouvelle phrase */
+function applyEdits(items){for(const e of edits){const it=items[e.ix];if(!it)continue;
+  if(e.t==="del")it._del=true;else if(e.t==="q")it.q=Math.max(1,it.q+e.d),it.hist=[it.q];else if(e.t==="ch"){it.p=it.choices[e.j];it.key=it.type+":"+it.p.w;it.choices=null}else if(e.t==="dz"){it.pick=it.choices[e.j]}else if(e.t==="ln")it.line=e.l}
+  return items.filter(x=>!x._del)}
+function start(){
+  if(!SR){alert("La dictée n'est pas disponible sur ce navigateur. Utilise Chrome.");return}
+  CTX=context();finalTxt="";interim="";edits=[];RES={items:[],cmd:null};
+  $("vOv").hidden=false;listen();
+}
+function listen(){
+  try{rec&&rec.abort()}catch(e){}
+  rec=new SR();rec.lang="fr-FR";rec.continuous=true;rec.interimResults=true;rec.maxAlternatives=1;
+  rec.onresult=e=>{interim="";for(let k=e.resultIndex;k<e.results.length;k++){const r=e.results[k];if(r.isFinal)finalTxt+=" "+r[0].transcript;else interim+=r[0].transcript}
+    clearTimeout(silT);silT=setTimeout(stop,3000);reparse()};
+  rec.onerror=e=>{if(e.error==="not-allowed")$("vTxt").textContent="Micro refusé : autorise le micro pour ce site dans Chrome.";listening=false;ui()};
+  rec.onend=()=>{listening=false;interim="";reparse()};
+  try{rec.start();listening=true;clearTimeout(silT);silT=setTimeout(stop,6000)}catch(e){listening=false}
+  ui();
+}
+function stop(){clearTimeout(silT);try{rec&&rec.stop()}catch(e){}listening=false;ui()}
+function cancel(){stop();try{rec&&rec.abort()}catch(e){}$("vOv").hidden=true;log("annulé")}
+async function validate(){
+  stop();
+  const L=RES.items,P=window.OptimaPertes,D=window.OptimaDLC,F=window.OptimaFF;
+  if(CTX.mode==="ff"&&L.some(x=>x.kind==="ff"||x.kind==="ffdel")){if(!(await F.voice.unlock()))return}
+  let n=0;
+  for(const it of L){
+    if(it.kind==="perte"&&it.p){P.voice.add(it.type,it.p.w,it.q);n++}
+    else if(it.kind==="dlc"&&it.pick){D.apply(it.pick.z,it.pick.i);n++}
+    else if(it.kind==="ff"&&it.poste&&(!it.poste.lines||it.line)){F.voice.assign(it.nom,it.poste.lines?it.poste.id+":L"+it.line:it.poste.id);n++}
+    else if(it.kind==="ffdel"){F.voice.unassign(it.nom);n++}
+  }
+  $("vOv").hidden=true;log("validé ("+n+")");
+}
+/* journal des dictées (pour améliorer la reconnaissance) */
+function log(res){
+  try{const C=window.CLOUD,cc=OPT.cloud&&OPT.cloud();if(!C||!cc||!(finalTxt.trim()))return;
+    const d=new Date(),k=d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
+    C.live(cc.rid,"dictees_"+k).update("l",C.arrayUnion({t:Date.now(),txt:finalTxt.trim(),res,lu:RES.items.map(x=>x.kind==="perte"&&x.p?x.q+" "+x.p.n:x.kind==="dlc"&&x.pick?"DLC "+x.pick.n+" "+x.pick.zn:x.kind==="ff"?x.nom+" → "+(x.poste?x.poste.n+(x.line?" L"+x.line:""):"?"):x.kind==="bad"?"? "+x.txt:x.kind)}))}catch(e){}
+}
+$("vList").addEventListener("click",e=>{
+  const b=e.target.closest("button");if(!b)return;const g=k=>b.dataset[k];
+  if(g("del")!=null)edits.push({t:"del",ix:+g("del")});
+  else if(g("p")!=null)edits.push({t:"q",ix:+g("p"),d:1});
+  else if(g("m")!=null)edits.push({t:"q",ix:+g("m"),d:-1});
+  else if(g("ch")){const [ix,j]=g("ch").split(":").map(Number);edits.push({t:"ch",ix,j})}
+  else if(g("dz")){const [ix,j]=g("dz").split(":").map(Number);edits.push({t:"dz",ix,j})}
+  else if(g("ln")){const [ix,l]=g("ln").split(":");edits.push({t:"ln",ix:+ix,l})}
+  reparse();
+});
+$("vOk").addEventListener("click",validate);
+$("vNo").addEventListener("click",cancel);
+$("vAgain").addEventListener("click",()=>{if(!listening)listen()});
+$("vBtn").addEventListener("click",()=>{if($("vOv").hidden)start();else if(listening)stop();else listen()});
+/* pédale (tourne-page Bluetooth = clavier) : appui court = écouter / valider, appui long = annuler */
+const PK=new Set(["PageDown","PageUp","ArrowRight","ArrowLeft","ArrowDown","ArrowUp","Enter"," ","MediaPlayPause","AudioVolumeUp","AudioVolumeDown"]);
+let kd=0;
+document.addEventListener("keydown",e=>{if(!PK.has(e.key)||/input|textarea|select/i.test((e.target.tagName||""))||e.repeat)return;if(!$("auth").hidden)return;e.preventDefault();kd=Date.now()},true);
+document.addEventListener("keyup",e=>{if(!PK.has(e.key)||!kd)return;const long=Date.now()-kd>700;kd=0;e.preventDefault();
+  if($("vOv").hidden){if(!long)start();return}
+  if(listening){stop();return}
+  if(long)cancel();else validate();},true);
+if(SR)$("vBtn").hidden=false;
+window.OptimaVoice={parse:t=>{CTX=context();return parse(t)},start,preview:t=>{CTX=context();finalTxt=t;interim="";edits=[];RES={items:[],cmd:null};$("vOv").hidden=false;listening=false;reparse()}};
 })();
 
 </script>
@@ -2487,7 +2744,7 @@ return {QRCode:R("index"),L:R("QRErrorCorrectLevel")};})();
 <script>
 {
 const $=id=>document.getElementById(id);
-const VERSION="2026.12.09-2237";
+const VERSION="2026.12.09-2252";
 window.CLOUD_READY=window.CLOUD?Promise.resolve(window.CLOUD):new Promise(r=>{window.__cloudRes=r});
 const cloudCfg=()=>(ld("optima-cfg-v1",{})||{}).cloud||null;
 const KC="optima-cfg-v1",KS="optima-sess-v1",KQ="optima-queue-v1",DAY=864e5;
