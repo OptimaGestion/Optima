@@ -236,6 +236,7 @@ tfoot td{font-weight:700;border:0;border-top:1.5px solid var(--ink);font-size:16
 .upd{position:fixed;left:50%;bottom:16px;translate:-50% 0;z-index:90;display:flex;align-items:center;gap:14px;background:var(--ink);color:#fff;border-radius:14px;padding:10px 12px 10px 18px;box-shadow:0 6px 24px rgba(0,0,0,.25);max-width:calc(100% - 32px)}
 .upd[hidden]{display:none}
 .upd button{min-height:44px;padding:0 16px;border-radius:10px;background:var(--y);color:var(--ink);font-weight:700}
+.rb{margin:18px 0 6px;font-size:15px;letter-spacing:.04em;text-transform:uppercase;color:var(--g)}.rnone{color:var(--mut);margin:4px 0 8px}.rtot{color:var(--ink);display:flex;justify-content:space-between;align-items:center;border-top:2px solid var(--g);margin-top:16px;padding-top:10px;font-size:17px}.rtot b{font-size:19px}
 </style>
 </head>
 <body>
@@ -375,6 +376,19 @@ function lines(){
   return Object.keys(st.counts).filter(k=>st.counts[k]>0).map(k=>{const {t,p}=prod(k);return {k,t,p,q:st.counts[k],c:st.counts[k]*(p.p||0)}})
     .sort((a,b)=>a.t===b.t?LIST[a.t].indexOf(a.p)-LIST[b.t].indexOf(b.p):a.t==="vides"?-1:1);
 }
+/* récap : deux blocs séparés vides / complètes ; money=false → sans aucun montant */
+function blocks(L,money){
+  const B=[["vides","Pertes vides","WRIN","Aucune perte vide"],["completes","Pertes complètes","Code","Aucune perte complète"]];
+  let out="",gq=0,gc=0;
+  for(const [t,T,cod,none] of B){
+    const R=L.filter(l=>l.t===t),q=R.reduce((a,l)=>a+l.q,0),c=R.reduce((a,l)=>a+(l.c||0),0);gq+=q;gc+=c;
+    out+=`<h3 class="rb">${T}</h3>`+(R.length?`<div class="scroll"><table><thead><tr><th>Produit</th><th>${cod}</th><th class="n">Qté</th>${money?'<th class="n">Coût</th>':""}</tr></thead>
+    <tbody>${R.map(l=>`<tr><td>${esc(l.n)}</td><td class="num">${l.w}</td><td class="n">${l.qs}</td>${money?`<td class="n">${l.c==null?"–":eur(l.c)}</td>`:""}</tr>`).join("")}</tbody>
+    <tfoot><tr><td colspan="2">Sous-total ${T.toLowerCase()}</td><td class="n">${nf(q)}</td>${money?`<td class="n">${eur(c)}</td>`:""}</tr></tfoot></table></div>`:`<p class="rnone">${none}</p>`);
+  }
+  return out+`<p class="rtot"><span>Total général</span><b class="num">${nf(gq)} article${gq>1?"s":""}${money?" · "+eur(gc):""}</b></p>`;
+}
+const rowsOf=L=>L.map(l=>({t:l.t,n:l.p.n,w:l.p.w,q:l.q,qs:fq(l.q,l.p)+(l.p.s?" "+(UNIT[l.p.u]||""):""),c:l.p.p==null?null:l.c}));
 function sums(){const s={vides:0,completes:0,nv:0,nc:0};for(const l of lines()){s[l.t]+=l.c;l.t==="vides"?s.nv+=l.q:s.nc+=l.q}return s}
 
 function renderChips(){
@@ -462,9 +476,7 @@ function recap(svc,mgr){
   const W=OPT.windowOf(svc),d=W.day.toLocaleDateString("fr-FR",{weekday:"long",day:"numeric",month:"long"});
   show(`<h2>Clôturer ${svc}</h2><p>${svc} du ${d} · clôturé par <b class="who">${esc(mgr)}</b> <button class="lnk" id="dChg">Changer</button></p>
   ${L.length?"":`<p>Aucune perte saisie pendant ce service. Le fichier part quand même, avec 0 perte et le journal des DLC.</p>`}
-  <div class="scroll"><table><thead><tr><th>Produit</th><th>WRIN / code</th><th>Type</th><th class="n">Qté</th><th class="n">Coût</th></tr></thead>
-  <tbody>${L.map(l=>`<tr><td>${l.p.n}</td><td class="num">${l.p.w}</td><td>${LBL[l.t]}</td><td class="n">${fq(l.q,l.p)}${l.p.s?" "+(UNIT[l.p.u]||""):""}</td><td class="n">${l.p.p==null?"–":eur(l.c)}</td></tr>`).join("")}</tbody>
-  <tfoot><tr><td colspan="3">Total · vides ${eur(s.vides)} · complètes ${eur(s.completes)}</td><td class="n">${nf(s.nv+s.nc)}</td><td class="n">${eur(tot)}</td></tr></tfoot></table></div>
+  ${L.length?blocks(rowsOf(L),window.OPT_MONEY!==false):""}
   <div class="acts"><button class="btn" data-x>Annuler</button><button class="btn ok" id="dOk">Valider et envoyer</button></div>`);
   $("dChg").addEventListener("click",()=>openClo(svc));
   $("dOk").addEventListener("click",()=>{
@@ -513,9 +525,7 @@ hv.addEventListener("click",e=>{
   const s=sumH(h),d=new Date(h.date).toLocaleDateString("fr-FR",{weekday:"long",day:"numeric",month:"long"});
   const L=[...h.lines].sort((a,b)=>a.t===b.t?b.c-a.c:a.t==="vides"?-1:1);
   show(`<h2>${h.svc} du ${h.sd?new Date(h.sd).toLocaleDateString("fr-FR",{weekday:"long",day:"numeric",month:"long"}):d}</h2><p>Clôturé par <b class="who">${esc(h.mgr)}</b> le ${fmtD(h.date)} à ${hm(h.date)} · ${h.sent?"fichier envoyé":"envoi en attente"}</p>
-  <div class="scroll"><table><thead><tr><th>Produit</th><th>WRIN / code</th><th>Type</th><th class="n">Qté</th><th class="n">Coût</th></tr></thead>
-  <tbody>${L.map(l=>`<tr><td>${esc(l.n)}</td><td class="num">${l.w}</td><td>${LBL[l.t]}</td><td class="n">${nf(l.q)}</td><td class="n">${eur(l.c)}</td></tr>`).join("")}</tbody>
-  <tfoot><tr><td colspan="3">Total · vides ${eur(s.v)} · complètes ${eur(s.c)}</td><td class="n">${nf(s.n)}</td><td class="n">${eur(s.v+s.c)}</td></tr></tfoot></table></div>
+  ${L.length?blocks(L.map(l=>({...l,qs:nf(l.q)})),window.OPT_MONEY!==false):"<p>Aucune perte pendant ce service.</p>"}
   <div class="acts">${h.f?`<button class="btn" id="hSh">Partager le fichier</button><button class="btn" id="hDl">Télécharger</button>`:""}${h.f&&h.sent?`<button class="btn" id="hRe">Renvoyer par mail</button>`:""}<button class="btn ok" data-x>Fermer</button></div>`);
   if(h.f){$("hSh").addEventListener("click",()=>OPT.share(h.f,h.fn));$("hDl").addEventListener("click",()=>OPT.download(h.f,h.fn))}
   if($("hRe"))$("hRe").addEventListener("click",()=>{OPT.resend(h);close()});
@@ -2078,7 +2088,7 @@ return {QRCode:R("index"),L:R("QRErrorCorrectLevel")};})();
 <script>
 {
 const $=id=>document.getElementById(id);
-const VERSION="2026.12.09-1207";
+const VERSION="2026.12.09-2127";
 const KC="optima-cfg-v1",KS="optima-sess-v1",KQ="optima-queue-v1",DAY=864e5;
 const ld=(k,d=null)=>{try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}};
 const sv=(k,v)=>{try{v==null?localStorage.removeItem(k):localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
@@ -2418,16 +2428,21 @@ const UN={PC:"pièce",KG:"kg",TR:"tranche",L:"litre",LT:"litre",LI:"litre",FE:"f
 function closeService({svc,mgr,W,lines,s}){
   const c=cfg(),r=c.resto||{},now=Date.now(),id=`${svc}-${now}`;
   const dLong=W.day.toLocaleDateString("fr-FR",{weekday:"long",day:"numeric",month:"long",year:"numeric"});
-  const H=[{v:"Type",s:3},{v:"WRIN / Code",s:3},{v:"Produit",s:3},{v:"Unité",s:3},{v:"Quantité",s:3},{v:"Prix unitaire",s:3},{v:"Coût",s:3}];
-  const rows=[[{v:`Optima – Pertes ${svc}`,s:2}],["Restaurant",`${r.nom||""} (${r.num||""})`],["Service",`${svc} du ${dLong}`],["Clôturé par",mgr],["Clôturé le",dhm(now)],[],H];
-  for(const t of ["vides","completes"])for(const l of lines.filter(x=>x.t===t))rows.push([t==="vides"?"Vide":"Complète",l.p.w,l.p.n,UN[l.p.u]||l.p.u,l.q,{v:l.p.p||0,s:6},{v:l.c,s:4}]);
-  if(!lines.length)rows.push(["Aucune perte saisie pendant ce service"]);
-  rows.push([],[{v:"Total pertes vides",s:1},null,null,null,null,null,{v:s.vides,s:5}],[{v:"Total pertes complètes",s:1},null,null,null,null,null,{v:s.completes,s:5}],[{v:"Total des pertes",s:1},null,null,null,null,null,{v:s.vides+s.completes,s:5}]);
+  const H=[{v:"WRIN / Code",s:3},{v:"Produit",s:3},{v:"Unité",s:3},{v:"Quantité",s:3},{v:"Prix unitaire",s:3},{v:"Coût",s:3}];
+  const rows=[[{v:`Optima – Pertes ${svc}`,s:2}],["Restaurant",`${r.nom||""} (${r.num||""})`],["Service",`${svc} du ${dLong}`],["Clôturé par",mgr],["Clôturé le",dhm(now)]];
+  for(const [t,T,tot] of [["vides","PERTES VIDES",s.vides],["completes","PERTES COMPLÈTES",s.completes]]){
+    const L=lines.filter(x=>x.t===t);
+    rows.push([],[{v:T,s:2}],H.map(h=>({...h,v:t==="vides"&&h.v==="WRIN / Code"?"WRIN":t!=="vides"&&h.v==="WRIN / Code"?"Code":h.v})));
+    for(const l of L)rows.push([l.p.w,l.p.n,UN[l.p.u]||l.p.u,l.q,{v:l.p.p||0,s:6},{v:l.c,s:4}]);
+    if(!L.length)rows.push([t==="vides"?"Aucune perte vide":"Aucune perte complète"]);
+    rows.push([{v:t==="vides"?"Sous-total pertes vides":"Sous-total pertes complètes",s:1},null,null,{v:L.reduce((a,l)=>a+l.q,0),s:1},null,{v:tot,s:5}]);
+  }
+  rows.push([],[{v:"TOTAL GÉNÉRAL DES PERTES",s:1},null,null,{v:lines.reduce((a,l)=>a+l.q,0),s:1},null,{v:s.vides+s.completes,s:5}]);
   const J=window.OptimaDLC?window.OptimaDLC.journal(W.start,now):[];
   const rj=[[{v:`Optima – Traçabilité DLC ${svc}`,s:2}],["Restaurant",`${r.nom||""} (${r.num||""})`],["Service",`${svc} du ${dLong}`],[],[{v:"Produit",s:3},{v:"Zone",s:3},{v:"Sortie",s:3},{v:"Fin de DLC",s:3},{v:"Retiré / changé",s:3},{v:"Statut",s:3}]];
   for(const j of J)rj.push([j.n,j.z,dhm(j.s),dhm(j.e),j.f?dhm(j.f):"en cours",j.st]);
   if(!J.length)rj.push(["Aucun produit timé pendant ce service"]);
-  const bytes=xlsx([{name:"Pertes",w:[12,14,30,10,11,14,12],rows},{name:"DLC",w:[30,18,14,14,16,40],rows:rj}]);
+  const bytes=xlsx([{name:"Pertes",w:[16,34,10,11,14,14],rows},{name:"DLC",w:[30,18,14,14,16,40],rows:rj}]);
   const ds=dmy(W.day).replace(/\//g,"-"),name=`Pertes ${svc} ${ds} - ${(r.nom||"Optima").replace(/[\\/:*?"<>|]/g,"")}.xlsx`;
   const e=n=>n.toLocaleString("fr-FR",{style:"currency",currency:"EUR"});
   const nb=lines.reduce((a,l)=>a+l.q,0);
