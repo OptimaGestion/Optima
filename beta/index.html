@@ -1290,6 +1290,8 @@ function score(span,nameT){
   const used=new Array(nameT.length).fill(false);let m=0,alpha=0;const hit=[];
   for(const w of S){const j=nameT.findIndex((x,k)=>!used[k]&&same(w,x));hit.push(j>=0);if(j>=0){used[j]=true;m++;if(!/^\d+$/.test(w))alpha++}}
   if(!alpha||!hit[0]||!hit[hit.length-1]||m<Math.ceil(nameT.length*0.5))return -1;   /* le morceau doit commencer et finir sur un mot du nom */
+  /* un nombre en fin de morceau ne compte que s'il complète le nom (« nuggets 1 big mac » ≠ NUGGETS 1,5) */
+  if(/^\d+$/.test(S[S.length-1])&&nameT.some((x,k)=>/^\d+$/.test(x)&&!used[k]))return -1;
   return m*2-2*(S.length-m)-0.6*(nameT.length-m);
 }
 /* meilleur élément d'une liste à partir de la position i ; renvoie {len, best:[candidats]} */
@@ -1329,7 +1331,8 @@ function parse(txt){
   const push=it=>{
     if(corr){corr=false;
       if(it.kind==="num"){const last=items[items.length-1];if(last&&last.kind==="perte"){last.q=it.q;last.hist=[it.q];return}}
-      if(it.kind==="perte"){const ex=items.find(x=>x.kind==="perte"&&x.key===it.key);if(ex){ex.q=it.q;ex.hist=[it.q];return}}
+      if(it.kind==="perte"){const ws=o=>o.p?[o.p.w]:(o.choices||[]).map(c=>c.w);
+        const ex=[...items].reverse().find(x=>x.kind==="perte"&&(x.key===it.key||ws(x).some(w=>ws(it).includes(w))));if(ex){ex.q=it.q;ex.hist=[it.q];return}}
       if(it.kind==="ff"){const ex=items.find(x=>x.kind==="ff"&&x.nom===it.nom);if(ex){Object.assign(ex,it);return}}
     }
     if(it.kind==="num")return;
@@ -2757,7 +2760,7 @@ return {QRCode:R("index"),L:R("QRErrorCorrectLevel")};})();
 <script>
 {
 const $=id=>document.getElementById(id);
-const VERSION="2026.12.09-2256";
+const VERSION="2026.12.09-2333";
 window.CLOUD_READY=window.CLOUD?Promise.resolve(window.CLOUD):new Promise(r=>{window.__cloudRes=r});
 const cloudCfg=()=>(ld("optima-cfg-v1",{})||{}).cloud||null;
 const KC="optima-cfg-v1",KS="optima-sess-v1",KQ="optima-queue-v1",DAY=864e5;
