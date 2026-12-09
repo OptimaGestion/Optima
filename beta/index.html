@@ -262,6 +262,40 @@ body.kitchen .dtabs{flex-wrap:wrap}
  body.kitchen #modP{grid-column:1;grid-row:2;border-right:0;border-bottom:4px solid var(--g)}
  body.kitchen #modD{grid-column:1;grid-row:3}
 }
+/* football field */
+.kff{display:none;min-height:46px;padding:0 20px;border-radius:10px;background:rgba(255,255,255,.14);color:#fff;font-weight:700;font-size:16px;border:1.5px solid rgba(255,255,255,.4)}
+body.kitchen .kff{display:inline-flex;align-items:center}
+body.kitchen.ffopen .kff{background:#fff;color:var(--gd)}
+body.kitchen #modF{display:none}
+body.kitchen.ffopen #modP,body.kitchen.ffopen #modD{display:none!important}
+body.kitchen.ffopen #modF{display:block!important;grid-column:1/-1;grid-row:2/-1;overflow:auto}
+.ffwrap{display:grid;grid-template-columns:300px minmax(0,1fr);gap:16px;padding:16px 0 24px;align-items:start}
+@media(max-width:900px){.ffwrap{grid-template-columns:minmax(0,1fr)}}
+.ffbox{background:#fff;border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin-bottom:12px}
+.ffbox h3{margin:0 0 8px;font-size:14px;text-transform:uppercase;letter-spacing:.05em;color:var(--g)}
+.ffbox select{width:100%;min-height:44px;font:inherit;border:1.5px solid var(--line);border-radius:10px;padding:0 10px;background:#fff}
+.ffmeta{display:flex;justify-content:space-between;margin-top:10px;font-size:14px}.ffmeta span{color:var(--mut)}
+.ffsv{display:flex;gap:6px;margin-top:10px}
+.fflist{display:flex;flex-wrap:wrap;gap:6px;min-height:56px}
+.ffno{color:var(--mut);font-size:14px;margin:4px 0}
+.ffact{display:flex;flex-wrap:wrap;gap:8px}.ffok{color:var(--g);font-weight:700;align-self:center}
+.ffplan{display:grid;grid-template-columns:repeat(16,minmax(0,1fr));grid-auto-rows:minmax(64px,auto);gap:8px;background:#eef3f0;border:2px solid var(--g);border-radius:14px;padding:10px}
+.ffp{background:#fff;border:1.5px solid var(--g);border-radius:10px;display:flex;flex-direction:column;overflow:hidden;min-width:0}
+.ffh{background:var(--g);color:#fff;font-weight:700;font-size:12px;line-height:1.15;padding:4px 8px;text-transform:uppercase;letter-spacing:.03em}
+.ffp.ln .ffh{text-align:center}
+.ffs{flex:1;min-height:46px;padding:4px;display:flex;flex-wrap:wrap;gap:4px;align-items:center;position:relative}
+.ffs.over{background:var(--gl);outline:2px dashed var(--g);outline-offset:-3px}
+.ffs i{position:absolute;right:5px;bottom:2px;font-size:10px;color:var(--mut);font-style:normal;font-weight:700}
+.ffe{color:#b7c0ba;padding-left:4px}
+.ffc{display:flex;flex-direction:column;align-items:flex-start;background:var(--gl);border:1.5px solid var(--g);border-radius:8px;padding:3px 8px;text-align:left;touch-action:none;min-height:40px;max-width:100%;cursor:grab}
+.ffc b{font-size:14px;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}.ffc small{font-size:11px;color:var(--mut);white-space:nowrap}
+.ffc.sel{background:var(--y);border-color:var(--ink)}
+.ffc.due{background:#d71920;border-color:#d71920;color:#fff;animation:ffbl 1s steps(2) infinite}.ffc.due small{color:#fff}
+@keyframes ffbl{50%{opacity:.45}}
+.ffghost{position:fixed;z-index:200;pointer-events:none;translate:-50% -50%;background:var(--y);padding:8px 14px;border-radius:10px;font-weight:700;box-shadow:0 6px 18px rgba(0,0,0,.25)}
+.depbar{position:fixed;top:84px;left:50%;translate:-50% 0;z-index:60;display:flex;flex-direction:column;gap:8px;max-width:calc(100vw - 32px)}
+.dep{display:flex;gap:16px;align-items:center;justify-content:space-between;background:#d71920;color:#fff;border-radius:14px;padding:10px 12px 10px 20px;font-size:20px;box-shadow:0 8px 24px rgba(0,0,0,.3)}
+.dep .btn.ok{background:#fff;color:#d71920;border-color:#fff;min-height:52px;font-size:18px}
 </style>
 </head>
 <body>
@@ -300,7 +334,9 @@ body.kitchen .dtabs{flex-wrap:wrap}
     <div class="mods" role="tablist">
       <button class="mod" data-m="P" role="tab">Pertes</button>
       <button class="mod on" data-m="D" role="tab">DLC<span class="bdg num" id="navB" hidden></span></button>
+      <button class="mod" data-m="F" role="tab" id="modFbtn" hidden>Football field</button>
     </div>
+    <button class="kff" id="kFF">Football field</button>
     <div class="sp1"></div>
     <button class="snd off" id="snd">Touchez l'écran pour activer le son</button>
     <span class="clk num" id="clk"></span>
@@ -345,6 +381,8 @@ body.kitchen .dtabs{flex-wrap:wrap}
   <p class="note" id="mnote" hidden>Listes et prix NP6 du 27/11/2026 : 162 pertes vides (prix par unité d'usage) et 210 pertes complètes (coût sur place). Bascule Open / Close à 15h, à confirmer.</p>
 </main>
 </div>
+<div class="depbar" id="depBar" hidden></div>
+<div id="modF" hidden><div id="ffRoot" class="in"></div></div>
 <div id="modD">
 <header class="bar">
   <div class="in top">
@@ -877,7 +915,7 @@ function tick(){
 }
 
 const mP=$("modP"),mD=$("modD");
-function setMod(m){mP.hidden=m!=="P";mD.hidden=m!=="D";for(const b of document.querySelectorAll(".mod"))b.classList.toggle("on",b.dataset.m===m);window.scrollTo({top:0})}
+function setMod(m){mP.hidden=m!=="P";mD.hidden=m!=="D";$("modF").hidden=m!=="F";for(const b of document.querySelectorAll(".mod"))b.classList.toggle("on",b.dataset.m===m);window.scrollTo({top:0})}
 for(const b of document.querySelectorAll(".mod"))b.addEventListener("click",()=>setMod(b.dataset.m));
 
 function attach(live){
@@ -896,6 +934,281 @@ window.OptimaDLC={attach,pushLocal,journal(from,to){
 refresh();sndUI();tick();setInterval(tick,1000);
 setMod("D");
 }
+</script>
+<script>
+/* Optima – Football field (placement des équipiers) + annonces de fin de shift */
+(function(){
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const norm=s=>String(s||"").normalize("NFD").replace(/[̀-ͯ]/g,"").toLowerCase().replace(/[^a-z0-9 ]/g," ").replace(/\s+/g," ").trim();
+const p2=n=>String(n).padStart(2,"0");
+const ymd=d=>d.getFullYear()+"-"+p2(d.getMonth()+1)+"-"+p2(d.getDate());
+const addD=(d,n)=>{const x=new Date(d);x.setDate(x.getDate()+n);return x};
+const mins=s=>{const m=/^(\d{1,2}):(\d{2})$/.exec(s||"");return m?+m[1]*60+ +m[2]:null};
+const hhmm=m=>p2(Math.floor(((m%1440)+1440)%1440/60))+":"+p2(m%60);
+const cap=w=>w.charAt(0).toUpperCase()+w.slice(1).toLowerCase();
+const prenom=n=>cap(String(n).trim().split(/\s+/)[0]).replace(/-(\w)/g,(a,b)=>"-"+b.toUpperCase());
+const court=n=>{const t=String(n).trim().split(/\s+/);return prenom(n)+(t[1]?" "+t[1].charAt(0).toUpperCase()+".":"")};
+/* heure de bascule matin / soir : 17:00 du lundi au mercredi, 16:00 du jeudi au dimanche */
+const bascule=d=>[1,2,3].includes(d.getDay())?17*60:16*60;
+const hasNuit=d=>[4,5,6].includes(d.getDay());
+
+/* ---------- plan des postes (feuille football field de Saint-Gratien) ---------- */
+/* g : position dans la grille 16 colonnes ; slots : emplacements ; multi : plusieurs équipiers */
+const POSTES=[
+ {id:"park",n:"Park ext",g:"1/1/2/3",v:["park ext","parking","park"]},
+ {id:"drive2",n:"Drive 2",g:"1/4/2/7",v:["drive 2","drive deux","drive"]},
+ {id:"aig",n:"Aiguilleur",g:"1/15/2/17",v:["aiguilleur"]},
+ {id:"bdrive",n:"Boissons drive",g:"2/1/4/3",v:["boissons drive","boisson drive"]},
+ {id:"frites",n:"Frites",g:"2/6/3/8",v:["frites","frite"]},
+ {id:"sfrites",n:"Soutien frites",g:"2/8/3/10",v:["soutien frites","soutien frite","soutien"]},
+ {id:"pfrits",n:"Produits frits",g:"2/10/3/12",v:["produits frits","produit frit","produits frit"]},
+ {id:"enc",n:"Encaissement",g:"2/15/3/17",v:["encaissement","caisse drive"]},
+ {id:"pc1",n:"Prise co. 1",g:"3/15/4/17",v:["prise co 1","prise de commande 1","prise co un"]},
+ {id:"pc2",n:"Prise co. 2",g:"4/15/5/17",v:["prise co 2","prise de commande 2","prise co deux"]},
+ {id:"oat",n:"O.A.T",g:"6/4/8/6",v:["o a t","oat"]},
+ {id:"init12",n:"Init.",g:"6/6/8/8",lines:["1","2"],v:["init","initiation","initiateur"]},
+ {id:"garn12",n:"Garniture",g:"6/8/8/10",lines:["1","2"],v:["garniture","garni"]},
+ {id:"uhc",n:"UHC",g:"6/10/8/12",lines:["1","2"],v:["u h c","uhc"]},
+ {id:"garn34",n:"Garniture",g:"6/12/8/14",lines:["3","4"],v:["garniture","garni"]},
+ {id:"init34",n:"Init.",g:"6/14/8/16",lines:["3","4"],v:["init","initiation","initiateur"]},
+ {id:"pc3",n:"Prise co. 3",g:"5/15/6/17",v:["prise co 3","prise de commande 3","prise co trois"]},
+ {id:"caisse",n:"Caisse",g:"8/1/10/3",v:["caisse","comptoir"]},
+ {id:"lad",n:"LAD",g:"8/3/9/5",v:["l a d","lad"]},
+ {id:"verif",n:"Vérif",g:"8/5/9/7",v:["verif","verification"]},
+ {id:"bcomp",n:"Boissons comptoir",g:"8/7/10/9",v:["boissons comptoir","boisson comptoir"]},
+ {id:"grill",n:"Grill",g:"8/11/9/14",v:["grill","grille"]},
+ {id:"sat",n:"S.A.T",g:"9/3/10/7",multi:true,v:["s a t","sat"]},
+ {id:"plonge",n:"Plonge",g:"9/9/10/11",v:["plonge"]},
+ {id:"lobby",n:"Lobby",g:"10/1/11/3",v:["lobby","salle"]}
+];
+/* clés d'emplacement : poste simple → id ; lignes → id:L1 (dessous) / id:L2 (dessus) */
+const slotsOf=p=>p.lines?p.lines.map(l=>p.id+":L"+l):[p.id];
+const slotName=k=>{const [id,l]=k.split(":");const p=POSTES.find(x=>x.id===id);return p?p.n+(l?" ligne "+l.slice(1):""):k};
+const MULTI=new Set(POSTES.filter(p=>p.multi).map(p=>p.id));
+
+/* ---------- planning → équipiers par service ---------- */
+const isMgr=(nom,M)=>{const n=norm(nom),f=n.split(" ")[0];return (M||[]).some(m=>{const x=norm(m);return x===n||(!x.includes(" ")&&x===f)})};
+function team(day,svc,P0,P1,M){
+  /* P0 : shifts du jour (date de début = jour) ; P1 : shifts du lendemain (pour la nuit) */
+  const B=bascule(day),nightPrev=hasNuit(addD(day,-1)),out=new Map();
+  const add=(s,keep)=>{if(isMgr(s.nom,M))return;const k=s.nom;if(!out.has(k))out.set(k,{nom:s.nom,seg:[]});const o=out.get(k);if(!o.seg.some(x=>x.deb===s.deb&&x.fin===s.fin))o.seg.push(s)};
+  for(const s of (P0||[])){
+    const a=mins(s.deb);let b=mins(s.fin);if(a==null||b==null)continue;if(b<=a)b+=1440;
+    if(svc==="Nuit")continue;
+    if(nightPrev&&a<480)continue;            /* fait partie de la nuit précédente */
+    if(svc==="Open"&&a<B)add(s);
+    if(svc==="Close"&&(a>=B||b>B))add(s);
+  }
+  if(svc==="Nuit"&&hasNuit(day))for(const s of (P1||[])){const a=mins(s.deb);if(a!=null&&a<480&&!isMgr(s.nom,M))add(s)}
+  return [...out.values()].map(o=>(o.seg.sort((x,y)=>mins(x.deb)-mins(y.deb)),o)).sort((x,y)=>mins(x.seg[0].deb)-mins(y.seg[0].deb)||x.nom.localeCompare(y.nom));
+}
+const horaires=o=>o.seg.map(s=>s.deb+"-"+s.fin).join(" · ");
+
+/* ---------- import du planning (texte copié depuis Easy@work) ---------- */
+const MOIS={janv:0,"févr":1,fevr:1,mars:2,avr:3,mai:4,juin:5,juil:6,"août":7,aout:7,sept:8,oct:9,nov:10,"déc":11,dec:11};
+function parsePlanning(txt){
+  /* lignes du type : NOM \n 1 \n jeu. 1 janv. 2026, 10:00 \n jeu. 1 janv. 2026, 12:00 */
+  const L=String(txt).split(/\n+/).map(x=>x.replace(/\t/g," ").trim()).filter(Boolean);
+  const re=/^(?:[a-zéû]+\.?\s+)?(\d{1,2})\s+([a-zéû]+)\.?\s+(\d{4}),?\s+(\d{1,2}:\d{2})$/i;
+  const byDay={};
+  for(let i=0;i<L.length;i++){
+    const m1=re.exec(L[i]);if(!m1)continue;const m2=re.exec(L[i+1]||"");if(!m2)continue;
+    let j=i-1;while(j>=0&&/^\d+$/.test(L[j]))j--;            /* saute le numéro de semaine */
+    const nom=(L[j]||"").replace(/\s*warning\s*$/i,"").trim();
+    if(!nom||re.test(nom)||/^(employé|semaine|de|à|postes)$/i.test(nom)){continue}
+    const mo=MOIS[m1[2].toLowerCase().replace(/\.$/,"")];if(mo==null)continue;
+    const d=new Date(+m1[3],mo,+m1[1]),k=ymd(d);
+    (byDay[k]=byDay[k]||[]).push({nom,deb:m1[4].padStart(5,"0"),fin:m2[4].padStart(5,"0")});
+    i++;
+  }
+  return byDay;
+}
+
+/* ---------- état ---------- */
+let C=null,RID=null,ROLE=null,M=()=>(window.OPT&&OPT.cfg().managers)||[];
+const PL={};            /* planning par jour */
+let FF={resp:"",slots:{}},ACK={},unsub=[];
+let curDay=null,curSvc="Open",sel=null,unlockUntil=0;
+const canEdit=()=>ROLE!=="cuisine"||Date.now()<unlockUntil;
+function serviceNow(){const S=window.OPT?OPT.service():{svc:"Open",day:new Date()};return {svc:S.svc,day:new Date(S.day)}}
+
+function subPlanning(day){
+  for(const d of [day,addD(day,1),addD(day,-1)]){const k=ymd(d);if(PL[k]!==undefined)continue;PL[k]=null;
+    unsub.push(C.live(RID,"planning_"+k).listen(x=>{PL[k]=x&&x.shifts?x:null;render();tickDep(true)}))}
+}
+let ffUnsub=null;
+function subFF(){
+  if(ffUnsub)ffUnsub();
+  ffUnsub=C.live(RID,`ff_${ymd(curDay)}_${curSvc}`).listen(d=>{FF={resp:d.resp||"",slots:d.slots||{}};render()});
+}
+const live=()=>C.live(RID,`ff_${ymd(curDay)}_${curSvc}`);
+
+/* ---------- affichage ---------- */
+function people(){const k=ymd(curDay);return team(curDay,curSvc,PL[k]&&PL[k].shifts,PL[ymd(addD(curDay,1))]&&PL[ymd(addD(curDay,1))].shifts,M())}
+function placedSet(){const s=new Set();for(const v of Object.values(FF.slots||{}))for(const n of (v||[]))s.add(n);return s}
+function chip(o,where){
+  const due=dueSet.has(o.nom);
+  return `<button class="ffc${sel===o.nom?" sel":""}${due?" due":""}" data-n="${esc(o.nom)}" data-w="${where||""}"><b>${esc(court(o.nom))}</b><small class="num">${esc(horaires(o))}</small></button>`;
+}
+function render(){
+  const root=$("ffRoot");if(!root||!C)return;
+  const P=people(),byN=new Map(P.map(o=>[o.nom,o])),pl=placedSet();
+  const k=ymd(curDay),have=!!PL[k];
+  const dl=curDay.toLocaleDateString("fr-FR",{weekday:"long",day:"numeric",month:"long"});
+  const svcs=["Open","Close"].concat(hasNuit(curDay)?["Nuit"]:[]);
+  const slotHtml=key=>{const v=(FF.slots||{})[key]||[];return v.length?v.map(n=>chip(byN.get(n)||{nom:n,seg:[]},key)).join(""):`<span class="ffe">—</span>`};
+  const cell=p=>{
+    if(p.lines){const [a,b]=p.lines;
+      return `<div class="ffp ln" style="grid-area:${p.g}"><div class="ffs" data-s="${p.id}:L${b}" title="Ligne ${b}">${slotHtml(p.id+":L"+b)}<i>L${b}</i></div><div class="ffh">${esc(p.n)}</div><div class="ffs" data-s="${p.id}:L${a}" title="Ligne ${a}">${slotHtml(p.id+":L"+a)}<i>L${a}</i></div></div>`}
+    return `<div class="ffp" style="grid-area:${p.g}"><div class="ffh">${esc(p.n)}</div><div class="ffs${p.multi?" multi":""}" data-s="${p.id}">${slotHtml(p.id)}</div></div>`;
+  };
+  const libres=P.filter(o=>!pl.has(o.nom));
+  root.innerHTML=`<div class="ffwrap">
+   <aside class="ffside">
+    <div class="ffbox"><h3>Responsable de quart</h3>
+      <select id="ffResp"${canEdit()?"":" disabled"}><option value="">—</option>${M().map(m=>`<option${m===FF.resp?" selected":""}>${esc(m)}</option>`).join("")}</select>
+      <div class="ffmeta"><span>Date</span><b>${esc(dl)}</b></div>
+      <div class="ffsv">${svcs.map(s=>`<button class="chip${s===curSvc?" on":""}" data-svc="${s}">${s}</button>`).join("")}</div></div>
+    <div class="ffbox"><h3>À placer <span class="num">${libres.length}</span></h3>
+      ${!have?`<p class="ffno">Planning du jour pas encore reçu d'Easy@work.${ROLE!=="cuisine"?" Tu peux le coller à la main avec « Importer le planning ».":""}</p>`:""}
+      <div class="fflist">${libres.map(o=>chip(o,"")).join("")||(have?`<p class="ffno">Tout le monde est placé.</p>`:"")}</div></div>
+    <div class="ffact">${ROLE==="cuisine"?(canEdit()?`<span class="ffok">Mode manager actif</span>`:`<button class="btn" id="ffUnlock">Modifier (code manager)</button>`):`<button class="btn" id="ffImp">Importer le planning</button>`}
+      ${canEdit()?`<button class="btn" id="ffClear">Vider le football field</button>`:""}</div>
+    <p class="hint">${canEdit()?"Touche un équipier puis un poste, ou fais-le glisser. Touche un équipier placé pour le retirer.":"Lecture seule. Le code manager permet de modifier."}</p>
+   </aside>
+   <div class="ffplan">${POSTES.map(cell).join("")}</div></div>`;
+}
+
+/* ---------- placement ---------- */
+function assign(nom,key){
+  if(!canEdit())return;
+  const base=key.split(":")[0],args=[],cur=FF.slots||{};
+  for(const [k,v] of Object.entries(cur))if((v||[]).includes(nom)&&k!==key){const nv=v.filter(x=>x!==nom);args.push(live().fp("slots",k),nv.length?nv:C.deleteField())}
+  const nv=MULTI.has(base)?[...new Set([...(cur[key]||[]),nom])]:[nom];
+  args.push(live().fp("slots",key),nv);
+  FF.slots[key]=nv;
+  live().update(...args).catch(()=>live().set({slots:{[key]:nv}}));
+  sel=null;render();
+}
+function unassign(nom){
+  if(!canEdit())return;const args=[];
+  for(const [k,v] of Object.entries(FF.slots||{}))if((v||[]).includes(nom)){const nv=v.filter(x=>x!==nom);FF.slots[k]=nv;args.push(live().fp("slots",k),nv.length?nv:C.deleteField())}
+  if(args.length)live().update(...args);render();
+}
+/* glisser-déposer au doigt ou à la souris */
+let drag=null;
+function onDown(e){
+  const c=e.target.closest(".ffc");if(!c||!canEdit())return;
+  drag={nom:c.dataset.n,from:c.dataset.w,x:e.clientX,y:e.clientY,el:null,moved:false};
+}
+function onMove(e){
+  if(!drag)return;
+  if(!drag.moved&&Math.hypot(e.clientX-drag.x,e.clientY-drag.y)<10)return;
+  e.preventDefault();
+  if(!drag.moved){drag.moved=true;drag.el=document.createElement("div");drag.el.className="ffghost";drag.el.textContent=court(drag.nom);document.body.appendChild(drag.el)}
+  drag.el.style.left=e.clientX+"px";drag.el.style.top=e.clientY+"px";
+  for(const s of document.querySelectorAll(".ffs.over"))s.classList.remove("over");
+  const t=document.elementFromPoint(e.clientX,e.clientY),s=t&&t.closest(".ffs");if(s)s.classList.add("over");
+}
+function onUp(e){
+  if(!drag)return;const d=drag;drag=null;
+  for(const s of document.querySelectorAll(".ffs.over"))s.classList.remove("over");
+  if(d.el){d.el.remove();const t=document.elementFromPoint(e.clientX,e.clientY),s=t&&t.closest(".ffs");
+    if(s)assign(d.nom,s.dataset.s);else if(t&&t.closest(".fflist"))unassign(d.nom);return}
+  /* simple appui */
+  if(d.from){askRemove(d.nom,d.from);return}
+  sel=sel===d.nom?null:d.nom;render();
+}
+function askRemove(nom,from){
+  const ov=$("ov"),dlg=$("dlg");
+  dlg.innerHTML=`<h2>${esc(court(nom))}</h2><p>Placé : ${esc(slotName(from))}.</p><div class="acts"><button class="btn" data-x>Fermer</button><button class="btn" id="ffMv">Déplacer</button><button class="btn ok" id="ffRm">Retirer du poste</button></div>`;
+  for(const b of dlg.querySelectorAll("[data-x]"))b.addEventListener("click",()=>ov.classList.remove("on"));
+  $("ffRm").addEventListener("click",()=>{ov.classList.remove("on");unassign(nom)});
+  $("ffMv").addEventListener("click",()=>{ov.classList.remove("on");sel=nom;render()});
+  ov.classList.add("on");
+}
+function onClick(e){
+  const sv=e.target.closest("[data-svc]");if(sv){curSvc=sv.dataset.svc;sel=null;subFF();render();return}
+  const s=e.target.closest(".ffs");if(s&&sel&&!e.target.closest(".ffc")){assign(sel,s.dataset.s);return}
+  if(e.target.id==="ffUnlock"){OPT.askPin("Modifier le football field").then(ok=>{if(ok){unlockUntil=Date.now()+15*60000;render()}});return}
+  if(e.target.id==="ffImp"){importDlg();return}
+  if(e.target.id==="ffClear"){if(confirmClear())return}
+}
+function confirmClear(){
+  const ov=$("ov"),dlg=$("dlg");
+  dlg.innerHTML=`<h2>Vider le football field ?</h2><p>${curSvc} du ${esc(curDay.toLocaleDateString("fr-FR",{weekday:"long",day:"numeric",month:"long"}))} : tous les équipiers repassent dans « À placer ».</p><div class="acts"><button class="btn" data-x>Annuler</button><button class="btn ok" id="ffCl">Vider</button></div>`;
+  for(const b of dlg.querySelectorAll("[data-x]"))b.addEventListener("click",()=>ov.classList.remove("on"));
+  $("ffCl").addEventListener("click",()=>{ov.classList.remove("on");FF.slots={};live().set({slots:{},resp:FF.resp||""},false);render()});
+  ov.classList.add("on");return true;
+}
+function importDlg(){
+  const ov=$("ov"),dlg=$("dlg");
+  dlg.innerHTML=`<h2>Importer le planning</h2><p>Dans Easy@work : Planning > Horaires de travail, affiche les shifts du jour, sélectionne toute la page (Ctrl+A ou Cmd+A), copie, puis colle ici.</p>
+  <textarea id="ffTxt" rows="8" style="width:100%"></textarea><div class="aerr" id="ffErr"></div>
+  <div class="acts"><button class="btn" data-x>Annuler</button><button class="btn ok" id="ffGo">Importer</button></div>`;
+  for(const b of dlg.querySelectorAll("[data-x]"))b.addEventListener("click",()=>ov.classList.remove("on"));
+  $("ffGo").addEventListener("click",async()=>{const r=parsePlanning($("ffTxt").value),ks=Object.keys(r);
+    if(!ks.length){$("ffErr").textContent="Aucun shift reconnu dans le texte collé.";return}
+    for(const k of ks)await savePlanning(k,r[k],"manuel");
+    ov.classList.remove("on");render();});
+  ov.classList.add("on");
+}
+async function savePlanning(k,shifts,src){await C.live(RID,"planning_"+k).set({shifts,src:src||"easyatwork",t:Date.now()},false)}
+
+/* ---------- annonces « il faut dépointer » ---------- */
+let dueSet=new Set(),lastSay=0,AC0=null;
+function dueList(now){
+  const out=[];
+  for(const back of [0,1]){
+    const day=addD(new Date(now),-back),k=ymd(day),P=PL[k];if(!P||!P.shifts)continue;
+    for(const s of P.shifts){
+      if(isMgr(s.nom,M()))continue;
+      const a=mins(s.deb);let b=mins(s.fin);if(a==null||b==null)continue;if(b<=a)b+=1440;
+      const end=new Date(day);end.setHours(0,0,0,0);const t=end.getTime()+b*60000;
+      if(now>=t-60000&&now<t+3*3600000){const key=`${s.nom}|${k}|${s.fin}`;if(!ACK[key])out.push({key,nom:s.nom,fin:s.fin,t})}
+    }
+  }
+  return out.sort((x,y)=>x.t-y.t);
+}
+function say(txt){try{const u=new SpeechSynthesisUtterance(txt);u.lang="fr-FR";u.rate=0.95;const v=speechSynthesis.getVoices().find(v=>/^fr/i.test(v.lang));if(v)u.voice=v;speechSynthesis.speak(u)}catch(e){}}
+function tickDep(force){
+  if(!C)return;const now=Date.now(),L=dueList(now);
+  dueSet=new Set(L.map(x=>x.nom));
+  const bar=$("depBar");
+  if(bar){bar.hidden=!L.length;bar.innerHTML=L.map(x=>`<div class="dep"><span><b>${esc(prenom(x.nom))}</b> doit dépointer <span class="num">(fin ${esc(x.fin)})</span></span><button class="btn ok" data-ack="${esc(x.key)}">J'ai dépointé</button></div>`).join("")}
+  if(L.length&&(now-lastSay>=60000)){lastSay=now;for(const x of L)say(`${prenom(x.nom)}, il faut dépointer`)}
+  if(!L.length)lastSay=0;
+  if(force)render();
+}
+function ackClick(e){
+  const b=e.target.closest("[data-ack]");if(!b)return;const k=b.dataset.ack;ACK[k]=true;
+  const day=k.split("|")[1];C.live(RID,"depointe_"+day).update(C.live(RID,"x").fp("acks",k),true);tickDep(true);
+}
+
+/* ---------- démarrage ---------- */
+function attach(c,rid,role){
+  C=c;RID=rid;ROLE=role;
+  const S=serviceNow();curDay=S.day;curSvc=S.svc;
+  subPlanning(curDay);subPlanning(new Date());subFF();
+  for(const d of [new Date(),addD(new Date(),-1)]){const k=ymd(d);C.live(RID,"depointe_"+k).listen(x=>{Object.assign(ACK,x.acks||{});tickDep(true)})}
+  const root=$("ffRoot");
+  root.addEventListener("pointerdown",onDown);
+  window.addEventListener("pointermove",onMove,{passive:false});
+  window.addEventListener("pointerup",onUp);
+  root.addEventListener("click",onClick);
+  root.addEventListener("change",e=>{if(e.target.id==="ffResp"&&canEdit()){FF.resp=e.target.value;live().update("resp",FF.resp)}});
+  $("depBar").addEventListener("click",ackClick);
+  setInterval(()=>{tickDep(false);
+    /* changement de service : on suit le service en cours */
+    const S=serviceNow();if(ymd(S.day)!==ymd(curDay)){curDay=S.day;curSvc=S.svc;subPlanning(curDay);subFF();render()}
+    if(ROLE==="cuisine"&&unlockUntil&&Date.now()>unlockUntil){unlockUntil=0;render()}
+  },5000);
+  render();tickDep(true);
+}
+window.OptimaFF={attach,parsePlanning,savePlanning:(k,s,src)=>savePlanning(k,s,src),team,render:()=>render()};
+})();
+
 </script>
 <script>
 /* QR Code generator: Copyright (c) 2009 Kazuhiko Arase, MIT license (d-project.com), via qrcode-terminal (Apache-2.0). "QR Code" is a registered trademark of DENSO WAVE INCORPORATED. */
@@ -2160,7 +2473,7 @@ return {QRCode:R("index"),L:R("QRErrorCorrectLevel")};})();
 <script>
 {
 const $=id=>document.getElementById(id);
-const VERSION="2026.12.09-2206";
+const VERSION="2026.12.09-2212";
 window.CLOUD_READY=window.CLOUD?Promise.resolve(window.CLOUD):new Promise(r=>{window.__cloudRes=r});
 const cloudCfg=()=>(ld("optima-cfg-v1",{})||{}).cloud||null;
 const KC="optima-cfg-v1",KS="optima-sess-v1",KQ="optima-queue-v1",DAY=864e5;
@@ -2599,6 +2912,7 @@ async function startCommon(){
     c.pin=r.pin||null;sv(KC,c);P&&P.refresh&&P.refresh();
   });
   window.OptimaDLC&&window.OptimaDLC.attach(C.live(cc.rid,"dlc"));
+  try{window.OptimaFF&&window.OptimaFF.attach(C,cc.rid,cc.role);const fb=$("modFbtn");if(fb)fb.hidden=false}catch(e){console.warn("ff",e)}
   return C;
 }
 async function startBureau(){
@@ -2621,6 +2935,7 @@ async function processReq(C,rid,id){
   const r=P.closeRequest(data);
   await C.updateDoc(ref,{status:"envoye",msg:r.msg});
 }
+$("kFF").addEventListener("click",()=>{const o=document.body.classList.toggle("ffopen");$("kFF").textContent=o?"Retour pertes et DLC":"Football field"});
 async function enterKitchen(){
   document.body.classList.add("kitchen");window.OPT_MONEY=false;
   A.hidden=true;card.innerHTML="";mode="";usr.hidden=false;usr.textContent="Écran cuisine";
