@@ -975,7 +975,7 @@ const POSTES=[
  {id:"pc3",n:"Prise co. 3",g:"5/15/6/17",v:["prise co 3","prise de commande 3","prise co trois"]},
  {id:"caisse",n:"Caisse",g:"7/1/9/3",v:["caisse","comptoir"]},
  {id:"verif",n:"Vérif",g:"8/4/10/6",v:["verif","verification"]},
- {id:"bcomp",n:"Boissons comptoir",g:"8/7/11/9",v:["boissons comptoir","boisson comptoir"]},
+ {id:"bcomp",n:"Boissons comptoir",g:"9/7/11/9",max:2,v:["boissons comptoir","boisson comptoir"]},
  {id:"grill",n:"Grill",g:"7/11/8/14",v:["grill","grille"]},
  {id:"sat",n:"S.A.T",g:"10/4/11/6",multi:true,v:["s a t","sat"]},
  {id:"plonge",n:"Plonge",g:"9/9/10/12",v:["plonge"]},
@@ -984,7 +984,8 @@ const POSTES=[
 /* clés d'emplacement : poste simple → id ; lignes → id:L1 (dessous) / id:L2 (dessus) */
 const slotsOf=p=>p.lines?p.lines.map(l=>p.id+":L"+l):[p.id];
 const slotName=k=>{const [id,l]=k.split(":");const p=POSTES.find(x=>x.id===id);return p?p.n+(l?" ligne "+l.slice(1):""):k};
-const MULTI=new Set(POSTES.filter(p=>p.multi).map(p=>p.id));
+const MULTI=new Set(POSTES.filter(p=>p.multi||p.max).map(p=>p.id));
+const MAX=Object.fromEntries(POSTES.filter(p=>p.max).map(p=>[p.id,p.max]));
 
 /* ---------- planning → équipiers par service ---------- */
 const isMgr=(nom,M)=>{const n=norm(nom),f=n.split(" ")[0];return (M||[]).some(m=>{const x=norm(m);return x===n||(!x.includes(" ")&&x===f)})};
@@ -1073,7 +1074,7 @@ function render(){
   const cell=p=>{
     if(p.lines){const [a,b]=p.lines;
       return `<div class="ffp ln" style="grid-area:${p.g}"><div class="ffs" data-s="${p.id}:L${b}" title="Ligne ${b}">${slotHtml(p.id+":L"+b)}<i>L${b}</i></div><div class="ffh">${esc(p.n)}</div><div class="ffs" data-s="${p.id}:L${a}" title="Ligne ${a}">${slotHtml(p.id+":L"+a)}<i>L${a}</i></div></div>`}
-    return `<div class="ffp" style="grid-area:${p.g}"><div class="ffh">${esc(p.n)}</div><div class="ffs${p.multi?" multi":""}" data-s="${p.id}">${slotHtml(p.id)}</div></div>`;
+    return `<div class="ffp" style="grid-area:${p.g}"><div class="ffh">${esc(p.n)}</div><div class="ffs${p.multi||p.max?" multi":""}" data-s="${p.id}">${slotHtml(p.id)}</div></div>`;
   };
   const libres=P.filter(o=>!pl.has(o.nom));
   root.innerHTML=`<div class="ffwrap">
@@ -1097,7 +1098,8 @@ function assign(nom,key){
   if(!canEdit())return;
   const base=key.split(":")[0],args=[],cur=FF.slots||{};
   for(const [k,v] of Object.entries(cur))if((v||[]).includes(nom)&&k!==key){const nv=v.filter(x=>x!==nom);args.push(live().fp("slots",k),nv.length?nv:C.deleteField())}
-  const nv=MULTI.has(base)?[...new Set([...(cur[key]||[]),nom])]:[nom];
+  let nv=MULTI.has(base)?[...new Set([...(cur[key]||[]),nom])]:[nom];
+  if(MAX[base]&&nv.length>MAX[base])nv=nv.slice(-MAX[base]);   /* poste limité (ex. 2 personnes) : le plus ancien laisse sa place */
   args.push(live().fp("slots",key),nv);
   FF.slots[key]=nv;
   live().update(...args).catch(()=>live().set({slots:{[key]:nv}}));
@@ -1129,7 +1131,7 @@ function onUp(e){
   if(d.el){d.el.remove();const t=document.elementFromPoint(e.clientX,e.clientY),s=t&&t.closest(".ffs");
     if(s)assign(d.nom,s.dataset.s);else if(t&&t.closest(".fflist"))unassign(d.nom);return}
   /* simple appui */
-  if(d.from){askRemove(d.nom,d.from);return}
+  if(d.from){if(sel&&sel!==d.nom){assign(sel,d.from);return}askRemove(d.nom,d.from);return}
   sel=sel===d.nom?null:d.nom;render();
 }
 function askRemove(nom,from){
@@ -2485,7 +2487,7 @@ return {QRCode:R("index"),L:R("QRErrorCorrectLevel")};})();
 <script>
 {
 const $=id=>document.getElementById(id);
-const VERSION="2026.12.09-2235";
+const VERSION="2026.12.09-2237";
 window.CLOUD_READY=window.CLOUD?Promise.resolve(window.CLOUD):new Promise(r=>{window.__cloudRes=r});
 const cloudCfg=()=>(ld("optima-cfg-v1",{})||{}).cloud||null;
 const KC="optima-cfg-v1",KS="optima-sess-v1",KQ="optima-queue-v1",DAY=864e5;
