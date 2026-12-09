@@ -1,4 +1,4 @@
-const V="optima-2026.11.30-1756";
+const V="optima-2026.12.09-1207";
 const SHELL=["./","./index.html","./manifest.webmanifest","./data.enc.json","./icons/icon-192.png","./icons/icon-512.png","./icons/icon-maskable-512.png"];
 const FONTS="optima-fonts";
 self.addEventListener("install",e=>{e.waitUntil(caches.open(V).then(c=>c.addAll(SHELL.map(u=>new Request(u,{cache:"reload"})))))});
