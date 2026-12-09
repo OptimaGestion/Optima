@@ -1,0 +1,34 @@
+<!DOCTYPE html><html lang="fr"><head><meta charset="utf-8"><title>Test Optima cloud</title></head><body><pre id="o">…</pre>
+<script type="module">
+import {initializeApp} from "https://www.gstatic.com/firebasejs/12.6.0/firebase-app.js";
+import {getAuth,signInAnonymously,signOut} from "https://www.gstatic.com/firebasejs/12.6.0/firebase-auth.js";
+import {getFirestore,doc,setDoc,getDoc,updateDoc,FieldPath,increment,Timestamp,writeBatch,deleteField} from "https://www.gstatic.com/firebasejs/12.6.0/firebase-firestore.js";
+const CONF={"apiKey":"AIzaSyCh3gQTxVYmXb6K3WR_Y7-zwkuS3T_mVTI","authDomain":"optima-83a11.firebaseapp.com","projectId":"optima-83a11","storageBucket":"optima-83a11.firebasestorage.app","messagingSenderId":"777685900460","appId":"1:777685900460:web:6784bbcf44f2bee6559309"};
+const app=initializeApp(CONF,"t"+Date.now()),auth=getAuth(app),db=getFirestore(app);
+const out=[];const log=(ok,m)=>{out.push((ok?"OK   ":"ÉCHEC ")+m);document.getElementById("o").textContent=out.join("\n")};
+const expect=async(want,label,fn)=>{try{await fn();log(want===true,label+(want?"":" (aurait dû être refusé)"))}catch(e){log(want===false,label+(want?" → "+e.code:" → refusé"))}};
+const rid="TEST"+Math.random().toString(36).slice(2,6).toUpperCase();
+await signInAnonymously(auth);const U1=auth.currentUser.uid;
+await expect(true,"bureau crée le restaurant",()=>setDoc(doc(db,"restos",rid),{nom:"TEST",num:"0",members:{[U1]:"bureau"},pin:null}));
+await expect(true,"bureau écrit les prix",()=>setDoc(doc(db,"restos",rid,"prix","liste"),{v:{"1":2}}));
+await expect(true,"bureau écrit les produits",()=>setDoc(doc(db,"restos",rid,"data","produits"),{v:[{n:"x",w:"1"}]}));
+await expect(true,"bureau crée un code cuisine",()=>setDoc(doc(db,"restos",rid,"pair","123456"),{role:"cuisine",exp:Timestamp.fromMillis(Date.now()+9e5)}));
+await expect(true,"bureau lit les prix",()=>getDoc(doc(db,"restos",rid,"prix","liste")));
+await signOut(auth);await signInAnonymously(auth);const U2=auth.currentUser.uid;
+await expect(false,"inconnu lit le restaurant",()=>getDoc(doc(db,"restos",rid)));
+await expect(false,"inconnu lit les produits",()=>getDoc(doc(db,"restos",rid,"data","produits")));
+await expect(false,"mauvais code refusé",()=>updateDoc(doc(db,"restos",rid),new FieldPath("members",U2),"cuisine","lastCode","999999"));
+await expect(false,"bon code mais rôle bureau refusé",()=>updateDoc(doc(db,"restos",rid),new FieldPath("members",U2),"bureau","lastCode","123456"));
+await expect(true,"bon code cuisine accepté",()=>updateDoc(doc(db,"restos",rid),new FieldPath("members",U2),"cuisine","lastCode","123456"));
+await expect(true,"cuisine lit le restaurant",()=>getDoc(doc(db,"restos",rid)));
+await expect(true,"cuisine lit les produits",()=>getDoc(doc(db,"restos",rid,"data","produits")));
+await expect(false,"cuisine lit les prix",()=>getDoc(doc(db,"restos",rid,"prix","liste")));
+await expect(true,"cuisine saisit une perte",()=>setDoc(doc(db,"restos",rid,"live","pertes"),{counts:{"vides:1":increment(1)}},{merge:true}));
+await expect(false,"cuisine se donne le rôle bureau",()=>updateDoc(doc(db,"restos",rid),new FieldPath("members",U2),"bureau"));
+await expect(false,"cuisine change le code manager",()=>updateDoc(doc(db,"restos",rid),{pin:"x"}));
+await expect(false,"cuisine crée un code de liaison",()=>setDoc(doc(db,"restos",rid,"pair","555555"),{role:"bureau",exp:Timestamp.fromMillis(Date.now()+9e5)}));
+await signOut(auth);await signInAnonymously(auth);const U3=auth.currentUser.uid;
+await setDoc(doc(db,"restos","EXP"+rid),{members:{[U3]:"bureau"}}).catch(()=>{});
+await expect(false,"autre restaurant ne lit pas celui-ci",()=>getDoc(doc(db,"restos",rid,"live","pertes")));
+log(true,"FIN "+rid);
+</script></body></html>
