@@ -966,21 +966,20 @@ const POSTES=[
  {id:"enc",n:"Encaissement",g:"2/15/3/17",v:["encaissement","caisse drive"]},
  {id:"pc1",n:"Prise co. 1",g:"3/15/4/17",v:["prise co 1","prise de commande 1","prise co un"]},
  {id:"pc2",n:"Prise co. 2",g:"4/15/5/17",v:["prise co 2","prise de commande 2","prise co deux"]},
- {id:"oat",n:"O.A.T",g:"6/4/8/6",v:["o a t","oat"]},
- {id:"init12",n:"Init.",g:"6/6/8/8",lines:["1","2"],v:["init","initiation","initiateur"]},
- {id:"garn12",n:"Garniture",g:"6/8/8/10",lines:["1","2"],v:["garniture","garni"]},
- {id:"uhc",n:"UHC",g:"6/10/8/12",lines:["1","2"],v:["u h c","uhc"]},
- {id:"garn34",n:"Garniture",g:"6/12/8/14",lines:["3","4"],v:["garniture","garni"]},
- {id:"init34",n:"Init.",g:"6/14/8/16",lines:["3","4"],v:["init","initiation","initiateur"]},
+ {id:"oat",n:"O.A.T",g:"6/3/8/5",v:["o a t","oat"]},
+ {id:"init12",n:"Init.",g:"6/5/8/7",lines:["1","2"],v:["init","initiation","initiateur"]},
+ {id:"garn12",n:"Garniture",g:"6/7/8/9",lines:["1","2"],v:["garniture","garni"]},
+ {id:"uhc",n:"UHC",g:"6/9/8/11",lines:["1","2"],v:["u h c","uhc"]},
+ {id:"garn34",n:"Garniture",g:"6/11/8/13",lines:["3","4"],v:["garniture","garni"]},
+ {id:"init34",n:"Init.",g:"6/13/8/15",lines:["3","4"],v:["init","initiation","initiateur"]},
  {id:"pc3",n:"Prise co. 3",g:"5/15/6/17",v:["prise co 3","prise de commande 3","prise co trois"]},
  {id:"caisse",n:"Caisse",g:"8/1/10/3",v:["caisse","comptoir"]},
- {id:"lad",n:"LAD",g:"8/3/9/5",v:["l a d","lad"]},
- {id:"verif",n:"Vérif",g:"8/5/9/7",v:["verif","verification"]},
+ {id:"verif",n:"Vérif",g:"8/4/10/6",v:["verif","verification"]},
  {id:"bcomp",n:"Boissons comptoir",g:"8/7/10/9",v:["boissons comptoir","boisson comptoir"]},
  {id:"grill",n:"Grill",g:"8/11/9/14",v:["grill","grille"]},
- {id:"sat",n:"S.A.T",g:"9/3/10/7",multi:true,v:["s a t","sat"]},
- {id:"plonge",n:"Plonge",g:"9/9/10/11",v:["plonge"]},
- {id:"lobby",n:"Lobby",g:"10/1/11/3",v:["lobby","salle"]}
+ {id:"sat",n:"S.A.T",g:"10/4/11/6",multi:true,v:["s a t","sat"]},
+ {id:"plonge",n:"Plonge",g:"9/9/10/12",v:["plonge"]},
+ {id:"lobby",n:"Lobby",g:"11/1/12/3",v:["lobby","salle"]}
 ];
 /* clés d'emplacement : poste simple → id ; lignes → id:L1 (dessous) / id:L2 (dessus) */
 const slotsOf=p=>p.lines?p.lines.map(l=>p.id+":L"+l):[p.id];
@@ -990,18 +989,31 @@ const MULTI=new Set(POSTES.filter(p=>p.multi).map(p=>p.id));
 /* ---------- planning → équipiers par service ---------- */
 const isMgr=(nom,M)=>{const n=norm(nom),f=n.split(" ")[0];return (M||[]).some(m=>{const x=norm(m);return x===n||(!x.includes(" ")&&x===f)})};
 function team(day,svc,P0,P1,M){
-  /* P0 : shifts du jour (date de début = jour) ; P1 : shifts du lendemain (pour la nuit) */
-  const B=bascule(day),nightPrev=hasNuit(addD(day,-1)),out=new Map();
-  const add=(s,keep)=>{if(isMgr(s.nom,M))return;const k=s.nom;if(!out.has(k))out.set(k,{nom:s.nom,seg:[]});const o=out.get(k);if(!o.seg.some(x=>x.deb===s.deb&&x.fin===s.fin))o.seg.push(s)};
+  /* P0 : shifts du jour (date de début = jour) ; P1 : shifts du lendemain (pour la nuit)
+     Open : l'équipier doit travailler pendant le rush de midi (12:00-14:00).
+     Close : il doit travailler pendant le rush du soir (19:00-21:00).
+     Nuit (jeudi, vendredi, samedi) : shifts du lendemain entre 00:00 et 08:00. */
+  const B=bascule(day),nightPrev=hasNuit(addD(day,-1)),per=new Map();
   for(const s of (P0||[])){
+    if(isMgr(s.nom,M))continue;
     const a=mins(s.deb);let b=mins(s.fin);if(a==null||b==null)continue;if(b<=a)b+=1440;
-    if(svc==="Nuit")continue;
     if(nightPrev&&a<480)continue;            /* fait partie de la nuit précédente */
-    if(svc==="Open"&&a<B)add(s);
-    if(svc==="Close"&&(a>=B||b>B))add(s);
+    if(!per.has(s.nom))per.set(s.nom,[]);per.get(s.nom).push({s,a,b});
   }
-  if(svc==="Nuit"&&hasNuit(day))for(const s of (P1||[])){const a=mins(s.deb);if(a!=null&&a<480&&!isMgr(s.nom,M))add(s)}
-  return [...out.values()].map(o=>(o.seg.sort((x,y)=>mins(x.deb)-mins(y.deb)),o)).sort((x,y)=>mins(x.seg[0].deb)-mins(y.seg[0].deb)||x.nom.localeCompare(y.nom));
+  const out=[];
+  if(svc==="Nuit"){
+    if(!hasNuit(day))return [];
+    const m=new Map();for(const s of (P1||[])){const a=mins(s.deb);if(a!=null&&a<480&&!isMgr(s.nom,M)){if(!m.has(s.nom))m.set(s.nom,[]);m.get(s.nom).push(s)}}
+    for(const [nom,seg] of m)out.push({nom,seg});
+  }else{
+    const [r1,r2]=svc==="Open"?[720,840]:[1140,1260];
+    for(const [nom,L] of per){
+      if(!L.some(x=>x.a<r2&&x.b>r1))continue;                    /* pas de rush : pas sur ce football field */
+      const seg=L.filter(x=>svc==="Open"?x.a<r2:x.b>r1).map(x=>x.s);   /* horaires affichés : ceux du rush concerné, pas l'après-midi */
+      out.push({nom,seg:seg.length?seg:L.map(x=>x.s)});
+    }
+  }
+  return out.map(o=>(o.seg.sort((x,y)=>mins(x.deb)-mins(y.deb)),o)).sort((x,y)=>mins(x.seg[0].deb)-mins(y.seg[0].deb)||x.nom.localeCompare(y.nom));
 }
 const horaires=o=>o.seg.map(s=>s.deb+"-"+s.fin).join(" · ");
 
@@ -2473,7 +2485,7 @@ return {QRCode:R("index"),L:R("QRErrorCorrectLevel")};})();
 <script>
 {
 const $=id=>document.getElementById(id);
-const VERSION="2026.12.09-2212";
+const VERSION="2026.12.09-2227";
 window.CLOUD_READY=window.CLOUD?Promise.resolve(window.CLOUD):new Promise(r=>{window.__cloudRes=r});
 const cloudCfg=()=>(ld("optima-cfg-v1",{})||{}).cloud||null;
 const KC="optima-cfg-v1",KS="optima-sess-v1",KQ="optima-queue-v1",DAY=864e5;
