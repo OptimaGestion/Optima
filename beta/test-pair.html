@@ -1,0 +1,23 @@
+<!DOCTYPE html><html lang="fr"><head><meta charset="utf-8"><title>Test liaison</title></head><body><pre id="o">…</pre><button id="chk">Vérifier</button>
+<script type="module">
+import {initializeApp} from "https://www.gstatic.com/firebasejs/12.6.0/firebase-app.js";
+import {getAuth,signInAnonymously} from "https://www.gstatic.com/firebasejs/12.6.0/firebase-auth.js";
+import {getFirestore,doc,setDoc,getDoc,Timestamp,writeBatch} from "https://www.gstatic.com/firebasejs/12.6.0/firebase-firestore.js";
+const app=initializeApp({"apiKey":"AIzaSyCh3gQTxVYmXb6K3WR_Y7-zwkuS3T_mVTI","authDomain":"optima-83a11.firebaseapp.com","projectId":"optima-83a11","storageBucket":"optima-83a11.firebasestorage.app","messagingSenderId":"777685900460","appId":"1:777685900460:web:6784bbcf44f2bee6559309"},"pairtest"),auth=getAuth(app),db=getFirestore(app);
+const o=document.getElementById("o");
+await signInAnonymously(auth);const U=auth.currentUser.uid;
+const rid="T"+Math.random().toString(36).slice(2,9).toUpperCase().replace(/[^A-Z0-9]/g,"X").padEnd(7,"Z");
+const enc=new TextEncoder();const sha=async s=>Array.from(new Uint8Array(await crypto.subtle.digest("SHA-256",enc.encode(s))),b=>b.toString(16).padStart(2,"0")).join("");
+await setDoc(doc(db,"restos",rid),{nom:"Restaurant TEST",num:"999",to:"",managers:["Jonathan","Rudy"],members:{[U]:"bureau"},pin:await sha(rid+"|1234")});
+const b=writeBatch(db);
+b.set(doc(db,"restos",rid,"data","produits"),{v:[{n:"VIANDE 10/1",w:"5.084",u:"PC",i:"steak",c:"Viandes"},{n:"NUGGETS 1,5",w:"407.771",u:"PC",i:"nugget",c:"Poulet"}],c:[{n:"Hamb",w:"2000",u:"PC",i:"burger",c:"Burgers"}]});
+b.set(doc(db,"restos",rid,"prix","liste"),{v:{"5.084":0.423,"407.771":0.2},c:{"2000":0.579}});
+b.set(doc(db,"restos",rid,"live","pertes"),{counts:{},log:[]});b.set(doc(db,"restos",rid,"live","dlc"),{lots:{},rec:{}});
+await b.commit();
+await setDoc(doc(db,"restos",rid,"pair","424242"),{role:"cuisine",exp:Timestamp.fromMillis(Date.now()+15*60000)});
+o.textContent="CODE="+rid+"424242";
+document.getElementById("chk").onclick=async()=>{const p=(await getDoc(doc(db,"restos",rid,"live","pertes"))).data(),d=(await getDoc(doc(db,"restos",rid,"live","dlc"))).data();
+  const {getDocs,collection}=await import("https://www.gstatic.com/firebasejs/12.6.0/firebase-firestore.js");
+  const cl=(await getDocs(collection(db,"restos",rid,"clotures"))).docs.map(x=>x.data());
+  o.textContent="CODE="+rid+"424242\nPERTES="+JSON.stringify(p)+"\nDLC lots="+JSON.stringify(d.lots)+" rec="+Object.keys(d.rec||{}).length+"\nCLOTURES="+JSON.stringify(cl)};
+</script></body></html>
