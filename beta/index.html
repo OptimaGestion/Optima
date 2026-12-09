@@ -1,0 +1,2745 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#124429">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="robots" content="noindex,nofollow">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<title>Optima</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE professional back-office tool, calm and exact, usable in a rush
+   IDEA a clean restaurant management terminal: white surfaces, one green, yellow only for "en cours"
+   PICTURE the product grid itself, with single-ink line pictograms
+   COLOUR white and light grey ground, deep green #1b5e3b, ink #1d2420, yellow #ffbc0d accent
+   TYPE Inter, tabular figures for every number
+   LAYOUT white top bar (cost left, clôtures right), tabs, toolbar (search, categories, undo, journal), 3/2/1 column grid */
+:root{color-scheme:light;--bg:#f3f4f2;--card:#fff;--ink:#1d2420;--mut:#66706a;--line:#dde2de;--g:#1b5e3b;--gd:#124429;--gl:#eaf3ed;--y:#ffbc0d}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;background:var(--bg);color:var(--ink)}
+body{font:16px/1.4 Inter,system-ui,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
+button,input{font:inherit;color:inherit}
+button{border:0;background:none;cursor:pointer;touch-action:manipulation}
+button:focus-visible,input:focus-visible{outline:3px solid var(--y);outline-offset:2px}
+.num{font-variant-numeric:tabular-nums;white-space:nowrap}
+.bar{background:var(--card);border-bottom:1px solid var(--line);position:sticky;top:0;z-index:5}
+.in{max-width:1400px;margin:0 auto;padding-inline:max(16px,2.5vw)}
+.top{display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap;padding-block:14px}
+.left{display:flex;align-items:center;gap:18px;flex-wrap:wrap}
+.cost{background:var(--g);color:#fff;border-radius:12px;padding:10px 20px 11px;min-width:250px}
+.cost small{display:block;font-size:13px;opacity:.85}
+.cost strong{display:block;font-size:clamp(28px,3.4vw,36px);line-height:1.1;font-weight:700;letter-spacing:-.02em}
+.cost .sp{font-size:13px;opacity:.85}
+.pulse{animation:pulse .4s ease-out}
+@keyframes pulse{40%{color:var(--y)}}
+.meta b{display:block;font-size:20px;letter-spacing:-.01em}
+.meta span{color:var(--mut);font-size:14px}
+.dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--y);margin-right:6px;vertical-align:1px}
+.clos{display:flex;gap:10px;flex-wrap:wrap}
+.clo{white-space:nowrap;min-height:56px;padding:0 22px;border-radius:12px;border:1.5px solid var(--g);color:var(--g);font-weight:600;font-size:16px;background:#fff}
+.clo.now{background:var(--g);color:#fff}
+.clo.now::after{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--y);margin-left:10px;vertical-align:1px}
+.clo:active{transform:scale(.98)}
+.tabs{display:grid;grid-template-columns:1fr 1fr 1fr;gap:0;border:1.5px solid var(--g);border-radius:12px;overflow:hidden;margin-bottom:14px}
+.tab{min-height:52px;font-weight:600;font-size:17px;color:var(--mut);background:#fff}
+.tab+.tab{border-left:1.5px solid var(--g)}
+.tab span{font-weight:500;font-size:14px;margin-left:8px}
+.tab.on{background:var(--g);color:#fff}
+.tools{display:flex;gap:10px;align-items:center;flex-wrap:wrap;padding-bottom:14px}
+.srch{flex:1 1 240px;max-width:360px;position:relative}
+.srch svg{position:absolute;left:14px;top:50%;translate:0 -50%;color:var(--mut)}
+.srch input{width:100%;height:48px;border:1px solid var(--line);border-radius:10px;padding:0 14px 0 42px;font-size:16px;background:var(--bg)}
+.chips{display:flex;gap:6px;overflow-x:auto;flex:1 1 300px;scrollbar-width:none}
+.chip{flex:none;height:40px;padding:0 14px;border-radius:20px;border:1px solid var(--line);font-size:14px;font-weight:500;color:var(--mut);background:#fff}
+.chip.on{border-color:var(--g);background:var(--gl);color:var(--gd)}
+.tool{height:48px;padding:0 16px;border-radius:10px;border:1px solid var(--line);font-size:14px;font-weight:600;background:#fff;color:var(--ink);white-space:nowrap}
+.tool{overflow:hidden;text-overflow:ellipsis}
+.tool:disabled{opacity:.45;cursor:default}
+.tool svg{vertical-align:-4px;margin-right:6px}
+main{padding-block:18px 28px}
+.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.tile{display:grid;grid-template-columns:48px minmax(0,1fr) auto auto auto;align-items:center;gap:12px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 12px}
+.tile.has{border-color:var(--g);box-shadow:inset 4px 0 0 var(--g);background:#f7fbf8}
+.ic{width:48px;height:48px;border-radius:10px;background:var(--gl);color:var(--g);padding:7px;display:block}
+.nm b{display:block;font-weight:600;font-size:16px;line-height:1.2}
+.nm span{display:block;font-size:13px;color:var(--mut)}
+.q{font-size:24px;font-weight:700;min-width:2ch;text-align:right;color:#b3bab5}
+.has .q{color:var(--gd)}
+.mi,.pl{width:52px;height:52px;border-radius:10px;font-size:26px;font-weight:500;line-height:1;display:grid;place-items:center}
+.mi{border:1.5px solid var(--line);color:var(--ink);background:#fff}
+.pl{background:var(--g);color:#fff}
+.mi:active,.pl:active{transform:scale(.94)}
+.pl:active{background:var(--gd)}
+.empty{grid-column:1/-1;text-align:center;color:var(--mut);padding:40px 0}
+.note{color:var(--mut);font-size:13px;margin-top:18px}
+.ov{position:fixed;inset:0;background:rgba(18,30,24,.45);display:none;place-items:center;padding:16px;z-index:10}
+.ov.on{display:grid}
+.dlg{background:#fff;border-radius:16px;width:100%;max-width:760px;max-height:90vh;overflow:auto;padding:24px}
+.dlg h2{margin:0;font-size:28px;letter-spacing:-.02em;line-height:1.1}
+.dlg p{margin:6px 0 16px;color:var(--mut)}
+.scroll{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th{text-align:left;color:var(--mut);font-weight:500;font-size:13px;border-bottom:1px solid var(--line);padding:8px}
+td{border-bottom:1px solid #eef0ee;padding:9px 8px}
+.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+tfoot td{font-weight:700;border:0;border-top:1.5px solid var(--ink);font-size:16px}
+.acts{display:flex;gap:10px;justify-content:flex-end;flex-wrap:wrap;margin-top:20px}
+.btn{min-height:52px;padding:0 22px;border-radius:12px;font-weight:600;border:1.5px solid var(--line);background:#fff}
+.btn.ok{background:var(--g);border-color:var(--g);color:#fff}
+.plus{color:var(--g);font-weight:600}.moins{color:#b4402a;font-weight:600}
+.mgrs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:6px}
+.mgr{min-height:64px;border-radius:12px;border:1.5px solid var(--line);background:#fff;font-size:18px;font-weight:600}
+.mgr:active,.mgr:hover{border-color:var(--g);background:var(--gl);color:var(--gd)}
+.who{color:var(--gd)}
+.lnk{color:var(--g);font-weight:600;text-decoration:underline;padding:4px 6px;margin-left:4px}
+@media(max-width:640px){.mgrs{grid-template-columns:repeat(2,minmax(0,1fr))}}
+[hidden]{display:none!important}
+.kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-bottom:12px}
+.kpi{background:#fff;border:1px solid var(--line);border-radius:12px;padding:14px 16px}
+.kpi small{display:block;color:var(--mut);font-size:13px}
+.kpi b{display:block;font-size:24px;letter-spacing:-.02em;line-height:1.2;margin:2px 0}
+.kpi span{font-size:13px;color:var(--mut)}
+.panel{background:#fff;border:1px solid var(--line);border-radius:12px;padding:16px 18px;margin-bottom:12px}
+.panel h3{margin:0 0 12px;font-size:17px}
+.days{display:grid;gap:8px}
+.day{display:grid;grid-template-columns:96px minmax(0,1fr) 84px;align-items:center;gap:12px;font-size:14px}
+.trk{display:flex;height:22px;background:var(--bg);border-radius:6px;overflow:hidden}
+.trk i{display:block}
+.bo{background:#6aa580}.bc{background:var(--gd)}
+.leg{display:flex;gap:18px;font-size:13px;color:var(--mut);margin-top:12px}
+.leg i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:6px}
+.hf{display:flex;gap:6px;margin-bottom:10px}
+.hrow{cursor:pointer}
+.hrow:hover td{background:var(--gl)}
+.hint{color:var(--mut);font-size:13px;margin:10px 0 0}
+@media(max-width:900px){.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:640px){.day{grid-template-columns:72px minmax(0,1fr) 70px;gap:8px}.kpi b{font-size:20px}}
+@media(max-width:1100px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:640px){.bar{position:static}.tile{grid-template-columns:40px minmax(0,1fr) auto auto auto;gap:8px;padding:8px 10px}.ic{width:40px;height:40px;padding:5px}.mi,.pl{width:46px;height:46px}.q{font-size:20px}.nm .num{white-space:normal}.tool{flex:1}.chips{flex:1 1 100%}.grid{grid-template-columns:minmax(0,1fr)}.left,.cost,.clos{flex:1 1 100%}.clo{flex:1}.tab span{display:block;margin:0}.srch{max-width:none}th,td{padding:6px 4px}table{font-size:14px}}
+@media(prefers-reduced-motion:reduce){.pulse{animation:none}}
+:root{--r:#c8102e;--rd:#8f0b21;--rl:#fdecee}
+.nav{background:var(--gd);color:#fff}
+.nav .in{display:flex;align-items:center;gap:12px 16px;flex-wrap:wrap;padding-block:10px}
+.brand{font-weight:700;font-size:19px;letter-spacing:-.01em}
+.brand span{color:var(--y)}
+.mods{display:flex;gap:4px;background:rgba(255,255,255,.12);padding:4px;border-radius:12px}
+.mod{min-height:46px;padding:0 26px;border-radius:9px;font-weight:600;font-size:16px;color:#fff}
+.mod.on{background:#fff;color:var(--gd)}
+.sp1{flex:1}
+.bdg{display:inline-grid;place-items:center;min-width:24px;height:24px;padding:0 7px;border-radius:12px;background:var(--r);color:#fff;font-size:13px;font-weight:700;margin-left:8px;vertical-align:1px}
+.nav .bdg{animation:dbl 1s steps(2,start) infinite}
+@keyframes dbl{50%{opacity:.35}}
+.snd{min-height:42px;padding:0 14px;border-radius:10px;border:1px solid rgba(255,255,255,.4);color:#fff;font-size:14px;font-weight:600}
+.snd.off{background:var(--y);border-color:var(--y);color:var(--ink)}
+.clk{font-size:22px;font-weight:700;letter-spacing:-.01em}
+.stat{background:var(--g);color:#fff;border-radius:12px;padding:10px 20px 11px;min-width:280px}
+.stat small{display:block;font-size:13px;opacity:.85}
+.stat strong{display:block;font-size:clamp(24px,3vw,32px);line-height:1.15;font-weight:700;letter-spacing:-.02em}
+.stat .sp{font-size:13px;opacity:.9}
+.stat.al{background:var(--r)}
+.dtabs{display:flex;border:1.5px solid var(--g);border-radius:12px;overflow-x:auto;margin-bottom:14px;scrollbar-width:none;background:#fff}
+.dtab{flex:1 0 auto;min-height:52px;padding:0 16px;font-weight:600;font-size:16px;color:var(--mut);white-space:nowrap}
+.dtab+.dtab{border-left:1.5px solid var(--g)}
+.dtab.on{background:var(--g);color:#fff}
+.dtab .num{font-weight:500;font-size:14px}
+.dgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.sec{grid-column:1/-1;font-size:13px;font-weight:600;color:var(--mut);text-transform:uppercase;letter-spacing:.05em;margin:8px 2px 0}
+.dc{display:grid;grid-template-columns:48px minmax(0,1fr);gap:10px 12px;align-items:center;background:#fff;border:1px solid var(--line);border-radius:12px;padding:12px}
+.dt{grid-column:1/-1;display:flex;align-items:flex-end;gap:16px;border-top:1px solid #eef0ee;padding-top:10px;min-height:58px}
+.tm small,.cd small{display:block;font-size:12px;color:var(--mut);margin-bottom:2px}
+.tm b{font-size:15px;font-weight:600}
+.cd{margin-left:auto;text-align:right}
+.cd span{display:block;font-size:26px;font-weight:700;line-height:1;letter-spacing:-.02em}
+.mt{color:var(--mut);font-size:14px;align-self:center}
+.da{grid-column:1/-1;display:flex;gap:8px}
+.go{flex:1;min-height:54px;border-radius:10px;background:var(--g);color:#fff;font-weight:600;font-size:16px}
+.opt{min-height:54px;padding:0 18px;border-radius:10px;border:1.5px solid var(--line);background:#fff;font-weight:600;font-size:15px}
+.opt.w{flex:1}
+.go:active,.opt:active{transform:scale(.98)}
+.dc.none .go{background:#fff;color:var(--g);border:1.5px solid var(--g)}
+.dc.ok{border-color:var(--g);box-shadow:inset 4px 0 0 var(--g)}
+.dc.ok .cd span{color:var(--gd)}
+.dc.tp{border-color:var(--y);box-shadow:inset 4px 0 0 var(--y)}
+.dc.rd{border-color:var(--g);box-shadow:inset 4px 0 0 var(--g);background:var(--gl)}
+.dc.rd .cd span{color:var(--gd)}
+.dc.al{border-color:var(--r);background:var(--rl);box-shadow:inset 4px 0 0 var(--r)}
+.dc.al .cd span{color:var(--r)}
+.dc.al .ic{background:#fff;color:var(--r)}
+.dc.al .go{background:var(--r)}
+.dc.ex{border-color:var(--r);background:var(--r);color:#fff;animation:dex 1.2s steps(2,start) infinite}
+@keyframes dex{50%{background:var(--rl);color:var(--rd)}}
+.dc.ex .nm span,.dc.ex .tm small,.dc.ex .cd small{color:inherit;opacity:.85}
+.dc.ex .ic{background:rgba(255,255,255,.22);color:inherit}
+.dc.ex .dt{border-color:rgba(255,255,255,.3)}
+.dc.ex .go{background:#fff;color:var(--r)}
+.dc.ex .opt{background:transparent;border-color:currentColor;color:inherit}
+.olist{display:grid;gap:10px}
+.ob{display:grid;text-align:left;gap:2px;padding:12px 18px;width:100%}
+.ob span{font-weight:400;font-size:14px;color:var(--mut)}
+.lbl{display:block;color:var(--mut);font-size:13px;margin-top:2px}
+.fixb{font-size:44px;font-weight:700;letter-spacing:-.02em;line-height:1.1}
+.stp{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px;margin:16px 0 4px}
+.stp .btn{padding:0}
+.hf{flex-wrap:wrap}
+.toast{position:fixed;left:50%;bottom:20px;translate:-50% 0;width:max-content;max-width:calc(100vw - 32px);background:var(--ink);color:#fff;border-radius:12px;padding:8px 8px 8px 18px;display:flex;gap:12px;align-items:center;z-index:12;box-shadow:0 8px 24px rgba(0,0,0,.2);font-size:15px}
+.toast button{color:var(--y);font-weight:700;min-height:44px;padding:0 12px}
+@media(max-width:1100px){.dgrid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:640px){.dgrid{grid-template-columns:minmax(0,1fr)}.stat{flex:1 1 100%}.stp{grid-template-columns:repeat(3,minmax(0,1fr))}.mod{padding:0 16px}.sp1{display:none}}
+@media(prefers-reduced-motion:reduce){.dc.ex,.nav .bdg{animation:none}}
+#auth{position:fixed;inset:0;z-index:100;background:var(--bg);display:grid;place-items:center;padding:24px 16px;overflow:auto}
+#auth[hidden]{display:none}
+.acard{background:#fff;border:1px solid var(--line);border-radius:16px;width:100%;max-width:440px;padding:28px}
+.acard.wide{max-width:760px}
+.abrand{display:inline-block;background:var(--gd);color:#fff;padding:8px 14px;border-radius:10px;font-weight:700;font-size:18px}
+.abrand span{color:var(--y)}
+.acard h1{margin:18px 0 4px;font-size:30px;letter-spacing:-.02em;line-height:1.1}
+.amut{color:var(--mut);margin:4px 0 8px}
+.agrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px 24px}
+.agrid h2{font-size:18px;margin:16px 0 0}
+.fld{display:block;margin-top:14px}
+.fld span{display:block;font-size:14px;font-weight:600;margin-bottom:6px}
+.fld input{width:100%;height:52px;border:1px solid #c9d0cb;border-radius:10px;padding:0 14px;font-size:17px;background:#fff}
+.chk{display:flex;align-items:center;gap:10px;margin-top:12px;font-size:15px;color:var(--mut);min-height:32px}
+.chk input{width:22px;height:22px;accent-color:var(--g)}
+.abtn{width:100%;min-height:56px;margin-top:18px;border-radius:12px;background:var(--g);color:#fff;font-weight:700;font-size:17px}
+.abtn.sec{background:#fff;color:var(--ink);border:1.5px solid var(--line)}
+.aerr{color:#b4402a;font-weight:600;margin-top:12px;min-height:1.4em}
+.aok{color:var(--gd);font-weight:600;margin-top:12px}
+.aalert{background:#fdecea;color:#8f2a17;border-radius:10px;padding:10px 14px;font-weight:600;margin:12px 0 0}
+.usr{min-height:42px;padding:0 14px;border-radius:10px;border:1px solid rgba(255,255,255,.4);color:#fff;font-size:14px;font-weight:600}
+.usr[hidden]{display:none}
+@media(max-width:640px){.agrid{grid-template-columns:minmax(0,1fr)}.acard{padding:22px}}
+.top>.left{flex:1 1 480px}
+.clo{padding:0 18px}
+#aov{z-index:110}
+.arep{background:var(--gl);border-radius:12px;padding:14px 16px;margin:14px 0 6px}
+.arep b{display:block}
+.arep span{display:block;color:var(--mut);font-size:15px;margin-top:2px}
+.arep .acts{justify-content:flex-start;margin-top:12px}
+.ccode{font-size:clamp(40px,9vw,64px);font-weight:700;letter-spacing:.08em;text-align:center;background:var(--gl);color:var(--gd);border-radius:14px;padding:14px 10px;margin:8px 0 4px}
+.cnt{text-align:center}
+.qrw.small .qr{width:min(50vw,200px)}
+.cin{text-transform:uppercase;letter-spacing:.12em;font-size:22px!important;text-align:center}
+.qrw{display:grid;place-items:center;margin:10px 0}
+.qr{width:min(84vw,600px);height:auto;border:1px solid var(--line);border-radius:12px}
+.cam{background:#000;border-radius:12px;overflow:hidden;aspect-ratio:4/3;display:grid;place-items:center}
+.cam video{width:100%;height:100%;object-fit:cover}
+.sst{display:block;color:#b4402a;font-size:13px;font-weight:600;margin-top:2px}
+.bn{background:#3d5566}
+.fld textarea{width:100%;border:1px solid #c9d0cb;border-radius:10px;padding:10px 14px;font:inherit;font-size:16px;background:#fff;resize:vertical}
+.upd{position:fixed;left:50%;bottom:16px;translate:-50% 0;z-index:90;display:flex;align-items:center;gap:14px;background:var(--ink);color:#fff;border-radius:14px;padding:10px 12px 10px 18px;box-shadow:0 6px 24px rgba(0,0,0,.25);max-width:calc(100% - 32px)}
+.upd[hidden]{display:none}
+.upd button{min-height:44px;padding:0 16px;border-radius:10px;background:var(--y);color:var(--ink);font-weight:700}
+.rb{margin:18px 0 6px;font-size:15px;letter-spacing:.04em;text-transform:uppercase;color:var(--g)}.rnone{color:var(--mut);margin:4px 0 8px}.rtot{color:var(--ink);display:flex;justify-content:space-between;align-items:center;border-top:2px solid var(--g);margin-top:16px;padding-top:10px;font-size:17px}.rtot b{font-size:19px}
+/* liaison, code manager */
+.alink{display:block;margin:16px auto 0;background:none;border:0;color:var(--g);font-weight:600;text-decoration:underline;font-size:15px;min-height:44px}
+.pairc{font-size:clamp(30px,5vw,44px);font-weight:700;letter-spacing:.06em;text-align:center;background:var(--gl);color:var(--gd);border-radius:14px;padding:18px 10px;margin:12px 0}
+.pinv{font-size:34px;letter-spacing:.3em;text-align:center;min-height:48px;margin:6px 0 10px}
+.pin{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;max-width:360px;margin:0 auto}
+.pin .pk{min-height:64px;font-size:24px;font-weight:700}
+/* écran cuisine : pertes et DLC côte à côte, sans prix */
+body.kitchen{display:grid;grid-template-columns:56fr 44fr;grid-template-rows:auto minmax(0,1fr);height:100vh;height:100dvh;overflow:hidden}
+body.kitchen>.nav{grid-column:1/-1}
+body.kitchen .mods{display:none}
+body.kitchen #modP,body.kitchen #modD{display:block;overflow:auto;min-height:0;overscroll-behavior:contain}
+body.kitchen #modP[hidden],body.kitchen #modD[hidden]{display:block!important}
+body.kitchen #modP{grid-column:1;grid-row:2;border-right:4px solid var(--g)}
+body.kitchen #modD{grid-column:2;grid-row:2}
+body.kitchen #modP::before,body.kitchen #modD::before{content:"Pertes";display:block;background:#fff;border-bottom:1px solid var(--line);padding:8px 24px;font-weight:700;font-size:14px;letter-spacing:.08em;text-transform:uppercase;color:var(--g)}
+body.kitchen #modD::before{content:"Traçabilité DLC"}
+body.kitchen .cost{display:none}
+body.kitchen .in{max-width:none}
+body.kitchen .grid{grid-template-columns:repeat(auto-fill,minmax(360px,1fr))}body.kitchen .dgrid{grid-template-columns:repeat(auto-fill,minmax(330px,1fr))}
+body.kitchen .dtabs{flex-wrap:wrap}
+@media (orientation:portrait){
+ body.kitchen{grid-template-columns:1fr;grid-template-rows:auto minmax(0,1fr) minmax(0,1fr)}
+ body.kitchen #modP{grid-column:1;grid-row:2;border-right:0;border-bottom:4px solid var(--g)}
+ body.kitchen #modD{grid-column:1;grid-row:3}
+}
+</style>
+</head>
+<body>
+<div id="auth" role="dialog" aria-modal="true" aria-label="Connexion"><div class="acard" id="acard"></div></div>
+<div class="upd" id="upd" role="status" hidden><span>Nouvelle version d'Optima disponible.</span><button id="updB">Mettre à jour</button></div>
+<div class="ov" id="aov"><div class="dlg" id="adlg" role="dialog" aria-modal="true"></div></div>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+<symbol id="i-burger" viewBox="0 0 48 48"><g fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M8 21c0-7 7-12 16-12s16 5 16 12z"/><path d="M7 26c3 0 3 2 6 2s3-2 6-2 3 2 6 2 3-2 6-2 3 2 6 2"/><path d="M9 32h30"/><path d="M9 36h30v1a4 4 0 0 1-4 4H13a4 4 0 0 1-4-4z"/><path d="M18 15h.01M25 13h.01M30 16h.01"/></g></symbol>
+<symbol id="i-steak" viewBox="0 0 48 48"><g fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="24" cy="24" rx="17" ry="11"/><path d="M14 20l5 8M21 16l7 12M29 16l5 8"/></g></symbol>
+<symbol id="i-nugget" viewBox="0 0 48 48"><g fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 27c-2-8 4-15 12-15 5 0 7 3 12 3 6 0 9 5 7 11-2 7-9 11-16 11S11 34 9 27z"/><path d="M20 27h.01M28 24h.01M24 31h.01"/></g></symbol>
+<symbol id="i-frites" viewBox="0 0 48 48"><g fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M16 20l-2-12M21 20V6M27 20l1-13M32 20l3-10"/><path d="M11 20h26l-4 21H15z"/></g></symbol>
+<symbol id="i-pain" viewBox="0 0 48 48"><g fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M7 29c0-9 8-16 17-16s17 7 17 16z"/><path d="M8 34h32"/><path d="M17 21h.01M24 18h.01M31 22h.01"/></g></symbol>
+<symbol id="i-fromage" viewBox="0 0 48 48"><g fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 12a3 3 0 0 1 3-3h24a3 3 0 0 1 3 3v17L29 39H12a3 3 0 0 1-3-3z"/><path d="M39 29h-7a3 3 0 0 0-3 3v7"/><circle cx="19" cy="19" r="2.5"/><circle cx="20" cy="30" r="1.5"/></g></symbol>
+<symbol id="i-bacon" viewBox="0 0 48 48"><g fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 18c6-6 10 4 16-2s10 4 16-2l5 9c-6 6-10-4-16 2s-10-4-16 2z"/><path d="M9 22.5c5-4 9 3 14-1s9 3 14-1"/></g></symbol>
+<symbol id="i-salade" viewBox="0 0 48 48"><g fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M24 42C9 34 8 18 18 7c4 6 14 4 18 13 4 9-2 17-12 22z"/><path d="M24 42c-2-10 0-20 7-28M22 30l-6-4M24 22l-5-4"/></g></symbol>
+<symbol id="i-poisson" viewBox="0 0 48 48"><g fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 24c6-9 19-11 28-4l9-6v20l-9-6C24 35 11 33 5 24z"/><path d="M13 22h.01M21 18c2 4 2 8 0 12"/></g></symbol>
+<symbol id="i-poulet" viewBox="0 0 48 48"><g fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M29 7c8 0 13 6 12 13-1 8-9 12-15 10l-8 8c1 3-1 6-3.5 6S11 43 11 41c-2 0-4-1.5-4-3.5S9 34 12 35l8-8c-2-6 2-20 9-20z"/></g></symbol>
+<symbol id="i-oeuf" viewBox="0 0 48 48"><g fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M8 28c-2-8 4-15 12-15 3 0 5 2 9 1 8-2 13 4 11 11-2 8-10 11-17 10-7 0-13-1-15-7z"/><circle cx="24" cy="25" r="6"/></g></symbol>
+<symbol id="i-sauce" viewBox="0 0 48 48"><g fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 5h8l3 8H17z"/><rect x="15" y="13" width="18" height="30" rx="6"/><path d="M19 24h10M19 30h10"/></g></symbol>
+<symbol id="i-boisson" viewBox="0 0 48 48"><g fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M27 10l5-7"/><path d="M10 12h28M13 16h22l-3 27H16z"/><path d="M14.5 26h19"/></g></symbol>
+<symbol id="i-glace" viewBox="0 0 48 48"><g fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 25c0-4 3-6 6-6 0-5 4-8 7-8s6 3 6 7c3 0 6 2 6 7z"/><path d="M12 25h25l-3 17H15z"/><path d="M18 20c3 2 9 2 12-1"/></g></symbol>
+<symbol id="i-muffin" viewBox="0 0 48 48"><g fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="24" cy="21" rx="16" ry="8"/><path d="M8 21v9c0 5 7 9 16 9s16-4 16-9v-9"/><path d="M8 29c0 5 7 8 16 8s16-3 16-8"/></g></symbol>
+<symbol id="i-boite" viewBox="0 0 48 48"><g fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M8 16l16-8 16 8v18l-16 8-16-8z"/><path d="M8 16l16 8 16-8M24 24v18"/></g></symbol>
+<symbol id="i-seau" viewBox="0 0 48 48"><g fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M10 16h28l-3 26H13z"/><path d="M12 16c0-7 5-11 12-11s12 4 12 11"/><path d="M15 16c2-4 6-6 9-4s3 5 7 4"/></g></symbol>
+<symbol id="i-chlore" viewBox="0 0 48 48"><g fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 5h8v6h-8z"/><path d="M19 11h10l3 6v24a2 2 0 0 1-2 2H18a2 2 0 0 1-2-2V17z"/><path d="M24 23c-3 4-4 6-4 8a4 4 0 0 0 8 0c0-2-1-4-4-8z"/></g></symbol>
+<symbol id="i-jouet" viewBox="0 0 48 48"><g fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M24 6l5 11 12 1-9 8 3 12-11-6-11 6 3-12-9-8 12-1z"/></g></symbol>
+<symbol id="i-reset" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 4v5h5"/></g></symbol>
+<symbol id="i-loupe" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M16.5 16.5L21 21"/></g></symbol>
+<symbol id="i-undo" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 14L4 9l5-5"/><path d="M4 9h11a5 5 0 0 1 0 10h-3"/></g></symbol>
+<symbol id="i-list" viewBox="0 0 24 24"><g fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M9 6h11M9 12h11M9 18h11M4 6h.01M4 12h.01M4 18h.01"/></g></symbol>
+</svg>
+
+<nav class="nav">
+  <div class="in">
+    <div class="brand">Optima<span>.</span></div>
+    <div class="mods" role="tablist">
+      <button class="mod" data-m="P" role="tab">Pertes</button>
+      <button class="mod on" data-m="D" role="tab">DLC<span class="bdg num" id="navB" hidden></span></button>
+    </div>
+    <div class="sp1"></div>
+    <button class="snd off" id="snd">Touchez l'écran pour activer le son</button>
+    <span class="clk num" id="clk"></span>
+    <button class="usr" id="usr" hidden></button>
+  </div>
+</nav>
+<div id="modP" hidden>
+<header class="bar">
+  <div class="in top">
+    <div class="left">
+      <div class="cost" aria-live="polite">
+        <small>Coût des pertes du service</small>
+        <strong class="num" id="tot">0,00 €</strong>
+        <div class="sp num" id="split">Vides 0,00 € · Complètes 0,00 €</div>
+      </div>
+      <div class="meta"><b>Saisie des pertes</b><span id="when"></span><span class="sst" id="sendSt" hidden></span></div>
+    </div>
+    <div class="clos">
+      <button class="clo" id="cloOpen" data-s="Open">Clôturer Open</button>
+      <button class="clo" id="cloClose" data-s="Close">Clôturer Close</button>
+      <button class="clo" id="cloNuit" data-s="Nuit" hidden>Clôturer Nuit</button>
+    </div>
+  </div>
+  <div class="in">
+    <div class="tabs" role="tablist">
+      <button class="tab on" data-t="vides" role="tab">Pertes vides<span class="num" id="cV"></span></button>
+      <button class="tab" data-t="completes" role="tab">Pertes complètes<span class="num" id="cC"></span></button>
+      <button class="tab" data-t="hist" role="tab">Historique<span class="num" id="cH"></span></button>
+    </div>
+    <div class="tools" id="tools">
+      <label class="srch"><svg width="20" height="20" aria-hidden="true"><use href="#i-loupe"/></svg><input id="q" type="search" placeholder="Produit, WRIN ou code" autocomplete="off"></label>
+      <div class="chips" id="chips"></div>
+      <button class="tool" id="undo" disabled><svg width="18" height="18" aria-hidden="true"><use href="#i-undo"/></svg><span id="undoL">Annuler</span></button>
+      <button class="tool" id="jrn"><svg width="18" height="18" aria-hidden="true"><use href="#i-list"/></svg>Journal <span class="num" id="jn"></span></button>
+    </div>
+  </div>
+</header>
+
+<main class="in">
+  <div class="grid" id="grid"></div>
+  <div id="hv" hidden></div>
+  <p class="note" id="mnote" hidden>Listes et prix NP6 du 27/11/2026 : 162 pertes vides (prix par unité d'usage) et 210 pertes complètes (coût sur place). Bascule Open / Close à 15h, à confirmer.</p>
+</main>
+</div>
+<div id="modD">
+<header class="bar">
+  <div class="in top">
+    <div class="left">
+      <div class="stat" id="dStat"><small id="dS1">Traçabilité DLC</small><strong id="dS2">Tout est à jour</strong><div class="sp" id="dS3"></div></div>
+      <div class="meta"><b>Traçabilité des DLC</b><span id="dNext"></span></div>
+    </div>
+  </div>
+  <div class="in">
+    <div class="dtabs" id="dTabs" role="tablist"></div>
+    <div class="tools" id="dTools"><label class="srch"><svg width="20" height="20" aria-hidden="true"><use href="#i-loupe"/></svg><input id="dQ" type="search" placeholder="Rechercher un produit" autocomplete="off"></label><button class="tool" id="dReset"><svg width="18" height="18" aria-hidden="true"><use href="#i-reset"/></svg>Tout réinitialiser</button></div>
+  </div>
+</header>
+<main class="in">
+  <div class="dgrid" id="dGrid"></div>
+  <div id="dView" hidden></div>
+  <p class="note" id="dNote"></p>
+</main>
+</div>
+<div class="ov" id="dov"><div class="dlg" id="ddlg" role="dialog" aria-modal="true"></div></div>
+<div class="toast" id="dToast" role="status" hidden></div>
+
+<div class="ov" id="ov"><div class="dlg" id="dlg" role="dialog" aria-modal="true"></div></div>
+
+<script>
+window.initPertes=function(D){
+let LIST={vides:D.v,completes:D.c},IDX={};const LBL={vides:"Vide",completes:"Complète"};
+const setIdx=()=>{IDX={vides:new Map(LIST.vides.map(p=>[p.w,p])),completes:new Map(LIST.completes.map(p=>[p.w,p]))}};setIdx();
+const K="optima-pertes-v1";
+const MONEY=()=>window.OPT_MONEY!==false;
+let CLD=null;/* {C,rid,role,live} quand la synchronisation est active */
+const UNIT={PC:"pièce",KG:"kg",TR:"tranche",L:"litre",LT:"litre",LI:"litre",FE:"feuille"};
+const fq=(q,p)=>q&&p.s?q.toLocaleString("fr-FR",{minimumFractionDigits:1,maximumFractionDigits:1}):String(q);
+const nf=x=>x.toLocaleString("fr-FR",{maximumFractionDigits:1});
+const pr=p=>p.p==null?"prix à venir":eur(p.p);
+const $=id=>document.getElementById(id);
+const grid=$("grid"),ov=$("ov"),dlg=$("dlg");
+const eur=x=>x.toLocaleString("fr-FR",{style:"currency",currency:"EUR"});
+const hm=t=>new Date(t).toLocaleTimeString("fr-FR",{hour:"2-digit",minute:"2-digit"});
+const norm=s=>s.normalize("NFD").replace(/[̀-ͯ]/g,"").toLowerCase();
+const esc=x=>String(x).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+let st={counts:{},log:[],seen:false,hist:[],histSeed:false};
+try{st=Object.assign(st,JSON.parse(localStorage.getItem(K)||"{}"))}catch(e){}
+const save=()=>{try{localStorage.setItem(K,JSON.stringify(st))}catch(e){}};
+let tab="vides",cat="Tous",query="";
+const service=()=>OPT.service().svc;
+const prod=k=>{const i=k.indexOf(":"),t=k.slice(0,i);return {t,p:IDX[t]?IDX[t].get(k.slice(i+1)):null}};
+if(!(OPT.cloud&&OPT.cloud())){for(const k of Object.keys(st.counts))if(!prod(k).p)delete st.counts[k];st.log=st.log.filter(l=>prod(l.k).p)}
+const lim=Date.now()-14*864e5;for(const h of st.hist)if(h.f&&new Date(h.date).getTime()<lim){delete h.f}
+st.hist=st.hist.filter(h=>new Date(h.date).getTime()>Date.now()-120*864e5);
+
+function lines(){
+  return Object.keys(st.counts).filter(k=>st.counts[k]>0&&prod(k).p).map(k=>{const {t,p}=prod(k);return {k,t,p,q:st.counts[k],c:st.counts[k]*(p.p||0)}})
+    .sort((a,b)=>a.t===b.t?LIST[a.t].indexOf(a.p)-LIST[b.t].indexOf(b.p):a.t==="vides"?-1:1);
+}
+/* récap : deux blocs séparés vides / complètes ; money=false → sans aucun montant */
+function blocks(L,money){
+  const B=[["vides","Pertes vides","WRIN","Aucune perte vide"],["completes","Pertes complètes","Code","Aucune perte complète"]];
+  let out="",gq=0,gc=0;
+  for(const [t,T,cod,none] of B){
+    const R=L.filter(l=>l.t===t),q=R.reduce((a,l)=>a+l.q,0),c=R.reduce((a,l)=>a+(l.c||0),0);gq+=q;gc+=c;
+    out+=`<h3 class="rb">${T}</h3>`+(R.length?`<div class="scroll"><table><thead><tr><th>Produit</th><th>${cod}</th><th class="n">Qté</th>${money?'<th class="n">Coût</th>':""}</tr></thead>
+    <tbody>${R.map(l=>`<tr><td>${esc(l.n)}</td><td class="num">${l.w}</td><td class="n">${l.qs}</td>${money?`<td class="n">${l.c==null?"–":eur(l.c)}</td>`:""}</tr>`).join("")}</tbody>
+    <tfoot><tr><td colspan="2">Sous-total ${T.toLowerCase()}</td><td class="n">${nf(q)}</td>${money?`<td class="n">${eur(c)}</td>`:""}</tr></tfoot></table></div>`:`<p class="rnone">${none}</p>`);
+  }
+  return out+`<p class="rtot"><span>Total général</span><b class="num">${nf(gq)} article${gq>1?"s":""}${money?" · "+eur(gc):""}</b></p>`;
+}
+const rowsOf=L=>L.map(l=>({t:l.t,n:l.p.n,w:l.p.w,q:l.q,qs:fq(l.q,l.p)+(l.p.s?" "+(UNIT[l.p.u]||""):""),c:l.p.p==null?null:l.c}));
+function sums(){const s={vides:0,completes:0,nv:0,nc:0};for(const l of lines()){s[l.t]+=l.c;l.t==="vides"?s.nv+=l.q:s.nc+=l.q}return s}
+
+function renderChips(){
+  const cats=["Tous",...new Set(LIST[tab].map(p=>p.c))];
+  if(!cats.includes(cat))cat="Tous";
+  $("chips").innerHTML=cats.map(c=>`<button class="chip${c===cat?" on":""}" data-c="${c}">${c}</button>`).join("");
+}
+function renderGrid(){
+  const qn=norm(query.trim());
+  const items=LIST[tab].map((p,i)=>({p,i})).filter(({p})=>(cat==="Tous"||p.c===cat)&&(!qn||norm(p.n).includes(qn)||p.w.includes(qn)));
+  grid.innerHTML=items.length?items.map(({p,i})=>{
+    const k=tab+":"+p.w,q=st.counts[k]||0;
+    return `<div class="tile${q?" has":""}" data-k="${k}">
+      <svg class="ic" viewBox="0 0 48 48" aria-hidden="true"><use href="#i-${p.i}"/></svg>
+      <div class="nm"><b>${p.n}</b><span>${tab==="vides"?"WRIN":"Code"} ${p.w} · ${UNIT[p.u]||p.u}${p.p==null||!MONEY()?"":" · "+eur(p.p)}</span></div>
+      <output class="q num">${fq(q,p)}</output>
+      <button class="mi" data-k="${k}" data-d="-1" aria-label="Retirer : ${p.n}">−</button>
+      <button class="pl" data-k="${k}" data-d="1" aria-label="Ajouter : ${p.n}">+</button>
+    </div>`}).join(""):`<div class="empty">Aucun produit ne correspond à « ${query.replace(/[&<>"']/g,"")} ».</div>`;
+}
+function renderHead(pulse){
+  const s=sums(),SV0=OPT.service(),svc=SV0.svc;
+  const t=$("tot");t.textContent=eur(s.vides+s.completes);
+  if(pulse){t.classList.remove("pulse");void t.offsetWidth;t.classList.add("pulse")}
+  $("split").textContent="Vides "+eur(s.vides)+" · Complètes "+eur(s.completes);
+  const d=new Date().toLocaleDateString("fr-FR",{weekday:"long",day:"numeric",month:"long"});
+  $("when").innerHTML=SV0.open?`<i class="dot"></i>${svc} en cours · ${d}`:`Restaurant fermé · dernier service : ${svc} · ${d}`;
+  $("cV").textContent=s.nv?(MONEY()?`${nf(s.nv)} · ${eur(s.vides)}`:nf(s.nv)):"";
+  $("cC").textContent=s.nc?(MONEY()?`${nf(s.nc)} · ${eur(s.completes)}`:nf(s.nc)):"";
+  $("cH").textContent=st.hist.length?`${st.hist.length} clôture${st.hist.length>1?"s":""}`:"";
+  const SV=OPT.service();for(const b of document.querySelectorAll(".clo"))b.classList.toggle("now",b.dataset.s===svc);
+  $("cloNuit").hidden=!SV.hasNuit;
+  for(const b of document.querySelectorAll(".tab")){const on=b.dataset.t===tab;b.classList.toggle("on",on);b.setAttribute("aria-selected",on)}
+  const last=st.log[st.log.length-1];
+  $("undo").disabled=!last;
+  $("undoL").textContent=last&&prod(last.k).p?`Annuler : ${last.d>0?"+1":"−1"} ${prod(last.k).p.n}`:"Annuler";
+  $("jn").textContent=st.log.length?`(${st.log.length})`:"";
+}
+function change(k,d,log=true){
+  const P=prod(k).p;if(!P)return;const cur=st.counts[k]||0,q=Math.max(0,Math.round((cur+d*(P.s||1))*10)/10);
+  if(q===cur)return;
+  if(q)st.counts[k]=q;else delete st.counts[k];
+  const e={k,d,t:Date.now(),id:Math.random().toString(36).slice(2,10)};
+  if(log)st.log.push(e);
+  save();
+  if(CLD){const L=CLD.live,args=[L.fp("counts",k),CLD.C.increment(Math.round((q-cur)*10)/10)];if(log)args.push("log",CLD.C.arrayUnion(e));L.update(...args)}
+  const tile=grid.querySelector(`.tile[data-k="${k}"]`);
+  if(tile){tile.querySelector(".q").textContent=fq(q,P);tile.classList.toggle("has",q>0)}
+  renderHead(true);
+}
+
+grid.addEventListener("click",e=>{const b=e.target.closest("button[data-d]");if(b)change(b.dataset.k,+b.dataset.d)});
+for(const b of document.querySelectorAll(".tab"))b.addEventListener("click",()=>{
+  tab=b.dataset.t;const h=tab==="hist";
+  $("tools").hidden=h;grid.hidden=h;$("hv").hidden=!h;$("mnote").hidden=h;
+  if(h)renderHist();else{cat="Tous";renderChips();renderGrid()}
+  renderHead();window.scrollTo({top:0});
+});
+$("chips").addEventListener("click",e=>{const b=e.target.closest(".chip");if(!b)return;cat=b.dataset.c;renderChips();renderGrid()});
+$("q").addEventListener("input",e=>{query=e.target.value;renderGrid()});
+$("undo").addEventListener("click",()=>{const l=st.log.pop();if(!l)return;change(l.k,-l.d,false);save();renderHead();if(CLD)CLD.live.update("log",CLD.C.arrayRemove(l))});
+
+function close(){ov.classList.remove("on")}
+ov.addEventListener("click",e=>{if(e.target===ov)close()});
+document.addEventListener("keydown",e=>{if(e.key==="Escape")close()});
+function show(html){dlg.innerHTML=html;for(const b of dlg.querySelectorAll("[data-x]"))b.addEventListener("click",close);ov.classList.add("on")}
+
+$("jrn").addEventListener("click",()=>{
+  const L=[...st.log].reverse();
+  show(`<h2>Journal du service</h2><p>${L.length?L.length+" saisies depuis la dernière clôture, la plus récente en haut.":"Aucune saisie depuis la dernière clôture."}</p>
+  ${L.length?`<div class="scroll"><table><thead><tr><th>Heure</th><th>Produit</th><th>Type</th><th class="n">Action</th></tr></thead><tbody>
+  ${L.map(l=>{const {t,p}=prod(l.k);return `<tr><td class="num">${hm(l.t)}</td><td>${p.n}</td><td>${LBL[t]}</td><td class="n ${l.d>0?"plus":"moins"}">${l.d>0?"+1":"−1"}</td></tr>`}).join("")}
+  </tbody></table></div>`:""}<div class="acts"><button class="btn ok" data-x>Fermer</button></div>`);
+});
+
+const MGR=()=>OPT.cfg().managers||[];
+function openClo(svc){
+  const M=MGR();
+  if(!M.length){show(`<h2>Clôturer ${svc}</h2><p>Aucun manager n'est enregistré. L'admin doit les ajouter dans Réglages du restaurant (bouton en haut à droite).</p><div class="acts"><button class="btn ok" data-x>Fermer</button></div>`);return}
+  show(`<h2>Clôturer ${svc}</h2><p>Qui clôture ? Sélectionne ton nom.</p>
+  <div class="mgrs">${M.map(m=>`<button class="mgr" data-m="${esc(m)}">${esc(m)}</button>`).join("")}</div>
+  <div class="acts"><button class="btn" data-x>Annuler</button></div>`);
+  for(const b of dlg.querySelectorAll(".mgr"))b.addEventListener("click",()=>recap(svc,b.dataset.m));
+}
+function recap(svc,mgr){
+  const L=lines(),s=sums(),tot=s.vides+s.completes;
+  const W=OPT.windowOf(svc),d=W.day.toLocaleDateString("fr-FR",{weekday:"long",day:"numeric",month:"long"});
+  show(`<h2>Clôturer ${svc}</h2><p>${svc} du ${d} · clôturé par <b class="who">${esc(mgr)}</b> <button class="lnk" id="dChg">Changer</button></p>
+  ${L.length?"":`<p>Aucune perte saisie pendant ce service. Le fichier part quand même, avec 0 perte et le journal des DLC.</p>`}
+  ${L.length?blocks(rowsOf(L),window.OPT_MONEY!==false):""}
+  <div class="acts"><button class="btn" data-x>Annuler</button><button class="btn ok" id="dOk">Valider et envoyer</button></div>`);
+  $("dChg").addEventListener("click",()=>openClo(svc));
+  $("dOk").addEventListener("click",async()=>{
+    if(CLD&&CLD.role==="cuisine"){
+      const id=`${svc}-${Date.now()}`;
+      await CLD.C.setDoc(CLD.C.cdoc(CLD.rid,"clotures",id),{status:"demande",svc,mgr,at:Date.now(),lines:L.map(l=>({k:l.k,q:l.q}))});
+      st.counts={};st.log=[];save();CLD.live.set({counts:{},log:[]},false);renderGrid();renderHead();
+      show(`<h2>${svc} clôturé</h2><p>Clôture faite par <b class="who">${esc(mgr)}</b> : ${nf(s.nv+s.nc)} articles. Les compteurs sont remis à zéro.</p><p>La tablette du bureau calcule les coûts et envoie le fichier Excel par mail.</p><div class="acts"><button class="btn ok" data-x>Fermer</button></div>`);
+      return;
+    }
+    const R=OPT.closeService({svc,mgr,W,lines:L,s});
+    st.hist.push({id:R.id,svc,mgr,date:new Date().toISOString(),sd:W.day.toISOString(),f:R.b64,fn:R.name,sent:false,lines:L.map(l=>({n:l.p.n,w:l.p.w,t:l.t,u:l.p.u,q:l.q,c:l.c}))});
+    st.counts={};st.log=[];save();renderGrid();renderHead();
+    if(CLD){CLD.live.set({counts:{},log:[]},false);CLD.C.setDoc(CLD.C.cdoc(CLD.rid,"clotures",R.id),{status:"envoye",svc,mgr,at:Date.now(),lines:L.map(l=>({k:l.k,q:l.q}))}).catch(()=>{})}
+    show(`<h2>${svc} clôturé</h2><p>Clôture faite par <b class="who">${esc(mgr)}</b> : ${nf(s.nv+s.nc)} articles perdus pour ${eur(tot)}. Les compteurs et le journal sont remis à zéro.</p>
+    <p>${esc(R.msg)}</p>
+    <div class="acts"><button class="btn ok" data-x>Fermer</button></div>`);
+  });
+}
+for(const b of document.querySelectorAll(".clo"))b.addEventListener("click",async()=>{if(OPT.kitchen&&OPT.kitchen()&&!await OPT.askPin("Clôturer "+b.dataset.s))return;openClo(b.dataset.s)});
+
+const fmtD=t=>new Date(t).toLocaleDateString("fr-FR",{weekday:"short",day:"2-digit",month:"2-digit"});
+const sumH=h=>{const r={v:0,c:0,n:0};for(const l of h.lines){l.t==="vides"?r.v+=l.c:r.c+=l.c;r.n+=l.q}return r};
+let hf="Tous";
+const hv=$("hv");
+function renderHist(){
+  const all=[...st.hist].sort((a,b)=>b.date.localeCompare(a.date));
+  const since=Date.now()-7*864e5,wk=all.filter(h=>new Date(h.date).getTime()>=since);
+  let tot=0,to=0,tc=0,tn=0,no=0,nc=0,nn=0;const agg={};
+  for(const h of wk){const r=sumH(h),t=r.v+r.c;tot+=t;if(h.svc==="Open"){to+=t;no++}else if(h.svc==="Nuit"){tn+=t;nn++}else{tc+=t;nc++}
+    for(const l of h.lines){const a=agg[l.n]||(agg[l.n]={n:l.n,q:0,c:0});a.q+=l.q;a.c+=l.c}}
+  const A=Object.values(agg),topQ=A.sort((a,b)=>b.q-a.q)[0],topC=[...A].sort((a,b)=>b.c-a.c)[0];
+  const days=[];for(let d=6;d>=0;d--){const x=new Date();x.setHours(0,0,0,0);x.setDate(x.getDate()-d);const y=x.getTime()+864e5;
+    let o=0,c=0,n=0;for(const h of all){const t=new Date(h.sd||h.date).getTime();if(t>=x.getTime()&&t<y){const r=sumH(h),v=r.v+r.c;h.svc==="Open"?o+=v:h.svc==="Nuit"?n+=v:c+=v}}days.push({x,o,c,n})}
+  const mx=Math.max(...days.map(d=>d.o+d.c+d.n),0.01);
+  const F=all.filter(h=>hf==="Tous"||h.svc===hf);
+  hv.innerHTML=`<div class="kpis">
+    <div class="kpi"><small>Pertes sur 7 jours</small><b class="num">${eur(tot)}</b><span>${wk.length} service${wk.length>1?"s":""} clôturé${wk.length>1?"s":""}</span></div>
+    <div class="kpi"><small>Moyenne par service</small><b class="num">${eur(wk.length?tot/wk.length:0)}</b><span>Open ${eur(no?to/no:0)} · Close ${eur(nc?tc/nc:0)}${nn?" · Nuit "+eur(tn/nn):""}</span></div>
+    <div class="kpi"><small>Le plus perdu en quantité</small><b>${topQ?topQ.n:"–"}</b><span class="num">${topQ?nf(topQ.q)+" unités · "+eur(topQ.c):""}</span></div>
+    <div class="kpi"><small>Le plus coûteux</small><b>${topC?topC.n:"–"}</b><span class="num">${topC?eur(topC.c)+" sur 7 jours":""}</span></div>
+  </div>
+  <div class="panel"><h3>Coût des pertes par jour</h3><div class="days">${days.map(d=>`<div class="day"><span class="num">${fmtD(d.x)}</span><div class="trk"><i class="bo" style="width:${d.o/mx*100}%"></i><i class="bc" style="width:${d.c/mx*100}%"></i><i class="bn" style="width:${d.n/mx*100}%"></i></div><span class="n num">${eur(d.o+d.c+d.n)}</span></div>`).join("")}</div>
+  <div class="leg"><span><i style="background:#6aa580"></i>Open</span><span><i style="background:var(--gd)"></i>Close</span><span><i style="background:#3d5566"></i>Nuit</span></div></div>
+  <div class="panel"><h3>Clôtures</h3><div class="hf">${["Tous","Open","Close","Nuit"].map(f=>`<button class="chip${f===hf?" on":""}" data-f="${f}">${f}</button>`).join("")}</div>
+  <div class="scroll"><table><thead><tr><th>Date</th><th>Service</th><th>Manager</th><th class="n">Articles</th><th class="n">Vides</th><th class="n">Complètes</th><th class="n">Total</th><th>Envoi</th></tr></thead>
+  <tbody>${F.length?F.map(h=>{const r=sumH(h);return `<tr class="hrow" data-id="${h.id}"><td class="num">${fmtD(h.date)} · ${hm(h.date)}</td><td>${h.svc}</td><td>${esc(h.mgr)}</td><td class="n">${nf(r.n)}</td><td class="n">${eur(r.v)}</td><td class="n">${eur(r.c)}</td><td class="n"><b>${eur(r.v+r.c)}</b></td><td>${h.sent?"Envoyé":`<span class="moins">En attente</span>`}</td></tr>`}).join(""):`<tr><td colspan="8">Aucune clôture pour l'instant.</td></tr>`}</tbody></table></div>
+  <p class="hint">Touche une ligne pour voir le détail et renvoyer ou partager le fichier Excel. L'historique est gardé 120 jours sur la tablette ; les fichiers Excel, 14 jours.</p></div>`;
+}
+hv.addEventListener("click",e=>{
+  const f=e.target.closest("[data-f]");if(f){hf=f.dataset.f;renderHist();return}
+  const r=e.target.closest(".hrow");if(!r)return;
+  const h=st.hist.find(x=>x.id===r.dataset.id);if(!h)return;
+  const s=sumH(h),d=new Date(h.date).toLocaleDateString("fr-FR",{weekday:"long",day:"numeric",month:"long"});
+  const L=[...h.lines].sort((a,b)=>a.t===b.t?b.c-a.c:a.t==="vides"?-1:1);
+  show(`<h2>${h.svc} du ${h.sd?new Date(h.sd).toLocaleDateString("fr-FR",{weekday:"long",day:"numeric",month:"long"}):d}</h2><p>Clôturé par <b class="who">${esc(h.mgr)}</b> le ${fmtD(h.date)} à ${hm(h.date)} · ${h.sent?"fichier envoyé":"envoi en attente"}</p>
+  ${L.length?blocks(L.map(l=>({...l,qs:nf(l.q)})),window.OPT_MONEY!==false):"<p>Aucune perte pendant ce service.</p>"}
+  <div class="acts">${h.f?`<button class="btn" id="hSh">Partager le fichier</button><button class="btn" id="hDl">Télécharger</button>`:""}${h.f&&h.sent?`<button class="btn" id="hRe">Renvoyer par mail</button>`:""}<button class="btn ok" data-x>Fermer</button></div>`);
+  if(h.f){$("hSh").addEventListener("click",()=>OPT.share(h.f,h.fn));$("hDl").addEventListener("click",()=>OPT.download(h.f,h.fn))}
+  if($("hRe"))$("hRe").addEventListener("click",()=>{OPT.resend(h);close()});
+});
+save();renderChips();renderGrid();renderHead();
+setInterval(()=>renderHead(),60000);
+function markSent(id,ok){const h=st.hist.find(x=>x.id===id);if(h){h.sent=ok;save()}if(!hv.hidden)renderHist()}
+function setProducts(D2){LIST={vides:D2.v||[],completes:D2.c||[]};setIdx();if(tab!=="hist"){renderChips();renderGrid()}renderHead()}
+function attach(C,rid,role){
+  const live=C.live(rid,"pertes");CLD={C,rid,role,live};
+  if(role==="cuisine"){const h=document.querySelector('.tab[data-t="hist"]');if(h)h.hidden=true}
+  live.listen(d=>{st.counts=d.counts||{};st.log=(d.log||[]).slice().sort((a,b)=>a.t-b.t);save();
+    for(const t of grid.querySelectorAll(".tile")){const k=t.dataset.k,q=st.counts[k]||0,P=prod(k).p;if(!P)continue;const o=t.querySelector(".q"),v=fq(q,P);if(o.textContent!==v){o.textContent=v;t.classList.toggle("has",q>0)}}
+    renderHead()});
+}
+async function pushLocal(C,rid){const live=C.live(rid,"pertes");await live.set({counts:st.counts||{},log:st.log||[]},false)}
+function closeRequest(R0){
+  const L=(R0.lines||[]).map(x=>{const {t,p}=prod(x.k);return p?{k:x.k,t,p,q:x.q,c:x.q*(p.p||0)}:null}).filter(Boolean)
+    .sort((a,b)=>a.t===b.t?LIST[a.t].indexOf(a.p)-LIST[b.t].indexOf(b.p):a.t==="vides"?-1:1);
+  const s={vides:0,completes:0,nv:0,nc:0};for(const l of L){s[l.t]+=l.c;l.t==="vides"?s.nv+=l.q:s.nc+=l.q}
+  const W=OPT.windowOf(R0.svc,R0.at||Date.now());
+  const R=OPT.closeService({svc:R0.svc,mgr:R0.mgr+" (écran cuisine)",W,lines:L,s});
+  st.hist.push({id:R.id,svc:R0.svc,mgr:R0.mgr,date:new Date(R0.at||Date.now()).toISOString(),sd:W.day.toISOString(),f:R.b64,fn:R.name,sent:false,lines:L.map(l=>({n:l.p.n,w:l.p.w,t:l.t,u:l.p.u,q:l.q,c:l.c}))});
+  save();renderHead();if(!hv.hidden)renderHist();
+  return R;
+}
+return {refresh:()=>{renderHead();if(!hv.hidden)renderHist()},markSent,setProducts,attach,pushLocal,closeRequest};
+};
+</script>
+<script>
+{
+const $=id=>document.getElementById(id);
+const M=6e4,H=36e5,AL=5*M,BEEP=30e3;
+const pd=s=>{let m=0;s.replace(/(\d+(?:,\d+)?)\s*(mois|j|h|min)/g,(_,v,u)=>{v=+v.replace(",",".");m+=u==="mois"?v*43200:u==="j"?v*1440:u==="h"?v*60:v;return _});const r=/h\s*(\d+)$/.exec(s);if(r)m+=+r[1];return Math.round(m*M)};
+const L=(n,d,i,x,q)=>({n,d,i,x,q,ms:pd(d)});
+const G=o=>Object.assign(o,{g:"DLC"});
+const T=(n,d,a)=>({n,d,i:"muffin",t:1,a,g:"Tempering (décongélation)",ms:pd(d)});
+const LISTS={
+LIGNE:[
+  L("Salade Mac","3 h","salade"),
+  L("Salade Batavia","3 h","salade"),
+  L("Tomates","4 h","salade"),
+  L("Oignons frais","3 h","salade"),
+  L("Oignons frits","4 h","salade"),
+  L("Oignons Reg","4 h","salade"),
+  L("Cornichons","24 h","salade"),
+  L("Bacon strips","12 h","bacon"),
+  L("Bacon long","12 h","bacon"),
+  L("Cheddar orange","2 h","fromage"),
+  L("Cheddar blanc","2 h","fromage"),
+  L("Sauce Ranch","24 h","sauce","En FIFO"),
+  L("Ketchup","24 h","sauce","En distributeur"),
+  L("Moutarde","24 h","sauce","En distributeur"),
+  L("Sauce Maple","72 h","sauce","À timer sur la cartouche"),
+  L("Fromage Beaufort","3 h","fromage"),
+  L("Fromage Raclette","3 h","fromage"),
+  L("Sauce Beaufort","12 h","sauce")
+],
+FP:[
+  L("Croques assemblés","6 h","pain","À timer sur le plateau"),
+  L("Jambon croque","24 h","steak","Sachet cellophane"),
+  L("Bacon strips","48 h","bacon"),
+  L("Bacon long","48 h","bacon",null,1),
+  L("Seau d'oignons Reg","24 h","salade","À timer sur le seau"),
+  L("Oignons frais","16 h","salade","Sachet cellophane",1),
+  L("Oignons Reg","24 h","salade","En shakers, à timer sur les shakers"),
+  L("Oignons frits","3 j","salade","Sachet cellophane"),
+  L("Salade Mac","8 h","salade","En cambro",1),
+  L("Salade Batavia","8 h","salade","En cambro"),
+  L("Base salade Caesar","8 h","salade"),
+  L("Œufs coquilles","72 h","oeuf","À timer sur la boîte"),
+  L("Salade Mac","16 h","salade","Sachet cellophane",1),
+  L("Salade Batavia","24 h","salade","Sachet cellophane"),
+  L("Salade Mix Hiver","36 h","salade","Sachet cellophane"),
+  L("Cornichons","48 h","salade","Sachet cellophane"),
+  L("Cheddar orange","48 h","fromage","Sachet cellophane"),
+  L("Cheddar blanc","48 h","fromage","Sachet cellophane"),
+  L("Gouda","48 h","fromage","Sachet cellophane"),
+  L("Fromage Raclette","72 h","fromage","Sachet cellophane"),
+  L("Moutarde","5 j","sauce","Poche cellophanée"),
+  L("BIB Ketchup","7 j","sauce"),
+  L("Sauce Ranch","48 h","sauce","Poche cellophanée"),
+  L("Fromage Beaufort","4 j","fromage","Dont 12 h de décongélation")
+],
+AMB:[
+  L("Sauce Reblochon","12 h","sauce","Température ambiante, à timer sur la cartouche"),
+  L("Bacon","4 h","bacon","Température ambiante"),
+  L("Bacon","48 h","bacon","Positif, à timer sur le sachet")
+],
+MC:[
+  L("P'tite salade","16 h","salade"),
+  L("Sirop shake fraise","7 j","boisson"),
+  L("Sirop shake vanille","7 j","boisson"),
+  L("Sirop cannelle poire","30 j","boisson","À timer sur la bouteille"),
+  L("Café cellophané","5 j","boisson","À timer sur le sachet"),
+  L("Caramel en pompe","3,5 j","sauce"),
+  L("Chocolat en pompe","3,5 j","sauce"),
+  L("Nappage Nocciolata en pompe","7 j","sauce",null,1),
+  L("Coulis myrtille en pompe","7 j","sauce"),
+  L("Shortbread cellophané","5 j","glace"),
+  L("Topping cajou miel cellophané","7 j","glace","À timer sur le sachet"),
+  L("Lait en brique ouverte","5 j","boisson","À timer sur la brique"),
+  L("Lait Sundae entamé","3 j","glace","À timer sur le BIB"),
+  L("Lait Shake entamé","3 j","glace","À timer sur le BIB")
+],
+DS:[
+  G(L("Macarons","5 j","muffin")),
+  G(L("McPops","48 h","muffin")),
+  G(L("Donuts chocolat","72 h","muffin")),
+  G(L("Donuts nature","72 h","muffin")),
+  T("Macarons","4 h",0),
+  T("McPops","1 h 30",1),
+  T("Donuts chocolat","30 min",2),
+  T("Donuts nature","30 min",3)
+],
+HYG:[
+  L("Seau à chiffons","4 h","seau","À timer sur le seau"),
+  L("Chlore","1 mois","chlore","À timer sur le flacon")
+]};
+const ZONES=[{id:"L1",n:"Ligne 1",l:"LIGNE"},{id:"L2",n:"Ligne 2",l:"LIGNE"},{id:"FP",n:"Frigo positif",l:"FP"},{id:"AMB",n:"Ambiant & bacon",l:"AMB"},{id:"MC",n:"McCafé",l:"MC"},{id:"DS",n:"Desserts",l:"DS"},{id:"HYG",n:"Hygiène",l:"HYG"}];
+const ZN=Object.fromEntries(ZONES.map(z=>[z.id,z]));
+const prod=(z,i)=>LISTS[ZN[z].l][i];
+const NOTE="Vert : DLC en cours. Rouge : moins de 5 minutes, bip toutes les 30 secondes jusqu'au changement. Rouge clignotant : DLC dépassée. « Nom à confirmer » : nom à vérifier sur les feuilles des frigos.";
+const K="optima-dlc-v1";
+let S={lots:{},rec:[],n:0,seed:false,demo:false};
+try{S=Object.assign(S,JSON.parse(localStorage.getItem(K)||"{}"))}catch(e){}
+let SYN=null,LAST={lots:{},rec:{}};
+const store=()=>{try{localStorage.setItem(K,JSON.stringify(S))}catch(e){}};
+const save=()=>{const lim=Date.now()-4*864e5;S.rec=S.rec.filter(r=>r.f==null||r.f>lim);store();if(SYN)push()};
+function push(){
+  const C=window.CLOUD,args=[],cl=S.lots,cr=Object.fromEntries(S.rec.map(r=>[r.id,r]));
+  for(const [f,cur] of [["lots",cl],["rec",cr]]){
+    const ks=new Set([...Object.keys(LAST[f]),...Object.keys(cur)]);
+    for(const k of ks){const v=cur[k]===undefined?undefined:JSON.stringify(cur[k]);if(v!==LAST[f][k]){args.push(SYN.fp(f,k),v===undefined?C.deleteField():cur[k]);if(v===undefined)delete LAST[f][k];else LAST[f][k]=v}}
+  }
+  if(args.length)SYN.update(...args);
+}
+const recOf=k=>{const id=S.lots[k];return id?S.rec.find(r=>r.id===id)||null:null};
+function newRec(z,i,s){const r={id:"r"+Date.now().toString(36)+Math.random().toString(36).slice(2,6),z,i,s,e:s+prod(z,i).ms,f:null,o:null};S.rec.push(r);S.lots[z+":"+i]=r.id;return r}
+function closeK(k,o,t){const r=recOf(k);if(r){r.f=t;r.o=o}delete S.lots[k]}
+const snap=()=>JSON.stringify({lots:S.lots,rec:S.rec,n:S.n});
+const p2=n=>String(n).padStart(2,"0");
+const hm=t=>{const d=new Date(t);return p2(d.getHours())+":"+p2(d.getMinutes())};
+const day0=t=>{const d=new Date(t);d.setHours(0,0,0,0);return d.getTime()};
+const ft=t=>day0(t)===day0(Date.now())?hm(t):new Date(t).toLocaleDateString("fr-FR",{weekday:"short",day:"2-digit",month:"2-digit"})+" "+hm(t);
+const dur=ms=>{const m=Math.floor(Math.abs(ms)/M);if(m<60)return m+" min";const h=Math.floor(m/60);if(h<24)return h+" h "+p2(m%60);return Math.floor(h/24)+" j "+(h%24)+" h"};
+const cdn=ms=>{if(ms>0&&ms<=AL){const s=Math.ceil(ms/1000);return Math.floor(s/60)+":"+p2(s%60)}return dur(ms)};
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const norm=s=>s.normalize("NFD").replace(/[̀-ͯ]/g,"").toLowerCase();
+function stOf(p,r,now){if(!r)return"none";if(p.t)return now>=r.e?"rd":"tp";const x=r.e-now;return x<=0?"ex":x<=AL?"al":"ok"}
+const LAB={ok:"Reste",al:"Reste",ex:"Dépassée depuis",tp:"Prêt dans",rd:"Tempering"};
+const cdv=(s,rem)=>s==="rd"?"Prêt":s==="ex"?dur(rem):cdn(rem);
+function card(z,i,now,wz){
+  const p=prod(z,i),k=z+":"+i,r=recOf(k),s=stOf(p,r,now);
+  const sub=[wz?ZN[z].n:"",(p.t?"Tempering ":"DLC ")+p.d,p.x||"",p.q?"nom à confirmer":""].filter(Boolean).join(" · ");
+  const mid=r?`<div class="tm"><small>${p.t?"Lancé":"Sortie"}</small><b class="num">${ft(r.s)}</b></div><div class="tm"><small>${p.t?"Prêt à":"DLC"}</small><b class="num">${ft(r.e)}</b></div><div class="cd"><small>${LAB[s]}</small><span class="num">${cdv(s,r.e-now)}</span></div>`
+    :`<span class="mt">${p.t?"Pas de tempering en cours":"Aucun produit en cours"}</span>`;
+  const btn=s==="none"?`<button class="go" data-a="start">${p.t?"Lancer le tempering":"Timer maintenant"}</button>`
+    :s==="tp"?`<button class="opt w" data-a="opt">Options</button>`
+    :s==="rd"?`<button class="go" data-a="dlc">Lancer la DLC</button><button class="opt" data-a="opt">Options</button>`
+    :`<button class="go" data-a="chg">Changer</button><button class="opt" data-a="opt">Options</button>`;
+  return `<div class="dc ${s}" data-k="${k}" data-s="${s}"><svg class="ic" viewBox="0 0 48 48" aria-hidden="true"><use href="#i-${p.i}"/></svg><div class="nm"><b>${esc(p.n)}</b><span>${esc(sub)}</span></div><div class="dt">${mid}</div><div class="da">${btn}</div></div>`;
+}
+const active=()=>Object.keys(S.lots).map(k=>{const [z,i]=k.split(":");return {k,z,i:+i,p:prod(z,+i),r:recOf(k)}}).filter(x=>x.r);
+const alerts=now=>active().filter(x=>!x.p.t&&x.r.e-now<=AL).sort((a,b)=>a.r.e-b.r.e);
+
+let zone="L1",view="zone",qy="",jf="Tous",tabSig="";
+const grid=$("dGrid"),dv=$("dView");
+function renderTabs(now,force){
+  const a=alerts(now),cnt={};for(const x of a)cnt[x.z]=(cnt[x.z]||0)+1;
+  const n=active().length,sig=JSON.stringify([cnt,n,zone,view]);
+  if(!force&&sig===tabSig)return;tabSig=sig;
+  $("dTabs").innerHTML=ZONES.map(z=>`<button class="dtab${view==="zone"&&zone===z.id?" on":""}" data-z="${z.id}" role="tab">${z.n}${cnt[z.id]?`<span class="bdg">${cnt[z.id]}</span>`:""}</button>`).join("")
+    +`<button class="dtab${view==="watch"?" on":""}" data-v="watch" role="tab">À surveiller${a.length?`<span class="bdg">${a.length}</span>`:n?` <span class="num">(${n})</span>`:""}</button>`
+    +`<button class="dtab${view==="jrn"?" on":""}" data-v="jrn" role="tab">Journal</button>`;
+}
+function renderHead(now){
+  const a=alerts(now),ex=a.filter(x=>x.r.e<=now).length,act=active(),n=act.length;
+  $("dStat").classList.toggle("al",a.length>0);
+  $("dS1").textContent=a.length?"Alerte DLC":"Traçabilité DLC";
+  $("dS2").textContent=a.length?a.length+(a.length>1?" produits à remplacer":" produit à remplacer"):"Tout est à jour";
+  $("dS3").textContent=a.length?(ex?`dont ${ex} DLC dépassée${ex>1?"s":""}`:"moins de 5 minutes restantes"):`${n} produit${n>1?"s":""} en cours`;
+  const nx=act.filter(x=>!x.p.t&&x.r.e>now).sort((a,b)=>a.r.e-b.r.e)[0];
+  $("dNext").textContent=nx?`Prochaine DLC : ${nx.p.n} · ${ZN[nx.z].n} à ${ft(nx.r.e)}`:"Aucune DLC en cours";
+  const b=$("navB");b.hidden=!a.length;b.textContent=a.length;
+  renderTabs(now);
+}
+function renderView(){
+  const now=Date.now(),j=view==="jrn";
+  grid.hidden=j;dv.hidden=!j;$("dTools").hidden=view!=="zone";
+  if(j)renderJ();
+  else if(view==="watch"){
+    const A=active().sort((a,b)=>a.r.e-b.r.e);
+    grid.innerHTML=A.length?A.map(x=>card(x.z,x.i,now,true)).join(""):`<div class="empty">Aucun produit en cours.</div>`;
+  }else{
+    const qn=norm(qy.trim());let g=null,h="";
+    LISTS[ZN[zone].l].forEach((p,i)=>{if(qn&&!norm(p.n).includes(qn))return;if(p.g&&p.g!==g){g=p.g;h+=`<div class="sec">${esc(g)}</div>`}h+=card(zone,i,now,false)});
+    grid.innerHTML=h||`<div class="empty">Aucun produit ne correspond à « ${esc(qy)} ».</div>`;
+  }
+  $("dNote").textContent=NOTE;
+  renderTabs(now,true);
+}
+function refresh(){renderView();renderHead(Date.now())}
+
+const ov=$("dov"),dl=$("ddlg");
+function hide(){ov.classList.remove("on")}
+function show(h){dl.innerHTML=h;for(const b of dl.querySelectorAll("[data-x]"))b.addEventListener("click",hide);ov.classList.add("on")}
+ov.addEventListener("click",e=>{if(e.target===ov)hide()});
+document.addEventListener("keydown",e=>{if(e.key==="Escape")hide()});
+
+let tT=null;
+function toast(msg,b){
+  const el=$("dToast");el.innerHTML=`<span>${esc(msg)}</span>${b?'<button id="dUndo">Annuler</button>':""}`;el.hidden=false;
+  clearTimeout(tT);tT=setTimeout(()=>{el.hidden=true},6000);
+  if(b)$("dUndo").addEventListener("click",()=>{const o=JSON.parse(b);S.lots=o.lots;S.rec=o.rec;S.n=o.n;save();refresh();el.hidden=true});
+}
+function done(b,msg){save();refresh();toast(msg,b)}
+function act(a,k){
+  const [z,is]=k.split(":"),i=+is,p=prod(z,i),now=Date.now();
+  if(a==="opt")return opts(k);
+  const b=snap();
+  if(a==="start"){const r=newRec(z,i,now);done(b,`${p.n} · ${ZN[z].n} : ${p.t?"prêt à":"DLC"} ${ft(r.e)}`)}
+  else if(a==="chg"){closeK(k,"Remplacé",now);const r=newRec(z,i,now);done(b,`${p.n} · ${ZN[z].n} changé, nouvelle DLC ${ft(r.e)}`)}
+  else if(a==="dlc"){closeK(k,"Terminé",now);const k2=z+":"+p.a;if(S.lots[k2])closeK(k2,"Remplacé",now);const r=newRec(z,p.a,now);done(b,`${prod(z,p.a).n} : DLC lancée, fin ${ft(r.e)}`)}
+}
+$("dReset").addEventListener("click",()=>{
+  const ks=Object.keys(S.lots),n=ks.length;
+  if(!n){show(`<h2>Tout réinitialiser</h2><p>Aucune DLC en cours : rien à remettre à zéro.</p><div class="acts"><button class="btn ok" data-x>Fermer</button></div>`);return}
+  const zc=new Set(ks.map(k=>k.split(":")[0])).size;
+  show(`<h2>Tout réinitialiser ?</h2><p>${n} produit${n>1?"s":""} en cours sur ${zc} zone${zc>1?"s":""} ${n>1?"vont être retirés":"va être retiré"}. Toutes les cases repassent à « Aucun produit en cours » : il faudra retimer ce qui est réellement en place.</p>
+  <p>Les DLC retirées restent visibles dans le journal avec le statut « Réinitialisé ».</p>
+  <div class="acts"><button class="btn" data-x>Annuler</button><button class="btn ok" id="dRok">Tout remettre à zéro</button></div>`);
+  $("dRok").addEventListener("click",()=>{const b=snap(),now=Date.now();for(const k of Object.keys(S.lots))closeK(k,"Réinitialisé",now);hide();done(b,`${n} DLC remise${n>1?"s":""} à zéro`)});
+});
+function opts(k){
+  const [z,is]=k.split(":"),p=prod(z,+is),r=recOf(k);if(!r)return;
+  show(`<h2>${esc(p.n)}</h2><p>${ZN[z].n} · ${p.t?"lancé":"sorti"} à ${ft(r.s)} · ${p.t?"prêt à":"DLC"} ${ft(r.e)}</p>
+  <div class="olist"><button class="btn ob" data-o="fix"><b>Corriger l'heure de ${p.t?"lancement":"sortie"}</b><span>Le produit a été ouvert plus tôt et saisi en retard.</span></button>
+  <button class="btn ob" data-o="rm"><b>Retirer sans remplacer</b><span>Produit plus utilisé, fin de service, poste fermé.</span></button></div>
+  <div class="acts"><button class="btn ok" data-x>Fermer</button></div>`);
+  dl.querySelector('[data-o="fix"]').addEventListener("click",()=>fix(k));
+  dl.querySelector('[data-o="rm"]').addEventListener("click",()=>{const b=snap();closeK(k,"Retiré",Date.now());hide();done(b,`${p.n} · ${ZN[z].n} retiré`)});
+}
+function fix(k){
+  const [z,is]=k.split(":"),p=prod(z,+is),r=recOf(k);if(!r)return;
+  let ns=r.s;const lo=Date.now()-24*H;
+  const upd=()=>{ns=Math.min(Date.now(),Math.max(lo,ns));$("fxS").textContent=ft(ns);$("fxE").textContent=(p.t?"Prêt à ":"Nouvelle DLC : ")+ft(ns+p.ms)};
+  show(`<h2>Corriger l'heure</h2><p>${esc(p.n)} · ${ZN[z].n}</p><small class="lbl">Heure de ${p.t?"lancement":"sortie"}</small><div class="fixb num" id="fxS"></div><p class="num" id="fxE"></p>
+  <div class="stp">${[-15,-5,-1,1,5,15].map(d=>`<button class="btn" data-d="${d}">${d>0?"+":"−"}${Math.abs(d)} min</button>`).join("")}</div>
+  <div class="acts"><button class="btn" data-x>Annuler</button><button class="btn ok" id="fxOk">Valider</button></div>`);
+  for(const b of dl.querySelectorAll("[data-d]"))b.addEventListener("click",()=>{ns+=+b.dataset.d*M;upd()});
+  $("fxOk").addEventListener("click",()=>{const b=snap();r.s=ns;r.e=ns+p.ms;r.c=1;hide();done(b,`Heure corrigée : ${p.n} · ${ZN[z].n}, ${p.t?"prêt à":"DLC"} ${ft(r.e)}`)});
+  upd();
+}
+
+const late=(r,now)=>!prod(r.z,r.i).t&&(r.f??now)>r.e;
+function stat(r,now){
+  const p=prod(r.z,r.i);let s;
+  if(p.t)s=r.f?"Terminé":now>=r.e?"Prêt":"En cours";
+  else if(r.f==null)s=now>r.e?`<span class="moins">DLC dépassée de ${dur(now-r.e)}</span>`:"En cours";
+  else s=r.f>r.e?`<span class="moins">${r.o} avec ${dur(r.f-r.e)} de retard</span>`:`${r.o} à temps`;
+  return s+(r.c?" · heure corrigée":"");
+}
+function renderJ(){
+  const now=Date.now(),t0=day0(now);
+  const R=S.rec.filter(r=>r.s>=t0||r.f==null||r.f>=t0).sort((a,b)=>b.s-a.s);
+  const F=R.filter(r=>jf==="Tous"||r.z===jf);
+  const nT=R.filter(r=>r.s>=t0).length,nA=active().length,nL=R.filter(r=>late(r,now)).length,nC=R.filter(r=>r.c).length;
+  dv.innerHTML=`<div class="kpis">
+    <div class="kpi"><small>Timages aujourd'hui</small><b class="num">${nT}</b><span>depuis minuit</span></div>
+    <div class="kpi"><small>Produits en cours</small><b class="num">${nA}</b><span>toutes zones</span></div>
+    <div class="kpi"><small>DLC dépassées</small><b class="num${nL?" moins":""}">${nL}</b><span>remplacées en retard ou encore en place</span></div>
+    <div class="kpi"><small>Heures corrigées</small><b class="num">${nC}</b><span>saisies faites en retard</span></div></div>
+  <div class="panel"><h3>Journal de traçabilité du jour</h3>
+  <div class="hf">${["Tous",...ZONES.map(z=>z.id)].map(f=>`<button class="chip${f===jf?" on":""}" data-f="${f}">${f==="Tous"?"Tous":ZN[f].n}</button>`).join("")}</div>
+  <div class="scroll"><table><thead><tr><th>Produit</th><th>Zone</th><th>Sortie</th><th>DLC</th><th>Fin</th><th>Statut</th></tr></thead><tbody>
+  ${F.length?F.map(r=>{const p=prod(r.z,r.i);return `<tr><td>${esc(p.n)}${p.t?" (tempering)":""}${p.x&&!p.t?`<small class="lbl">${esc(p.x)}</small>`:""}</td><td>${ZN[r.z].n}</td><td class="num">${ft(r.s)}</td><td class="num">${ft(r.e)}</td><td class="num">${r.f?ft(r.f):"–"}</td><td>${stat(r,now)}</td></tr>`}).join(""):`<tr><td colspan="6">Rien d'enregistré aujourd'hui.</td></tr>`}
+  </tbody></table></div>
+  <p class="hint">À chaque clôture Open, Close ou Nuit, ce journal part aussi dans le fichier Excel envoyé par mail, avec les pertes. C'est la preuve de traçabilité en cas de contrôle ou d'audit.</p></div>`;
+}
+dv.addEventListener("click",e=>{
+  const f=e.target.closest("[data-f]");if(f){jf=f.dataset.f;renderJ();return}
+});
+$("dTabs").addEventListener("click",e=>{const b=e.target.closest(".dtab");if(!b)return;if(b.dataset.z){zone=b.dataset.z;view="zone";qy="";$("dQ").value=""}else view=b.dataset.v;renderView();window.scrollTo({top:0})});
+$("dQ").addEventListener("input",e=>{qy=e.target.value;renderView()});
+grid.addEventListener("click",e=>{const b=e.target.closest("button[data-a]");if(b)act(b.dataset.a,b.closest(".dc").dataset.k)});
+
+let AC=null,lastB=0,prev=new Set();
+function unlock(){try{if(!AC)AC=new (window.AudioContext||window.webkitAudioContext)();if(AC.state==="suspended")AC.resume().then(sndUI,()=>{})}catch(e){}setTimeout(sndUI,60)}
+document.addEventListener("pointerdown",unlock,true);
+document.addEventListener("keydown",unlock,true);
+function beep(){
+  if(!AC||AC.state!=="running")return false;
+  const t0=AC.currentTime;
+  for(let j=0;j<3;j++){const t=t0+j*.2,o=AC.createOscillator(),g=AC.createGain();o.type="square";o.frequency.value=2000;g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.3,t+.01);g.gain.exponentialRampToValueAtTime(.0001,t+.14);o.connect(g);g.connect(AC.destination);o.start(t);o.stop(t+.16)}
+  return true;
+}
+function sndUI(){const on=!!AC&&AC.state==="running",b=$("snd");b.classList.toggle("off",!on);b.textContent=on?"Son activé":"Touchez l'écran pour activer le son"}
+$("snd").addEventListener("click",()=>{unlock();if(AC)AC.resume().then(beep,()=>{})});
+
+function tick(){
+  const now=Date.now();
+  $("clk").textContent=hm(now);
+  if(!grid.hidden)for(const el of grid.querySelectorAll(".dc")){
+    const k=el.dataset.k,[z,i]=k.split(":"),p=prod(z,+i),r=recOf(k),s=stOf(p,r,now);
+    if(s!==el.dataset.s)el.outerHTML=card(z,+i,now,view==="watch");
+    else if(r){const sp=el.querySelector(".cd span");if(sp)sp.textContent=cdv(s,r.e-now)}
+  }
+  renderHead(now);
+  const cur=new Set(alerts(now).map(x=>x.k));let fresh=false;
+  for(const k of cur)if(!prev.has(k))fresh=true;
+  if(cur.size&&(fresh||now-lastB>=BEEP)){if(beep())lastB=now}
+  prev=cur;
+  sndUI();
+}
+
+const mP=$("modP"),mD=$("modD");
+function setMod(m){mP.hidden=m!=="P";mD.hidden=m!=="D";for(const b of document.querySelectorAll(".mod"))b.classList.toggle("on",b.dataset.m===m);window.scrollTo({top:0})}
+for(const b of document.querySelectorAll(".mod"))b.addEventListener("click",()=>setMod(b.dataset.m));
+
+function attach(live){
+  SYN=live;
+  live.listen(d=>{
+    S.lots=d.lots||{};S.rec=Object.values(d.rec||{});
+    LAST={lots:Object.fromEntries(Object.entries(S.lots).map(([k,v])=>[k,JSON.stringify(v)])),rec:Object.fromEntries(S.rec.map(r=>[r.id,JSON.stringify(r)]))};
+    store();refresh();
+  });
+}
+async function pushLocal(live){await live.set({lots:S.lots,rec:Object.fromEntries(S.rec.map(r=>[r.id,r]))},false)}
+window.OptimaDLC={attach,pushLocal,journal(from,to){
+  const now=Date.now(),strip=x=>String(x).replace(/<[^>]+>/g,"");
+  return S.rec.filter(r=>r.s<to&&(r.f==null||r.f>=from)).sort((a,b)=>a.s-b.s).map(r=>{const p=prod(r.z,r.i);return {n:p.n+(p.t?" (tempering)":""),z:ZN[r.z].n,s:r.s,e:r.e,f:r.f,st:strip(stat(r,now))}});
+}};
+refresh();sndUI();tick();setInterval(tick,1000);
+setMod("D");
+}
+</script>
+<script>
+/* QR Code generator: Copyright (c) 2009 Kazuhiko Arase, MIT license (d-project.com), via qrcode-terminal (Apache-2.0). "QR Code" is a registered trademark of DENSO WAVE INCORPORATED. */
+var OptimaQRLib=(function(){var M={},C={};function R(n){n=n.replace("./","");if(C[n])return C[n].exports;var m=C[n]={exports:{}};M[n](m,m.exports,R);return m.exports}
+M["QRErrorCorrectLevel"]=function(module,exports,require){
+module.exports = {
+	L : 1,
+	M : 0,
+	Q : 3,
+	H : 2
+};
+
+
+};
+M["QRMode"]=function(module,exports,require){
+module.exports = {
+    MODE_NUMBER :       1 << 0,
+    MODE_ALPHA_NUM :    1 << 1,
+    MODE_8BIT_BYTE :    1 << 2,
+    MODE_KANJI :        1 << 3
+};
+
+};
+M["QRMaskPattern"]=function(module,exports,require){
+module.exports = {
+	PATTERN000 : 0,
+	PATTERN001 : 1,
+	PATTERN010 : 2,
+	PATTERN011 : 3,
+	PATTERN100 : 4,
+	PATTERN101 : 5,
+	PATTERN110 : 6,
+	PATTERN111 : 7
+};
+
+};
+M["QRMath"]=function(module,exports,require){
+var QRMath = {
+
+	glog : function(n) {
+	
+		if (n < 1) {
+			throw new Error("glog(" + n + ")");
+		}
+		
+		return QRMath.LOG_TABLE[n];
+	},
+	
+	gexp : function(n) {
+	
+		while (n < 0) {
+			n += 255;
+		}
+	
+		while (n >= 256) {
+			n -= 255;
+		}
+	
+		return QRMath.EXP_TABLE[n];
+	},
+	
+	EXP_TABLE : new Array(256),
+	
+	LOG_TABLE : new Array(256)
+
+};
+	
+for (var i = 0; i < 8; i++) {
+	QRMath.EXP_TABLE[i] = 1 << i;
+}
+for (var i = 8; i < 256; i++) {
+	QRMath.EXP_TABLE[i] = QRMath.EXP_TABLE[i - 4]
+		^ QRMath.EXP_TABLE[i - 5]
+		^ QRMath.EXP_TABLE[i - 6]
+		^ QRMath.EXP_TABLE[i - 8];
+}
+for (var i = 0; i < 255; i++) {
+	QRMath.LOG_TABLE[QRMath.EXP_TABLE[i] ] = i;
+}
+
+module.exports = QRMath;
+
+};
+M["QRPolynomial"]=function(module,exports,require){
+var QRMath = require('./QRMath');
+
+function QRPolynomial(num, shift) {
+	if (num.length === undefined) {
+		throw new Error(num.length + "/" + shift);
+	}
+
+	var offset = 0;
+
+	while (offset < num.length && num[offset] === 0) {
+		offset++;
+	}
+
+	this.num = new Array(num.length - offset + shift);
+	for (var i = 0; i < num.length - offset; i++) {
+		this.num[i] = num[i + offset];
+	}
+}
+
+QRPolynomial.prototype = {
+
+	get : function(index) {
+		return this.num[index];
+	},
+	
+	getLength : function() {
+		return this.num.length;
+	},
+	
+	multiply : function(e) {
+	
+		var num = new Array(this.getLength() + e.getLength() - 1);
+	
+		for (var i = 0; i < this.getLength(); i++) {
+			for (var j = 0; j < e.getLength(); j++) {
+				num[i + j] ^= QRMath.gexp(QRMath.glog(this.get(i) ) + QRMath.glog(e.get(j) ) );
+			}
+		}
+	
+		return new QRPolynomial(num, 0);
+	},
+	
+	mod : function(e) {
+	
+		if (this.getLength() - e.getLength() < 0) {
+			return this;
+		}
+	
+		var ratio = QRMath.glog(this.get(0) ) - QRMath.glog(e.get(0) );
+	
+		var num = new Array(this.getLength() );
+		
+		for (var i = 0; i < this.getLength(); i++) {
+			num[i] = this.get(i);
+		}
+		
+		for (var x = 0; x < e.getLength(); x++) {
+			num[x] ^= QRMath.gexp(QRMath.glog(e.get(x) ) + ratio);
+		}
+	
+		// recursive call
+		return new QRPolynomial(num, 0).mod(e);
+	}
+};
+
+module.exports = QRPolynomial;
+
+};
+M["QR8bitByte"]=function(module,exports,require){
+var QRMode = require('./QRMode');
+
+function QR8bitByte(data) {
+	this.mode = QRMode.MODE_8BIT_BYTE;
+	this.data = data;
+}
+
+QR8bitByte.prototype = {
+
+	getLength : function() {
+		return this.data.length;
+	},
+	
+	write : function(buffer) {
+		for (var i = 0; i < this.data.length; i++) {
+			// not JIS ...
+			buffer.put(this.data.charCodeAt(i), 8);
+		}
+	}
+};
+
+module.exports = QR8bitByte;
+
+};
+M["QRBitBuffer"]=function(module,exports,require){
+function QRBitBuffer() {
+	this.buffer = [];
+	this.length = 0;
+}
+
+QRBitBuffer.prototype = {
+
+	get : function(index) {
+		var bufIndex = Math.floor(index / 8);
+		return ( (this.buffer[bufIndex] >>> (7 - index % 8) ) & 1) == 1;
+	},
+	
+	put : function(num, length) {
+		for (var i = 0; i < length; i++) {
+			this.putBit( ( (num >>> (length - i - 1) ) & 1) == 1);
+		}
+	},
+	
+	getLengthInBits : function() {
+		return this.length;
+	},
+	
+	putBit : function(bit) {
+	
+		var bufIndex = Math.floor(this.length / 8);
+		if (this.buffer.length <= bufIndex) {
+			this.buffer.push(0);
+		}
+	
+		if (bit) {
+			this.buffer[bufIndex] |= (0x80 >>> (this.length % 8) );
+		}
+	
+		this.length++;
+	}
+};
+
+module.exports = QRBitBuffer;
+
+};
+M["QRRSBlock"]=function(module,exports,require){
+var QRErrorCorrectLevel = require('./QRErrorCorrectLevel');
+
+function QRRSBlock(totalCount, dataCount) {
+	this.totalCount = totalCount;
+	this.dataCount  = dataCount;
+}
+
+QRRSBlock.RS_BLOCK_TABLE = [
+
+	// L
+	// M
+	// Q
+	// H
+
+	// 1
+	[1, 26, 19],
+	[1, 26, 16],
+	[1, 26, 13],
+	[1, 26, 9],
+	
+	// 2
+	[1, 44, 34],
+	[1, 44, 28],
+	[1, 44, 22],
+	[1, 44, 16],
+
+	// 3
+	[1, 70, 55],
+	[1, 70, 44],
+	[2, 35, 17],
+	[2, 35, 13],
+
+	// 4		
+	[1, 100, 80],
+	[2, 50, 32],
+	[2, 50, 24],
+	[4, 25, 9],
+	
+	// 5
+	[1, 134, 108],
+	[2, 67, 43],
+	[2, 33, 15, 2, 34, 16],
+	[2, 33, 11, 2, 34, 12],
+	
+	// 6
+	[2, 86, 68],
+	[4, 43, 27],
+	[4, 43, 19],
+	[4, 43, 15],
+	
+	// 7		
+	[2, 98, 78],
+	[4, 49, 31],
+	[2, 32, 14, 4, 33, 15],
+	[4, 39, 13, 1, 40, 14],
+	
+	// 8
+	[2, 121, 97],
+	[2, 60, 38, 2, 61, 39],
+	[4, 40, 18, 2, 41, 19],
+	[4, 40, 14, 2, 41, 15],
+	
+	// 9
+	[2, 146, 116],
+	[3, 58, 36, 2, 59, 37],
+	[4, 36, 16, 4, 37, 17],
+	[4, 36, 12, 4, 37, 13],
+	
+	// 10		
+	[2, 86, 68, 2, 87, 69],
+	[4, 69, 43, 1, 70, 44],
+	[6, 43, 19, 2, 44, 20],
+	[6, 43, 15, 2, 44, 16],
+
+	// 11
+	[4, 101, 81],
+	[1, 80, 50, 4, 81, 51],
+	[4, 50, 22, 4, 51, 23],
+	[3, 36, 12, 8, 37, 13],
+
+	// 12
+	[2, 116, 92, 2, 117, 93],
+	[6, 58, 36, 2, 59, 37],
+	[4, 46, 20, 6, 47, 21],
+	[7, 42, 14, 4, 43, 15],
+
+	// 13
+	[4, 133, 107],
+	[8, 59, 37, 1, 60, 38],
+	[8, 44, 20, 4, 45, 21],
+	[12, 33, 11, 4, 34, 12],
+
+	// 14
+	[3, 145, 115, 1, 146, 116],
+	[4, 64, 40, 5, 65, 41],
+	[11, 36, 16, 5, 37, 17],
+	[11, 36, 12, 5, 37, 13],
+
+	// 15
+	[5, 109, 87, 1, 110, 88],
+	[5, 65, 41, 5, 66, 42],
+	[5, 54, 24, 7, 55, 25],
+	[11, 36, 12],
+
+	// 16
+	[5, 122, 98, 1, 123, 99],
+	[7, 73, 45, 3, 74, 46],
+	[15, 43, 19, 2, 44, 20],
+	[3, 45, 15, 13, 46, 16],
+
+	// 17
+	[1, 135, 107, 5, 136, 108],
+	[10, 74, 46, 1, 75, 47],
+	[1, 50, 22, 15, 51, 23],
+	[2, 42, 14, 17, 43, 15],
+
+	// 18
+	[5, 150, 120, 1, 151, 121],
+	[9, 69, 43, 4, 70, 44],
+	[17, 50, 22, 1, 51, 23],
+	[2, 42, 14, 19, 43, 15],
+
+	// 19
+	[3, 141, 113, 4, 142, 114],
+	[3, 70, 44, 11, 71, 45],
+	[17, 47, 21, 4, 48, 22],
+	[9, 39, 13, 16, 40, 14],
+
+	// 20
+	[3, 135, 107, 5, 136, 108],
+	[3, 67, 41, 13, 68, 42],
+	[15, 54, 24, 5, 55, 25],
+	[15, 43, 15, 10, 44, 16],
+
+	// 21
+	[4, 144, 116, 4, 145, 117],
+	[17, 68, 42],
+	[17, 50, 22, 6, 51, 23],
+	[19, 46, 16, 6, 47, 17],
+
+	// 22
+	[2, 139, 111, 7, 140, 112],
+	[17, 74, 46],
+	[7, 54, 24, 16, 55, 25],
+	[34, 37, 13],
+
+	// 23
+	[4, 151, 121, 5, 152, 122],
+	[4, 75, 47, 14, 76, 48],
+	[11, 54, 24, 14, 55, 25],
+	[16, 45, 15, 14, 46, 16],
+
+	// 24
+	[6, 147, 117, 4, 148, 118],
+	[6, 73, 45, 14, 74, 46],
+	[11, 54, 24, 16, 55, 25],
+	[30, 46, 16, 2, 47, 17],
+
+	// 25
+	[8, 132, 106, 4, 133, 107],
+	[8, 75, 47, 13, 76, 48],
+	[7, 54, 24, 22, 55, 25],
+	[22, 45, 15, 13, 46, 16],
+
+	// 26
+	[10, 142, 114, 2, 143, 115],
+	[19, 74, 46, 4, 75, 47],
+	[28, 50, 22, 6, 51, 23],
+	[33, 46, 16, 4, 47, 17],
+
+	// 27
+	[8, 152, 122, 4, 153, 123],
+	[22, 73, 45, 3, 74, 46],
+	[8, 53, 23, 26, 54, 24],
+	[12, 45, 15, 28, 46, 16],
+
+	// 28
+	[3, 147, 117, 10, 148, 118],
+	[3, 73, 45, 23, 74, 46],
+	[4, 54, 24, 31, 55, 25],
+	[11, 45, 15, 31, 46, 16],
+
+	// 29
+	[7, 146, 116, 7, 147, 117],
+	[21, 73, 45, 7, 74, 46],
+	[1, 53, 23, 37, 54, 24],
+	[19, 45, 15, 26, 46, 16],
+
+	// 30
+	[5, 145, 115, 10, 146, 116],
+	[19, 75, 47, 10, 76, 48],
+	[15, 54, 24, 25, 55, 25],
+	[23, 45, 15, 25, 46, 16],
+
+	// 31
+	[13, 145, 115, 3, 146, 116],
+	[2, 74, 46, 29, 75, 47],
+	[42, 54, 24, 1, 55, 25],
+	[23, 45, 15, 28, 46, 16],
+
+	// 32
+	[17, 145, 115],
+	[10, 74, 46, 23, 75, 47],
+	[10, 54, 24, 35, 55, 25],
+	[19, 45, 15, 35, 46, 16],
+
+	// 33
+	[17, 145, 115, 1, 146, 116],
+	[14, 74, 46, 21, 75, 47],
+	[29, 54, 24, 19, 55, 25],
+	[11, 45, 15, 46, 46, 16],
+
+	// 34
+	[13, 145, 115, 6, 146, 116],
+	[14, 74, 46, 23, 75, 47],
+	[44, 54, 24, 7, 55, 25],
+	[59, 46, 16, 1, 47, 17],
+
+	// 35
+	[12, 151, 121, 7, 152, 122],
+	[12, 75, 47, 26, 76, 48],
+	[39, 54, 24, 14, 55, 25],
+	[22, 45, 15, 41, 46, 16],
+
+	// 36
+	[6, 151, 121, 14, 152, 122],
+	[6, 75, 47, 34, 76, 48],
+	[46, 54, 24, 10, 55, 25],
+	[2, 45, 15, 64, 46, 16],
+
+	// 37
+	[17, 152, 122, 4, 153, 123],
+	[29, 74, 46, 14, 75, 47],
+	[49, 54, 24, 10, 55, 25],
+	[24, 45, 15, 46, 46, 16],
+
+	// 38
+	[4, 152, 122, 18, 153, 123],
+	[13, 74, 46, 32, 75, 47],
+	[48, 54, 24, 14, 55, 25],
+	[42, 45, 15, 32, 46, 16],
+
+	// 39
+	[20, 147, 117, 4, 148, 118],
+	[40, 75, 47, 7, 76, 48],
+	[43, 54, 24, 22, 55, 25],
+	[10, 45, 15, 67, 46, 16],
+
+	// 40
+	[19, 148, 118, 6, 149, 119],
+	[18, 75, 47, 31, 76, 48],
+	[34, 54, 24, 34, 55, 25],
+	[20, 45, 15, 61, 46, 16]
+];
+
+QRRSBlock.getRSBlocks = function(typeNumber, errorCorrectLevel) {
+	
+	var rsBlock = QRRSBlock.getRsBlockTable(typeNumber, errorCorrectLevel);
+	
+	if (rsBlock === undefined) {
+		throw new Error("bad rs block @ typeNumber:" + typeNumber + "/errorCorrectLevel:" + errorCorrectLevel);
+	}
+
+	var length = rsBlock.length / 3;
+	
+	var list = [];
+	
+	for (var i = 0; i < length; i++) {
+
+		var count = rsBlock[i * 3 + 0];
+		var totalCount = rsBlock[i * 3 + 1];
+		var dataCount  = rsBlock[i * 3 + 2];
+
+		for (var j = 0; j < count; j++) {
+			list.push(new QRRSBlock(totalCount, dataCount) );	
+		}
+	}
+	
+	return list;
+};
+
+QRRSBlock.getRsBlockTable = function(typeNumber, errorCorrectLevel) {
+
+	switch(errorCorrectLevel) {
+	case QRErrorCorrectLevel.L :
+		return QRRSBlock.RS_BLOCK_TABLE[(typeNumber - 1) * 4 + 0];
+	case QRErrorCorrectLevel.M :
+		return QRRSBlock.RS_BLOCK_TABLE[(typeNumber - 1) * 4 + 1];
+	case QRErrorCorrectLevel.Q :
+		return QRRSBlock.RS_BLOCK_TABLE[(typeNumber - 1) * 4 + 2];
+	case QRErrorCorrectLevel.H :
+		return QRRSBlock.RS_BLOCK_TABLE[(typeNumber - 1) * 4 + 3];
+	default :
+		return undefined;
+	}
+};
+
+module.exports = QRRSBlock;
+
+};
+M["QRUtil"]=function(module,exports,require){
+var QRMode = require('./QRMode');
+var QRPolynomial = require('./QRPolynomial');
+var QRMath = require('./QRMath');
+var QRMaskPattern = require('./QRMaskPattern');
+
+var QRUtil = {
+
+    PATTERN_POSITION_TABLE : [
+        [],
+        [6, 18],
+        [6, 22],
+        [6, 26],
+        [6, 30],
+        [6, 34],
+        [6, 22, 38],
+        [6, 24, 42],
+        [6, 26, 46],
+        [6, 28, 50],
+        [6, 30, 54],        
+        [6, 32, 58],
+        [6, 34, 62],
+        [6, 26, 46, 66],
+        [6, 26, 48, 70],
+        [6, 26, 50, 74],
+        [6, 30, 54, 78],
+        [6, 30, 56, 82],
+        [6, 30, 58, 86],
+        [6, 34, 62, 90],
+        [6, 28, 50, 72, 94],
+        [6, 26, 50, 74, 98],
+        [6, 30, 54, 78, 102],
+        [6, 28, 54, 80, 106],
+        [6, 32, 58, 84, 110],
+        [6, 30, 58, 86, 114],
+        [6, 34, 62, 90, 118],
+        [6, 26, 50, 74, 98, 122],
+        [6, 30, 54, 78, 102, 126],
+        [6, 26, 52, 78, 104, 130],
+        [6, 30, 56, 82, 108, 134],
+        [6, 34, 60, 86, 112, 138],
+        [6, 30, 58, 86, 114, 142],
+        [6, 34, 62, 90, 118, 146],
+        [6, 30, 54, 78, 102, 126, 150],
+        [6, 24, 50, 76, 102, 128, 154],
+        [6, 28, 54, 80, 106, 132, 158],
+        [6, 32, 58, 84, 110, 136, 162],
+        [6, 26, 54, 82, 110, 138, 166],
+        [6, 30, 58, 86, 114, 142, 170]
+    ],
+
+    G15 : (1 << 10) | (1 << 8) | (1 << 5) | (1 << 4) | (1 << 2) | (1 << 1) | (1 << 0),
+    G18 : (1 << 12) | (1 << 11) | (1 << 10) | (1 << 9) | (1 << 8) | (1 << 5) | (1 << 2) | (1 << 0),
+    G15_MASK : (1 << 14) | (1 << 12) | (1 << 10)    | (1 << 4) | (1 << 1),
+
+    getBCHTypeInfo : function(data) {
+        var d = data << 10;
+        while (QRUtil.getBCHDigit(d) - QRUtil.getBCHDigit(QRUtil.G15) >= 0) {
+            d ^= (QRUtil.G15 << (QRUtil.getBCHDigit(d) - QRUtil.getBCHDigit(QRUtil.G15) ) );    
+        }
+        return ( (data << 10) | d) ^ QRUtil.G15_MASK;
+    },
+
+    getBCHTypeNumber : function(data) {
+        var d = data << 12;
+        while (QRUtil.getBCHDigit(d) - QRUtil.getBCHDigit(QRUtil.G18) >= 0) {
+            d ^= (QRUtil.G18 << (QRUtil.getBCHDigit(d) - QRUtil.getBCHDigit(QRUtil.G18) ) );    
+        }
+        return (data << 12) | d;
+    },
+
+    getBCHDigit : function(data) {
+
+        var digit = 0;
+
+        while (data !== 0) {
+            digit++;
+            data >>>= 1;
+        }
+
+        return digit;
+    },
+
+    getPatternPosition : function(typeNumber) {
+        return QRUtil.PATTERN_POSITION_TABLE[typeNumber - 1];
+    },
+
+    getMask : function(maskPattern, i, j) {
+        
+        switch (maskPattern) {
+            
+        case QRMaskPattern.PATTERN000 : return (i + j) % 2 === 0;
+        case QRMaskPattern.PATTERN001 : return i % 2 === 0;
+        case QRMaskPattern.PATTERN010 : return j % 3 === 0;
+        case QRMaskPattern.PATTERN011 : return (i + j) % 3 === 0;
+        case QRMaskPattern.PATTERN100 : return (Math.floor(i / 2) + Math.floor(j / 3) ) % 2 === 0;
+        case QRMaskPattern.PATTERN101 : return (i * j) % 2 + (i * j) % 3 === 0;
+        case QRMaskPattern.PATTERN110 : return ( (i * j) % 2 + (i * j) % 3) % 2 === 0;
+        case QRMaskPattern.PATTERN111 : return ( (i * j) % 3 + (i + j) % 2) % 2 === 0;
+
+        default :
+            throw new Error("bad maskPattern:" + maskPattern);
+        }
+    },
+
+    getErrorCorrectPolynomial : function(errorCorrectLength) {
+
+        var a = new QRPolynomial([1], 0);
+
+        for (var i = 0; i < errorCorrectLength; i++) {
+            a = a.multiply(new QRPolynomial([1, QRMath.gexp(i)], 0) );
+        }
+
+        return a;
+    },
+
+    getLengthInBits : function(mode, type) {
+
+        if (1 <= type && type < 10) {
+
+            // 1 - 9
+
+            switch(mode) {
+            case QRMode.MODE_NUMBER     : return 10;
+            case QRMode.MODE_ALPHA_NUM  : return 9;
+            case QRMode.MODE_8BIT_BYTE  : return 8;
+            case QRMode.MODE_KANJI      : return 8;
+            default :
+                throw new Error("mode:" + mode);
+            }
+
+        } else if (type < 27) {
+
+            // 10 - 26
+
+            switch(mode) {
+            case QRMode.MODE_NUMBER     : return 12;
+            case QRMode.MODE_ALPHA_NUM  : return 11;
+            case QRMode.MODE_8BIT_BYTE  : return 16;
+            case QRMode.MODE_KANJI      : return 10;
+            default :
+                throw new Error("mode:" + mode);
+            }
+
+        } else if (type < 41) {
+
+            // 27 - 40
+
+            switch(mode) {
+            case QRMode.MODE_NUMBER     : return 14;
+            case QRMode.MODE_ALPHA_NUM  : return 13;
+            case QRMode.MODE_8BIT_BYTE  : return 16;
+            case QRMode.MODE_KANJI      : return 12;
+            default :
+                throw new Error("mode:" + mode);
+            }
+
+        } else {
+            throw new Error("type:" + type);
+        }
+    },
+
+    getLostPoint : function(qrCode) {
+        
+        var moduleCount = qrCode.getModuleCount();
+        var lostPoint = 0;
+        var row = 0; 
+        var col = 0;
+
+        
+        // LEVEL1
+        
+        for (row = 0; row < moduleCount; row++) {
+
+            for (col = 0; col < moduleCount; col++) {
+
+                var sameCount = 0;
+                var dark = qrCode.isDark(row, col);
+
+                for (var r = -1; r <= 1; r++) {
+
+                    if (row + r < 0 || moduleCount <= row + r) {
+                        continue;
+                    }
+
+                    for (var c = -1; c <= 1; c++) {
+
+                        if (col + c < 0 || moduleCount <= col + c) {
+                            continue;
+                        }
+
+                        if (r === 0 && c === 0) {
+                            continue;
+                        }
+
+                        if (dark === qrCode.isDark(row + r, col + c) ) {
+                            sameCount++;
+                        }
+                    }
+                }
+
+                if (sameCount > 5) {
+                    lostPoint += (3 + sameCount - 5);
+                }
+            }
+        }
+
+        // LEVEL2
+
+        for (row = 0; row < moduleCount - 1; row++) {
+            for (col = 0; col < moduleCount - 1; col++) {
+                var count = 0;
+                if (qrCode.isDark(row,     col    ) ) count++;
+                if (qrCode.isDark(row + 1, col    ) ) count++;
+                if (qrCode.isDark(row,     col + 1) ) count++;
+                if (qrCode.isDark(row + 1, col + 1) ) count++;
+                if (count === 0 || count === 4) {
+                    lostPoint += 3;
+                }
+            }
+        }
+
+        // LEVEL3
+
+        for (row = 0; row < moduleCount; row++) {
+            for (col = 0; col < moduleCount - 6; col++) {
+                if (qrCode.isDark(row, col) && 
+                        !qrCode.isDark(row, col + 1) && 
+                         qrCode.isDark(row, col + 2) && 
+                         qrCode.isDark(row, col + 3) && 
+                         qrCode.isDark(row, col + 4) && 
+                        !qrCode.isDark(row, col + 5) && 
+                         qrCode.isDark(row, col + 6) ) {
+                    lostPoint += 40;
+                }
+            }
+        }
+
+        for (col = 0; col < moduleCount; col++) {
+            for (row = 0; row < moduleCount - 6; row++) {
+                if (qrCode.isDark(row, col) &&
+                        !qrCode.isDark(row + 1, col) &&
+                         qrCode.isDark(row + 2, col) &&
+                         qrCode.isDark(row + 3, col) &&
+                         qrCode.isDark(row + 4, col) &&
+                        !qrCode.isDark(row + 5, col) &&
+                         qrCode.isDark(row + 6, col) ) {
+                    lostPoint += 40;
+                }
+            }
+        }
+
+        // LEVEL4
+        
+        var darkCount = 0;
+
+        for (col = 0; col < moduleCount; col++) {
+            for (row = 0; row < moduleCount; row++) {
+                if (qrCode.isDark(row, col) ) {
+                    darkCount++;
+                }
+            }
+        }
+        
+        var ratio = Math.abs(100 * darkCount / moduleCount / moduleCount - 50) / 5;
+        lostPoint += ratio * 10;
+
+        return lostPoint;       
+    }
+
+};
+
+module.exports = QRUtil;
+
+};
+M["index"]=function(module,exports,require){
+//---------------------------------------------------------------------
+// QRCode for JavaScript
+//
+// Copyright (c) 2009 Kazuhiko Arase
+//
+// URL: http://www.d-project.com/
+//
+// Licensed under the MIT license:
+//   http://www.opensource.org/licenses/mit-license.php
+//
+// The word "QR Code" is registered trademark of 
+// DENSO WAVE INCORPORATED
+//   http://www.denso-wave.com/qrcode/faqpatent-e.html
+//
+//---------------------------------------------------------------------
+// Modified to work in node for this project (and some refactoring)
+//---------------------------------------------------------------------
+
+var QR8bitByte = require('./QR8bitByte');
+var QRUtil = require('./QRUtil');
+var QRPolynomial = require('./QRPolynomial');
+var QRRSBlock = require('./QRRSBlock');
+var QRBitBuffer = require('./QRBitBuffer');
+
+function QRCode(typeNumber, errorCorrectLevel) {
+	this.typeNumber = typeNumber;
+	this.errorCorrectLevel = errorCorrectLevel;
+	this.modules = null;
+	this.moduleCount = 0;
+	this.dataCache = null;
+	this.dataList = [];
+}
+
+QRCode.prototype = {
+	
+	addData : function(data) {
+		var newData = new QR8bitByte(data);
+		this.dataList.push(newData);
+		this.dataCache = null;
+	},
+	
+	isDark : function(row, col) {
+		if (row < 0 || this.moduleCount <= row || col < 0 || this.moduleCount <= col) {
+			throw new Error(row + "," + col);
+		}
+		return this.modules[row][col];
+	},
+
+	getModuleCount : function() {
+		return this.moduleCount;
+	},
+	
+	make : function() {
+		// Calculate automatically typeNumber if provided is < 1
+		if (this.typeNumber < 1 ){
+			var typeNumber = 1;
+			for (typeNumber = 1; typeNumber < 40; typeNumber++) {
+				var rsBlocks = QRRSBlock.getRSBlocks(typeNumber, this.errorCorrectLevel);
+
+				var buffer = new QRBitBuffer();
+				var totalDataCount = 0;
+				for (var i = 0; i < rsBlocks.length; i++) {
+					totalDataCount += rsBlocks[i].dataCount;
+				}
+
+				for (var x = 0; x < this.dataList.length; x++) {
+					var data = this.dataList[x];
+					buffer.put(data.mode, 4);
+					buffer.put(data.getLength(), QRUtil.getLengthInBits(data.mode, typeNumber) );
+					data.write(buffer);
+				}
+				if (buffer.getLengthInBits() <= totalDataCount * 8)
+					break;
+			}
+			this.typeNumber = typeNumber;
+		}
+		this.makeImpl(false, this.getBestMaskPattern() );
+	},
+	
+	makeImpl : function(test, maskPattern) {
+		
+		this.moduleCount = this.typeNumber * 4 + 17;
+		this.modules = new Array(this.moduleCount);
+		
+		for (var row = 0; row < this.moduleCount; row++) {
+			
+			this.modules[row] = new Array(this.moduleCount);
+			
+			for (var col = 0; col < this.moduleCount; col++) {
+				this.modules[row][col] = null;//(col + row) % 3;
+			}
+		}
+	
+		this.setupPositionProbePattern(0, 0);
+		this.setupPositionProbePattern(this.moduleCount - 7, 0);
+		this.setupPositionProbePattern(0, this.moduleCount - 7);
+		this.setupPositionAdjustPattern();
+		this.setupTimingPattern();
+		this.setupTypeInfo(test, maskPattern);
+		
+		if (this.typeNumber >= 7) {
+			this.setupTypeNumber(test);
+		}
+	
+		if (this.dataCache === null) {
+			this.dataCache = QRCode.createData(this.typeNumber, this.errorCorrectLevel, this.dataList);
+		}
+	
+		this.mapData(this.dataCache, maskPattern);
+	},
+
+	setupPositionProbePattern : function(row, col)  {
+		
+		for (var r = -1; r <= 7; r++) {
+			
+			if (row + r <= -1 || this.moduleCount <= row + r) continue;
+			
+			for (var c = -1; c <= 7; c++) {
+				
+				if (col + c <= -1 || this.moduleCount <= col + c) continue;
+				
+				if ( (0 <= r && r <= 6 && (c === 0 || c === 6) ) || 
+                     (0 <= c && c <= 6 && (r === 0 || r === 6) ) || 
+                     (2 <= r && r <= 4 && 2 <= c && c <= 4) ) {
+					this.modules[row + r][col + c] = true;
+				} else {
+					this.modules[row + r][col + c] = false;
+				}
+			}		
+		}		
+	},
+	
+	getBestMaskPattern : function() {
+	
+		var minLostPoint = 0;
+		var pattern = 0;
+	
+		for (var i = 0; i < 8; i++) {
+			
+			this.makeImpl(true, i);
+	
+			var lostPoint = QRUtil.getLostPoint(this);
+	
+			if (i === 0 || minLostPoint >  lostPoint) {
+				minLostPoint = lostPoint;
+				pattern = i;
+			}
+		}
+	
+		return pattern;
+	},
+	
+	createMovieClip : function(target_mc, instance_name, depth) {
+	
+		var qr_mc = target_mc.createEmptyMovieClip(instance_name, depth);
+		var cs = 1;
+	
+		this.make();
+
+		for (var row = 0; row < this.modules.length; row++) {
+			
+			var y = row * cs;
+			
+			for (var col = 0; col < this.modules[row].length; col++) {
+	
+				var x = col * cs;
+				var dark = this.modules[row][col];
+			
+				if (dark) {
+					qr_mc.beginFill(0, 100);
+					qr_mc.moveTo(x, y);
+					qr_mc.lineTo(x + cs, y);
+					qr_mc.lineTo(x + cs, y + cs);
+					qr_mc.lineTo(x, y + cs);
+					qr_mc.endFill();
+				}
+			}
+		}
+		
+		return qr_mc;
+	},
+
+	setupTimingPattern : function() {
+		
+		for (var r = 8; r < this.moduleCount - 8; r++) {
+			if (this.modules[r][6] !== null) {
+				continue;
+			}
+			this.modules[r][6] = (r % 2 === 0);
+		}
+	
+		for (var c = 8; c < this.moduleCount - 8; c++) {
+			if (this.modules[6][c] !== null) {
+				continue;
+			}
+			this.modules[6][c] = (c % 2 === 0);
+		}
+	},
+	
+	setupPositionAdjustPattern : function() {
+	
+		var pos = QRUtil.getPatternPosition(this.typeNumber);
+		
+		for (var i = 0; i < pos.length; i++) {
+		
+			for (var j = 0; j < pos.length; j++) {
+			
+				var row = pos[i];
+				var col = pos[j];
+				
+				if (this.modules[row][col] !== null) {
+					continue;
+				}
+				
+				for (var r = -2; r <= 2; r++) {
+				
+					for (var c = -2; c <= 2; c++) {
+					
+						if (Math.abs(r) === 2 || 
+                            Math.abs(c) === 2 ||
+                            (r === 0 && c === 0) ) {
+							this.modules[row + r][col + c] = true;
+						} else {
+							this.modules[row + r][col + c] = false;
+						}
+					}
+				}
+			}
+		}
+	},
+	
+	setupTypeNumber : function(test) {
+	
+		var bits = QRUtil.getBCHTypeNumber(this.typeNumber);
+        var mod;
+	
+		for (var i = 0; i < 18; i++) {
+			mod = (!test && ( (bits >> i) & 1) === 1);
+			this.modules[Math.floor(i / 3)][i % 3 + this.moduleCount - 8 - 3] = mod;
+		}
+	
+		for (var x = 0; x < 18; x++) {
+			mod = (!test && ( (bits >> x) & 1) === 1);
+			this.modules[x % 3 + this.moduleCount - 8 - 3][Math.floor(x / 3)] = mod;
+		}
+	},
+	
+	setupTypeInfo : function(test, maskPattern) {
+	
+		var data = (this.errorCorrectLevel << 3) | maskPattern;
+		var bits = QRUtil.getBCHTypeInfo(data);
+        var mod;
+	
+		// vertical		
+		for (var v = 0; v < 15; v++) {
+	
+			mod = (!test && ( (bits >> v) & 1) === 1);
+	
+			if (v < 6) {
+				this.modules[v][8] = mod;
+			} else if (v < 8) {
+				this.modules[v + 1][8] = mod;
+			} else {
+				this.modules[this.moduleCount - 15 + v][8] = mod;
+			}
+		}
+	
+		// horizontal
+		for (var h = 0; h < 15; h++) {
+	
+			mod = (!test && ( (bits >> h) & 1) === 1);
+			
+			if (h < 8) {
+				this.modules[8][this.moduleCount - h - 1] = mod;
+			} else if (h < 9) {
+				this.modules[8][15 - h - 1 + 1] = mod;
+			} else {
+				this.modules[8][15 - h - 1] = mod;
+			}
+		}
+	
+		// fixed module
+		this.modules[this.moduleCount - 8][8] = (!test);
+	
+	},
+	
+	mapData : function(data, maskPattern) {
+		
+		var inc = -1;
+		var row = this.moduleCount - 1;
+		var bitIndex = 7;
+		var byteIndex = 0;
+		
+		for (var col = this.moduleCount - 1; col > 0; col -= 2) {
+	
+			if (col === 6) col--;
+	
+			while (true) {
+	
+				for (var c = 0; c < 2; c++) {
+					
+					if (this.modules[row][col - c] === null) {
+						
+						var dark = false;
+	
+						if (byteIndex < data.length) {
+							dark = ( ( (data[byteIndex] >>> bitIndex) & 1) === 1);
+						}
+	
+						var mask = QRUtil.getMask(maskPattern, row, col - c);
+	
+						if (mask) {
+							dark = !dark;
+						}
+						
+						this.modules[row][col - c] = dark;
+						bitIndex--;
+	
+						if (bitIndex === -1) {
+							byteIndex++;
+							bitIndex = 7;
+						}
+					}
+				}
+								
+				row += inc;
+	
+				if (row < 0 || this.moduleCount <= row) {
+					row -= inc;
+					inc = -inc;
+					break;
+				}
+			}
+		}
+		
+	}
+
+};
+
+QRCode.PAD0 = 0xEC;
+QRCode.PAD1 = 0x11;
+
+QRCode.createData = function(typeNumber, errorCorrectLevel, dataList) {
+	
+	var rsBlocks = QRRSBlock.getRSBlocks(typeNumber, errorCorrectLevel);
+	
+	var buffer = new QRBitBuffer();
+	
+	for (var i = 0; i < dataList.length; i++) {
+		var data = dataList[i];
+		buffer.put(data.mode, 4);
+		buffer.put(data.getLength(), QRUtil.getLengthInBits(data.mode, typeNumber) );
+		data.write(buffer);
+	}
+
+	// calc num max data.
+	var totalDataCount = 0;
+	for (var x = 0; x < rsBlocks.length; x++) {
+		totalDataCount += rsBlocks[x].dataCount;
+	}
+
+	if (buffer.getLengthInBits() > totalDataCount * 8) {
+		throw new Error("code length overflow. (" + 
+            buffer.getLengthInBits() + 
+            ">" +  
+            totalDataCount * 8 + 
+            ")");
+	}
+
+	// end code
+	if (buffer.getLengthInBits() + 4 <= totalDataCount * 8) {
+		buffer.put(0, 4);
+	}
+
+	// padding
+	while (buffer.getLengthInBits() % 8 !== 0) {
+		buffer.putBit(false);
+	}
+
+	// padding
+	while (true) {
+		
+		if (buffer.getLengthInBits() >= totalDataCount * 8) {
+			break;
+		}
+		buffer.put(QRCode.PAD0, 8);
+		
+		if (buffer.getLengthInBits() >= totalDataCount * 8) {
+			break;
+		}
+		buffer.put(QRCode.PAD1, 8);
+	}
+
+	return QRCode.createBytes(buffer, rsBlocks);
+};
+
+QRCode.createBytes = function(buffer, rsBlocks) {
+
+	var offset = 0;
+	
+	var maxDcCount = 0;
+	var maxEcCount = 0;
+	
+	var dcdata = new Array(rsBlocks.length);
+	var ecdata = new Array(rsBlocks.length);
+	
+	for (var r = 0; r < rsBlocks.length; r++) {
+
+		var dcCount = rsBlocks[r].dataCount;
+		var ecCount = rsBlocks[r].totalCount - dcCount;
+
+		maxDcCount = Math.max(maxDcCount, dcCount);
+		maxEcCount = Math.max(maxEcCount, ecCount);
+		
+		dcdata[r] = new Array(dcCount);
+		
+		for (var i = 0; i < dcdata[r].length; i++) {
+			dcdata[r][i] = 0xff & buffer.buffer[i + offset];
+		}
+		offset += dcCount;
+		
+		var rsPoly = QRUtil.getErrorCorrectPolynomial(ecCount);
+		var rawPoly = new QRPolynomial(dcdata[r], rsPoly.getLength() - 1);
+
+		var modPoly = rawPoly.mod(rsPoly);
+		ecdata[r] = new Array(rsPoly.getLength() - 1);
+		for (var x = 0; x < ecdata[r].length; x++) {
+            var modIndex = x + modPoly.getLength() - ecdata[r].length;
+			ecdata[r][x] = (modIndex >= 0)? modPoly.get(modIndex) : 0;
+		}
+
+	}
+	
+	var totalCodeCount = 0;
+	for (var y = 0; y < rsBlocks.length; y++) {
+		totalCodeCount += rsBlocks[y].totalCount;
+	}
+
+	var data = new Array(totalCodeCount);
+	var index = 0;
+
+	for (var z = 0; z < maxDcCount; z++) {
+		for (var s = 0; s < rsBlocks.length; s++) {
+			if (z < dcdata[s].length) {
+				data[index++] = dcdata[s][z];
+			}
+		}
+	}
+
+	for (var xx = 0; xx < maxEcCount; xx++) {
+		for (var t = 0; t < rsBlocks.length; t++) {
+			if (xx < ecdata[t].length) {
+				data[index++] = ecdata[t][xx];
+			}
+		}
+	}
+
+	return data;
+
+};
+
+module.exports = QRCode;
+
+};
+return {QRCode:R("index"),L:R("QRErrorCorrectLevel")};})();
+</script>
+<script>
+{
+const $=id=>document.getElementById(id);
+const VERSION="2026.12.09-2135";
+window.CLOUD_READY=window.CLOUD?Promise.resolve(window.CLOUD):new Promise(r=>{window.__cloudRes=r});
+const cloudCfg=()=>(ld("optima-cfg-v1",{})||{}).cloud||null;
+const KC="optima-cfg-v1",KS="optima-sess-v1",KQ="optima-queue-v1",DAY=864e5;
+const ld=(k,d=null)=>{try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}};
+const sv=(k,v)=>{try{v==null?localStorage.removeItem(k):localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
+const esc=x=>String(x??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const te=new TextEncoder(),td=new TextDecoder();
+const b64=u=>{const a=u instanceof Uint8Array?u:new Uint8Array(u);let s="";for(let i=0;i<a.length;i+=32768)s+=String.fromCharCode.apply(null,a.subarray(i,i+32768));return btoa(s)};
+const ub64=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0));
+const rnd=n=>crypto.getRandomValues(new Uint8Array(n));
+const hasCrypto=!!(window.crypto&&crypto.subtle);
+async function pbk(pw,salt,it){const k=await crypto.subtle.importKey("raw",te.encode(pw),"PBKDF2",false,["deriveBits"]);return new Uint8Array(await crypto.subtle.deriveBits({name:"PBKDF2",salt:typeof salt==="string"?te.encode(salt):salt,iterations:it,hash:"SHA-256"},k,256))}
+const aes=raw=>crypto.subtle.importKey("raw",raw,"AES-GCM",false,["encrypt","decrypt"]);
+async function enc(raw,data){const iv=rnd(12),ct=await crypto.subtle.encrypt({name:"AES-GCM",iv},await aes(raw),data);return b64(iv)+"."+b64(ct)}
+async function dec(raw,str){const [iv,ct]=str.split(".");return new Uint8Array(await crypto.subtle.decrypt({name:"AES-GCM",iv:ub64(iv)},await aes(raw),ub64(ct)))}
+const normCode=c=>c.toUpperCase().replace(/[^A-Z0-9]/g,"");
+const nu=x=>x.trim().toLowerCase();
+const pwOk=p=>p.length>=6;
+const fdt=t=>new Date(t).toLocaleString("fr-FR",{weekday:"short",day:"2-digit",month:"2-digit",hour:"2-digit",minute:"2-digit"});
+const f2=n=>String(n).padStart(2,"0");
+const dmy=t=>{const d=new Date(t);return f2(d.getDate())+"/"+f2(d.getMonth()+1)+"/"+d.getFullYear()};
+const dhm=t=>{const d=new Date(t);return f2(d.getDate())+"/"+f2(d.getMonth()+1)+" "+f2(d.getHours())+":"+f2(d.getMinutes())};
+
+/* ---------- horaires des services ---------- */
+const S3=[["Open",540,1020],["Close",1020,1590]],SJ=[["Open",540,960],["Close",960,1440],["Nuit",1440,1920]],SV=[["Open",480,960],["Close",960,1440],["Nuit",1440,1920]],SD=[["Open",480,960],["Close",960,1590]];
+const WEEK={1:S3,2:S3,3:S3,4:SJ,5:SV,6:SV,0:SD};
+const at=(day,min)=>{const d=new Date(day);d.setHours(0,min,0,0);return d.getTime()};
+function wins(now){
+  const t0=new Date(now);t0.setHours(0,0,0,0);const out=[];
+  for(const back of [1,0]){const day=new Date(t0);day.setDate(day.getDate()-back);
+    for(const [svc,a,b] of WEEK[day.getDay()]||[])out.push({svc,day,start:at(day,a),end:at(day,b)})}
+  return out;
+}
+function service(now=Date.now()){
+  const W=wins(now);let cur=W.find(w=>now>=w.start&&now<w.end),open=!!cur;
+  if(!cur)cur=W.filter(w=>w.end<=now).sort((a,b)=>b.end-a.end)[0]||W[W.length-1];
+  const hasNuit=cur.svc==="Nuit"||(WEEK[cur.day.getDay()]||[]).some(x=>x[0]==="Nuit");
+  return Object.assign({open,hasNuit},cur);
+}
+function windowOf(svc,now=Date.now()){
+  const cur=service(now);if(cur.svc===svc)return cur;
+  const W=wins(now).filter(w=>w.svc===svc&&w.start<=now).sort((a,b)=>b.start-a.start);
+  return W[0]||cur;
+}
+
+/* ---------- données chiffrées ---------- */
+let BLOB=null,DATA=null,P=null;
+async function getBlob(){if(BLOB)return BLOB;const r=await fetch("data.enc.json",{cache:"no-cache"});BLOB=(await r.json()).d;return BLOB}
+async function openData(dk){if(!DATA)DATA=JSON.parse(td.decode(await dec(dk,await getBlob())));return DATA}
+
+/* ---------- écrans d'accès ---------- */
+const A=$("auth"),card=$("acard"),aov=$("aov"),adlg=$("adlg"),usr=$("usr");
+const ROLE={admin:"Admin",resto:"Restaurant",cuisine:"Écran cuisine"};
+let fails=0,lockUntil=0,mode="";
+const cfg=()=>ld(KC,{});
+const sess=()=>{const x=ld(KS);return x&&x.exp>Date.now()?x:null};
+const dlcAl=()=>{const b=document.getElementById("navB");return b&&!b.hidden?b.textContent.trim():""};
+const alHtml=()=>{const n=dlcAl();return n?`${esc(n)} alerte${n==="1"?"":"s"} DLC en cours : connecte-toi pour ${n==="1"?"la":"les"} voir.`:""};
+const brand='<div class="abrand">Optima<span>.</span></div>';
+function screen(html,wide){A.hidden=false;card.className="acard"+(wide?" wide":"");card.innerHTML=brand+html;closeMenu()}
+
+function showActivate(msg){
+  mode="act";
+  screen(`<h1>Activer Optima</h1><p class="amut">${esc(msg||"Première utilisation sur cette tablette. Entre le code d'activation fourni par ton directeur.")}</p>
+  <form id="fAct" autocomplete="off"><label class="fld"><span>Code d'activation</span><input id="aCode" autocapitalize="characters" spellcheck="false" placeholder="OPTI-XXXX-XXXX-XXXX-XXXX" required></label>
+  <div class="aerr" id="aErr"></div><button class="abtn" type="submit">Activer</button></form>
+  <button class="alink" type="button" id="aKit">Cet appareil est l'écran de la cuisine</button>`);
+  $("aKit").addEventListener("click",()=>showPair());
+  $("fAct").addEventListener("submit",async e=>{
+    e.preventDefault();const err=$("aErr");
+    if(!hasCrypto)return err.textContent="Ce navigateur ne permet pas le chiffrement. Ouvre Optima dans Chrome, à son adresse https.";
+    err.textContent="Vérification…";
+    try{const dk=await pbk(normCode($("aCode").value),"optima-activation-v1",250000);await openData(dk);showConfig(dk)}
+    catch(x){DATA=null;err.textContent=navigator.onLine||BLOB?"Code d'activation incorrect.":"Pas de connexion : la première activation a besoin d'internet."}
+  });
+  $("aCode").focus();
+}
+function showConfig(dk){
+  mode="cfg";
+  screen(`<h1>Configuration du restaurant</h1>
+  <div class="arep"><b>Optima est déjà configuré sur un autre appareil de ce restaurant ?</b><span>Reprends sa configuration : restaurant, managers et comptes. Sur l'autre appareil : Admin > Configurer une autre tablette.</span>
+  <div class="acts"><button class="btn ok" type="button" id="rScan">Scanner le QR code</button><button class="btn" type="button" id="rPaste">Entrer un code</button></div></div>
+  <p class="amut">Sinon, remplis la configuration ci-dessous. Ces réglages restent sur cette tablette. Les mots de passe ne sont jamais enregistrés en clair.</p>
+  <form id="fCfg" autocomplete="off"><div class="agrid">
+   <div><h2>Restaurant</h2>
+    <label class="fld"><span>Nom du restaurant</span><input id="cNom" placeholder="Nom du restaurant" required></label>
+    <label class="fld"><span>Numéro du restaurant</span><input id="cNum" inputmode="numeric" placeholder="Numéro du restaurant" required></label>
+    <label class="fld"><span>Adresse mail du restaurant (reçoit les fichiers Excel)</span><input id="cTo" type="email" placeholder="Adresse mail du restaurant" required></label>
+    <label class="fld"><span>Managers (un prénom par ligne)</span><textarea id="cMgr" rows="6" placeholder="Prénom 1&#10;Prénom 2"></textarea></label></div>
+   <div><h2>Compte admin (directeur)</h2>
+    <label class="fld"><span>Identifiant</span><input id="sAu" autocapitalize="none" spellcheck="false" required></label>
+    <label class="fld"><span>Mot de passe (6 caractères minimum)</span><input id="sAp" type="password" autocomplete="new-password" required></label>
+    <label class="fld"><span>Confirmation</span><input id="sAc" type="password" autocomplete="new-password" required></label>
+    <h2>Compte restaurant (équipe)</h2>
+    <label class="fld"><span>Identifiant</span><input id="sRu" autocapitalize="none" spellcheck="false" required></label>
+    <label class="fld"><span>Mot de passe (6 caractères minimum)</span><input id="sRp" type="password" autocomplete="new-password" required></label>
+    <label class="fld"><span>Confirmation</span><input id="sRc" type="password" autocomplete="new-password" required></label></div>
+  </div><div class="aerr" id="sErr"></div><button class="abtn" type="submit">Enregistrer et ouvrir Optima</button></form>`,true);
+  $("fCfg").addEventListener("submit",async e=>{
+    e.preventDefault();const v=id=>$(id).value,err=$("sErr");
+    const au=nu(v("sAu")),ru=nu(v("sRu"));
+    if(au===ru)return err.textContent="Les deux comptes doivent avoir des identifiants différents.";
+    if(!pwOk(v("sAp"))||!pwOk(v("sRp")))return err.textContent="Chaque mot de passe doit faire au moins 6 caractères.";
+    if(v("sAp")!==v("sAc")||v("sRp")!==v("sRc"))return err.textContent="Un mot de passe et sa confirmation ne correspondent pas.";
+    err.textContent="Enregistrement…";
+    const sa=rnd(16),sr=rnd(16);
+    const acc=[{u:au,role:"admin",s:b64(sa),w:await enc(await pbk(v("sAp"),sa,150000),dk)},{u:ru,role:"resto",s:b64(sr),w:await enc(await pbk(v("sRp"),sr,150000),dk)}];
+    sv(KC,{resto:{nom:v("cNom").trim(),num:v("cNum").trim(),to:v("cTo").trim()},managers:v("cMgr").split("\n").map(x=>x.trim()).filter(Boolean),url:"",acc});
+    startSess(acc[0],dk);await enter(dk);
+  });
+  $("rScan").addEventListener("click",()=>scanCfg(dk));
+  $("rPaste").addEventListener("click",()=>pasteCfg(dk));
+  $("cNom").focus();
+}
+function showLogin(msg){
+  mode="login";
+  screen(`<h1>Connexion</h1><p class="amut">${esc(msg||"Accès réservé à l'équipe du restaurant.")}</p>
+  <div class="aalert" id="lAl"${alHtml()?"":" hidden"}>${alHtml()}</div>
+  <form id="fLog"><label class="fld"><span>Identifiant</span><input id="lu" autocomplete="username" autocapitalize="none" spellcheck="false" required></label>
+  <label class="fld"><span>Mot de passe</span><input id="lp" type="password" autocomplete="current-password" required></label>
+  <label class="chk"><input type="checkbox" id="lsh">Afficher le mot de passe</label>
+  <div class="aerr" id="lErr"></div><button class="abtn" type="submit">Se connecter</button></form>`);
+  $("lsh").addEventListener("change",e=>{$("lp").type=e.target.checked?"text":"password"});
+  $("fLog").addEventListener("submit",async e=>{
+    e.preventDefault();const err=$("lErr"),now=Date.now();
+    if(now<lockUntil)return err.textContent=`Trop d'essais. Réessaie dans ${Math.ceil((lockUntil-now)/1000)} s.`;
+    const u=(cfg().acc||[]).find(x=>x.u===nu($("lu").value)),p=$("lp").value;
+    err.textContent="Vérification…";
+    let dk=null;
+    if(u)try{dk=await dec(await pbk(p,ub64(u.s),150000),u.w)}catch(x){dk=null}
+    if(dk){fails=0;startSess(u,dk);try{await enter(dk)}catch(x){err.textContent="Impossible d'ouvrir les données. Vérifie la connexion internet puis réessaie."}return}
+    fails++;$("lp").value="";
+    if(fails>=5){fails=0;lockUntil=Date.now()+60000;err.textContent="5 essais ratés : connexion bloquée 1 minute."}
+    else err.textContent="Identifiant ou mot de passe incorrect.";
+  });
+  $("lu").focus();
+}
+function startSess(u,dk){const now=Date.now();sv(KS,{u:u.u,role:u.role,t:now,exp:now+DAY,dk:b64(dk)})}
+async function enter(dk){
+  await openData(dk);
+  if(!P)P=window.initPertes(DATA);else P.refresh();
+  A.hidden=true;card.innerHTML="";mode="";renderUsr();stUI();flush();
+  if(cloudCfg())startBureau().catch(e=>console.warn("cloud",e));
+}
+function renderUsr(){const x=sess();usr.hidden=!x;if(x)usr.textContent=ROLE[x.role]||"Connecté"}
+
+/* ---------- menu ---------- */
+function closeMenu(){aov.classList.remove("on");adlg.innerHTML=""}
+aov.addEventListener("click",e=>{if(e.target===aov)closeMenu()});
+function dlgShow(h){adlg.innerHTML=h;for(const b of adlg.querySelectorAll("[data-x]"))b.addEventListener("click",closeMenu);aov.classList.add("on")}
+function menu(){
+  const x=sess();if(!x)return showLogin("Connexion expirée. Reconnecte-toi.");
+  const c=cfg(),q=Q();
+  dlgShow(`<h2>${ROLE[x.role]}</h2><p>${esc(c.resto?.nom||"")} (${esc(c.resto?.num||"")}) · identifiant <b>${esc(x.u)}</b>, connecté depuis ${fdt(x.t)}, jusqu'au ${fdt(x.exp)}.</p>
+  <p>${q.length?`<b class="moins">${q.length} fichier${q.length>1?"s":""} en attente d'envoi</b> (${esc(why())}).`:"Tous les fichiers Excel sont envoyés."} Optima version ${VERSION}.</p>
+  <div class="acts">${q.length?`<button class="btn" id="mFl">Réessayer l'envoi</button>`:""}${x.role==="admin"?`<button class="btn" id="mSet">Réglages du restaurant</button><button class="btn" id="mSync">Synchronisation et appareils</button><button class="btn" id="mQR">Configurer une autre tablette</button><button class="btn" id="mAcc">Gestion des accès</button><button class="btn" id="mRaz">Réinitialiser la tablette</button>`:""}<button class="btn" id="mOut">Déconnexion</button><button class="btn ok" data-x>Fermer</button></div>`);
+  $("mOut").addEventListener("click",()=>{sv(KS,null);usr.hidden=true;showLogin("Tu es déconnecté.")});
+  if($("mFl"))$("mFl").addEventListener("click",()=>{closeMenu();flush(true)});
+  if($("mSet")){$("mSet").addEventListener("click",settings);$("mSync").addEventListener("click",syncMenu);$("mAcc").addEventListener("click",manage);$("mQR").addEventListener("click",showQR);$("mRaz").addEventListener("click",razT)}
+  aov.classList.add("on");
+}
+function settings(){
+  const c=cfg(),r=c.resto||{};
+  dlgShow(`<h2>Réglages du restaurant</h2><form id="fSet" autocomplete="off"><div class="agrid">
+   <div><label class="fld"><span>Nom du restaurant</span><input id="eNom" value="${esc(r.nom)}" required></label>
+    <label class="fld"><span>Numéro du restaurant</span><input id="eNum" value="${esc(r.num)}" required></label>
+    <label class="fld"><span>Adresse mail du restaurant (reçoit les fichiers Excel)</span><input id="eTo" type="email" value="${esc(r.to)}" required></label>
+    <label class="fld"><span>Adresse du script d'envoi (facultatif)</span><input id="eUrl" value="${esc(c.url)}" placeholder="Laisser vide : adresse Optima par défaut" spellcheck="false"></label></div>
+   <div><label class="fld"><span>Managers (un prénom par ligne)</span><textarea id="eMgr" rows="9">${esc((c.managers||[]).join("\n"))}</textarea></label></div>
+  </div><div class="aerr" id="eErr"></div>
+  <div class="acts"><button class="btn" type="button" id="eTest">Tester l'envoi</button><button class="btn" type="button" data-x>Annuler</button><button class="btn ok" type="submit">Enregistrer</button></div></form>`);
+  const read=()=>Object.assign(cfg(),{resto:{nom:$("eNom").value.trim(),num:$("eNum").value.trim(),to:$("eTo").value.trim()},url:$("eUrl").value.trim(),managers:$("eMgr").value.split("\n").map(x=>x.trim()).filter(Boolean)});
+  $("fSet").addEventListener("submit",e=>{e.preventDefault();const c2=read();sv(KC,c2);closeMenu();P&&P.refresh();flush();
+    const cc=cloudCfg();if(cc)window.CLOUD_READY.then(C=>C.updResto(cc.rid,{nom:c2.resto.nom,num:c2.resto.num,to:c2.resto.to,managers:c2.managers})).catch(()=>{})});
+  $("eTest").addEventListener("click",async()=>{
+    const c2=read(),err=$("eErr");sv(KC,c2);
+    if(!sURL(c2))return err.textContent="Aucune adresse de script d'envoi n'est disponible.";
+    err.textContent="Envoi du mail de test…";
+    const x=xlsx([{name:"Test",w:[30,30],rows:[[{v:"Optima – test d'envoi",s:2}],["Restaurant",`${c2.resto.nom} (${c2.resto.num})`],["Date",dhm(Date.now())]]}]);
+    const res=await post({id:"test-"+Date.now(),to:c2.resto.to,subject:`Optima – test d'envoi – ${c2.resto.nom}`,body:"Si tu reçois ce mail avec le fichier joint, l'envoi automatique d'Optima fonctionne.",name:"Test Optima.xlsx",b64:b64(x)});
+    err.textContent=res.ok?`Mail de test envoyé à ${c2.resto.to}.`:`Échec de l'envoi : ${res.err}.`;
+    err.className=res.ok?"aok":"aerr";
+  });
+}
+function manage(){
+  const c=cfg(),ad=c.acc.find(u=>u.role==="admin"),re=c.acc.find(u=>u.role==="resto");
+  dlgShow(`<h2>Gestion des accès</h2><p>Laisse un mot de passe vide pour le garder. Ton mot de passe admin actuel est demandé pour valider.</p>
+  <form id="fMan" autocomplete="off"><div class="agrid">
+   <div><h3>Compte restaurant</h3><label class="fld"><span>Identifiant</span><input id="mRu" value="${esc(re.u)}" autocapitalize="none" spellcheck="false" required></label>
+    <label class="fld"><span>Nouveau mot de passe</span><input id="mRp" type="password" autocomplete="new-password"></label>
+    <label class="fld"><span>Confirmation</span><input id="mRc" type="password" autocomplete="new-password"></label></div>
+   <div><h3>Compte admin</h3><label class="fld"><span>Identifiant</span><input id="mAu" value="${esc(ad.u)}" autocapitalize="none" spellcheck="false" required></label>
+    <label class="fld"><span>Nouveau mot de passe</span><input id="mAp" type="password" autocomplete="new-password"></label>
+    <label class="fld"><span>Confirmation</span><input id="mAc" type="password" autocomplete="new-password"></label></div>
+  </div>
+  <label class="fld"><span>Ton mot de passe admin actuel</span><input id="mCur" type="password" autocomplete="current-password" required></label>
+  <div class="aerr" id="mErr"></div>
+  <div class="acts"><button class="btn" type="button" data-x>Annuler</button><button class="btn ok" type="submit">Enregistrer</button></div></form>`);
+  $("fMan").addEventListener("submit",async e=>{
+    e.preventDefault();const v=id=>$(id).value,err=$("mErr");
+    let dk;try{dk=await dec(await pbk(v("mCur"),ub64(ad.s),150000),ad.w)}catch(x){return err.textContent="Mot de passe admin actuel incorrect."}
+    const au=nu(v("mAu")),ru=nu(v("mRu"));
+    if(!au||!ru||au===ru)return err.textContent="Deux identifiants différents sont obligatoires.";
+    for(const [p,q] of [["mRp","mRc"],["mAp","mAc"]]){if(v(p)&&!pwOk(v(p)))return err.textContent="Un nouveau mot de passe doit faire au moins 6 caractères.";if(v(p)!==v(q))return err.textContent="Un mot de passe et sa confirmation ne correspondent pas."}
+    err.textContent="Enregistrement…";
+    ad.u=au;re.u=ru;
+    if(v("mAp")){const s=rnd(16);ad.s=b64(s);ad.w=await enc(await pbk(v("mAp"),s,150000),dk)}
+    if(v("mRp")){const s=rnd(16);re.s=b64(s);re.w=await enc(await pbk(v("mRp"),s,150000),dk)}
+    sv(KC,c);const x=sess();if(x){x.u=au;sv(KS,x)}
+    dlgShow(`<h2>Accès mis à jour</h2><p>Les nouveaux identifiants sont actifs sur cette tablette.</p><div class="acts"><button class="btn ok" data-x>Fermer</button></div>`);
+  });
+}
+function razT(){
+  const ad=cfg().acc.find(u=>u.role==="admin");
+  dlgShow(`<h2>Réinitialiser la tablette ?</h2><p>Tout ce qui est enregistré sur cette tablette est effacé : réglages, comptes, pertes en cours, historique, DLC et fichiers en attente d'envoi. Il faudra de nouveau le code d'activation.</p>
+  <form id="fRaz"><label class="fld"><span>Ton mot de passe admin</span><input id="zPw" type="password" autocomplete="current-password" required></label><div class="aerr" id="zErr"></div>
+  <div class="acts"><button class="btn" type="button" data-x>Annuler</button><button class="btn ok" type="submit">Tout effacer</button></div></form>`);
+  $("fRaz").addEventListener("submit",async e=>{
+    e.preventDefault();try{await dec(await pbk($("zPw").value,ub64(ad.s),150000),ad.w)}catch(x){return $("zErr").textContent="Mot de passe incorrect."}
+    try{for(const k of Object.keys(localStorage))if(k.startsWith("optima-"))localStorage.removeItem(k)}catch(x){}
+    location.reload();
+  });
+}
+usr.addEventListener("click",()=>{if(OPT.kitchen())kitchenMenu();else menu()});
+
+
+/* ---------- transfert de configuration (QR code) ---------- */
+const QP="OPTIMA1:";
+async function cfgCode(){
+  const x=sess(),c=cfg();if(!x||!x.dk)throw new Error("session");
+  const p={r:c.resto,m:c.managers||[],a:c.acc.map(a=>({u:a.u,r:a.role,s:a.s,w:a.w}))};if(c.url)p.u=c.url;
+  return QP+await enc(ub64(x.dk),te.encode(JSON.stringify(p)));
+}
+function qrSvg(t){
+  const q=new OptimaQRLib.QRCode(-1,OptimaQRLib.L.L);q.addData(t);q.make();
+  const n=q.getModuleCount(),m=4;let d="";
+  for(let r=0;r<n;r++)for(let c=0;c<n;c++)if(q.isDark(r,c))d+=`M${c+m} ${r+m}h1v1h-1z`;
+  return `<svg class="qr" viewBox="0 0 ${n+2*m} ${n+2*m}" shape-rendering="crispEdges" role="img" aria-label="QR code de configuration"><rect width="100%" height="100%" fill="#fff"/><path d="${d}" fill="#000"/></svg>`;
+}
+const fmtC=c=>c.slice(0,4)+"-"+c.slice(4);
+async function showQR(){
+  let code;try{code=await cfgCode()}catch(e){return dlgShow(`<h2>Configurer une autre tablette</h2><p>Reconnecte-toi avec le compte admin pour continuer.</p><div class="acts"><button class="btn ok" data-x>Fermer</button></div>`)}
+  dlgShow(`<h2>Configurer une autre tablette</h2><p>Préparation du code…</p>`);
+  let r=null;try{r=await api({action:"cfgPut",data:code})}catch(e){r=null}
+  if(!r||!r.ok||!r.code){
+    dlgShow(`<h2>Configurer une autre tablette</h2>
+    <p>${navigator.onLine?"Le code court n'est pas disponible : le script Google d'Optima doit être mis à jour.":"Pas de connexion internet : le code court n'est pas disponible."} En attendant, scanne ce QR code depuis la nouvelle tablette (« Scanner le QR code »).</p>
+    <div class="qrw">${qrSvg(code)}</div><div class="acts"><button class="btn ok" data-x>Fermer</button></div>`);return;
+  }
+  const end=Date.now()+(r.ttl||900)*1000;
+  dlgShow(`<h2>Configurer une autre tablette</h2>
+  <p>Sur la nouvelle tablette : ouvre Optima, entre le code d'activation, puis touche « Entrer un code » et tape :</p>
+  <div class="ccode num">${fmtC(r.code)}</div>
+  <p class="amut cnt" id="qT"></p>
+  <div class="qrw small">${qrSvg("OPTIMA2:"+r.code)}</div>
+  <p class="amut">Ou, sur la nouvelle tablette, touche « Scanner le QR code » et vise ce QR code. Le code ne sert qu'une fois et seulement avec le code d'activation d'Optima. Restaurant, managers et comptes sont repris avec les mêmes mots de passe.</p>
+  <div class="acts"><button class="btn" id="qN">Nouveau code</button><button class="btn ok" data-x>Fermer</button></div>`);
+  $("qN").addEventListener("click",showQR);
+  const tick=()=>{const el=$("qT");if(!el)return;const s=Math.max(0,Math.round((end-Date.now())/1000));el.textContent=s?`Valable encore ${Math.floor(s/60)} min ${f2(s%60)} s.`:"Code expiré : touche « Nouveau code ».";if(s)setTimeout(tick,1000)};tick();
+}
+async function getShort(dk,c){
+  const code=String(c).toUpperCase().replace(/[^A-Z0-9]/g,"");
+  if(code.length!==8)throw new Error("Le code fait 8 caractères, par exemple K7P2-9XQM.");
+  let r;try{r=await api({action:"cfgGet",code})}catch(e){throw new Error("Pas de réponse : vérifie la connexion internet de la tablette.")}
+  if(!r||!r.ok)throw new Error(r&&r.err==="code inconnu ou expiré"?"Code inconnu ou expiré (15 minutes, une seule utilisation). Demande un nouveau code sur l'autre appareil.":"Le code n'a pas pu être vérifié"+(r&&r.err?` (${r.err})`:"")+".");
+  await importCfg(dk,r.data);
+}
+async function importCfg(dk,txt){
+  const t=String(txt||"").replace(/\s+/g,"");
+  if(!t.startsWith(QP))throw new Error("Ce n'est pas un code de configuration Optima.");
+  let p;try{p=JSON.parse(td.decode(await dec(dk,t.slice(QP.length))))}catch(e){throw new Error("Code illisible : il vient peut-être d'une autre version d'Optima ou il est incomplet.")}
+  const acc=(p.a||[]).map(a=>({u:a.u,role:a.r,s:a.s,w:a.w}));
+  if(!acc.some(a=>a.role==="admin")||!acc.some(a=>a.role==="resto")||!p.r)throw new Error("Code incomplet : il manque des informations.");
+  sv(KC,{resto:p.r,managers:p.m||[],url:p.u||"",acc});
+  stopCam();closeMenu();
+  showLogin(`Configuration de ${p.r.nom||"ce restaurant"} reprise. Connecte-toi avec ton compte admin ou restaurant.`);
+}
+function pasteCfg(dk){
+  dlgShow(`<h2>Entrer un code</h2><p>Sur l'appareil déjà configuré : Admin > Configurer une autre tablette. Tape le code affiché.</p>
+  <label class="fld"><span>Code (8 caractères)</span><input id="pTx" class="cin" autocapitalize="characters" autocomplete="off" spellcheck="false" maxlength="40" placeholder="XXXX-XXXX"></label><div class="aerr" id="pErr"></div>
+  <div class="acts"><button class="btn" data-x>Annuler</button><button class="btn ok" id="pOk">Reprendre la configuration</button></div>`);
+  const go=async()=>{const v=$("pTx").value.trim(),err=$("pErr");err.textContent="Vérification…";try{v.startsWith(QP)?await importCfg(dk,v):await getShort(dk,v)}catch(e){err.textContent=e.message}};
+  $("pOk").addEventListener("click",go);$("pTx").addEventListener("keydown",e=>{if(e.key==="Enter")go()});$("pTx").focus();
+}
+let CAM=null;
+function stopCam(){if(CAM){CAM.getTracks().forEach(t=>t.stop());CAM=null}}
+async function scanCfg(dk){
+  dlgShow(`<h2>Scanner le QR code</h2><p>Vise le QR code affiché sur l'autre appareil (Admin > Configurer une autre tablette).</p>
+  <div class="cam"><video id="qV" playsinline muted autoplay></video></div><div class="aerr" id="qErr"></div>
+  <div class="acts"><button class="btn" id="qPa">Entrer un code</button><button class="btn ok" id="qX">Annuler</button></div>`);
+  $("qX").addEventListener("click",()=>{stopCam();closeMenu()});
+  $("qPa").addEventListener("click",()=>{stopCam();pasteCfg(dk)});
+  const err=$("qErr");
+  if(!("BarcodeDetector" in window)){err.textContent="Ce navigateur ne sait pas lire les QR codes. Utilise Chrome sur la tablette, ou « Entrer un code ».";return}
+  let det;try{det=new BarcodeDetector({formats:["qr_code"]})}catch(e){err.textContent="Lecture des QR codes indisponible ici. Utilise « Entrer un code ».";return}
+  try{CAM=await navigator.mediaDevices.getUserMedia({video:{facingMode:"environment"},audio:false})}catch(e){err.textContent="Caméra inaccessible : autorise l'accès à la caméra pour Optima, ou utilise « Entrer un code ».";return}
+  const v=$("qV");v.srcObject=CAM;
+  const loop=async()=>{
+    if(!CAM||!document.body.contains(v))return stopCam();
+    try{const r=await det.detect(v);const hit=r.find(x=>/^OPTIMA[12]:/.test(String(x.rawValue)));
+      if(hit){const v=String(hit.rawValue);try{v.startsWith(QP)?await importCfg(dk,v):await getShort(dk,v.slice(8));return}catch(e){err.textContent=e.message}}}catch(e){}
+    setTimeout(loop,300);
+  };
+  v.addEventListener("loadeddata",loop,{once:true});
+}
+aov.addEventListener("click",e=>{if(e.target===aov)stopCam()});
+
+/* ---------- fichier Excel (.xlsx) ---------- */
+const CRC=(()=>{const t=new Uint32Array(256);for(let n=0;n<256;n++){let c=n;for(let k=0;k<8;k++)c=c&1?0xEDB88320^(c>>>1):c>>>1;t[n]=c>>>0}return t})();
+const crc=u=>{let c=0xFFFFFFFF;for(let i=0;i<u.length;i++)c=CRC[(c^u[i])&255]^(c>>>8);return (c^0xFFFFFFFF)>>>0};
+function zip(files){
+  const parts=[],cent=[];let off=0;
+  for(const f of files){
+    const nm=te.encode(f.n),d=f.d,c=crc(d),h=new DataView(new ArrayBuffer(30)),ce=new DataView(new ArrayBuffer(46));
+    h.setUint32(0,0x04034b50,true);h.setUint16(4,20,true);h.setUint16(6,0x0800,true);h.setUint16(12,0x21,true);h.setUint32(14,c,true);h.setUint32(18,d.length,true);h.setUint32(22,d.length,true);h.setUint16(26,nm.length,true);
+    ce.setUint32(0,0x02014b50,true);ce.setUint16(4,20,true);ce.setUint16(6,20,true);ce.setUint16(8,0x0800,true);ce.setUint16(14,0x21,true);ce.setUint32(16,c,true);ce.setUint32(20,d.length,true);ce.setUint32(24,d.length,true);ce.setUint16(28,nm.length,true);ce.setUint32(42,off,true);
+    parts.push(new Uint8Array(h.buffer),nm,d);cent.push(new Uint8Array(ce.buffer),nm);off+=30+nm.length+d.length;
+  }
+  const cs=cent.reduce((a,b)=>a+b.length,0),e=new DataView(new ArrayBuffer(22));
+  e.setUint32(0,0x06054b50,true);e.setUint16(8,files.length,true);e.setUint16(10,files.length,true);e.setUint32(12,cs,true);e.setUint32(16,off,true);
+  const all=[...parts,...cent,new Uint8Array(e.buffer)],out=new Uint8Array(all.reduce((a,b)=>a+b.length,0));let p=0;for(const a of all){out.set(a,p);p+=a.length}
+  return out;
+}
+const xe=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c])).replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F]/g,"");
+const colL=i=>{let s="";i++;while(i){const m=(i-1)%26;s=String.fromCharCode(65+m)+s;i=Math.floor((i-1)/26)}return s};
+function sheetXml(rows,w){
+  let x='<?xml version="1.0" encoding="UTF-8" standalone="yes"?><worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><cols>'+w.map((v,i)=>`<col min="${i+1}" max="${i+1}" width="${v}" customWidth="1"/>`).join("")+"</cols><sheetData>";
+  rows.forEach((r,ri)=>{x+=`<row r="${ri+1}">`;(r||[]).forEach((c,ci)=>{if(c==null||c==="")return;const o=typeof c==="object"?c:{v:c},ref=colL(ci)+(ri+1),s=o.s?` s="${o.s}"`:"";
+    x+=typeof o.v==="number"?`<c r="${ref}"${s}><v>${Math.round(o.v*1e6)/1e6}</v></c>`:`<c r="${ref}"${s} t="inlineStr"><is><t xml:space="preserve">${xe(o.v)}</t></is></c>`});x+="</row>"});
+  return x+"</sheetData></worksheet>";
+}
+const STY='<?xml version="1.0" encoding="UTF-8" standalone="yes"?><styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><numFmts count="2"><numFmt numFmtId="164" formatCode="#,##0.00\\ &quot;€&quot;"/><numFmt numFmtId="165" formatCode="#,##0.000\\ &quot;€&quot;"/></numFmts><fonts count="3"><font><sz val="11"/><name val="Calibri"/></font><font><b/><sz val="11"/><name val="Calibri"/></font><font><b/><sz val="14"/><name val="Calibri"/></font></fonts><fills count="3"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill><fill><patternFill patternType="solid"><fgColor rgb="FFEAF3ED"/><bgColor indexed="64"/></patternFill></fill></fills><borders count="1"><border><left/><right/><top/><bottom/><diagonal/></border></borders><cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs><cellXfs count="7"><xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/><xf numFmtId="0" fontId="1" fillId="0" borderId="0" xfId="0" applyFont="1"/><xf numFmtId="0" fontId="2" fillId="0" borderId="0" xfId="0" applyFont="1"/><xf numFmtId="0" fontId="1" fillId="2" borderId="0" xfId="0" applyFont="1" applyFill="1"/><xf numFmtId="164" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/><xf numFmtId="164" fontId="1" fillId="0" borderId="0" xfId="0" applyNumberFormat="1" applyFont="1"/><xf numFmtId="165" fontId="0" fillId="0" borderId="0" xfId="0" applyNumberFormat="1"/></cellXfs><cellStyles count="1"><cellStyle name="Normal" xfId="0" builtinId="0"/></cellStyles></styleSheet>';
+function xlsx(sheets){
+  const X='<?xml version="1.0" encoding="UTF-8" standalone="yes"?>',R="http://schemas.openxmlformats.org/officeDocument/2006/relationships";
+  const f=[{n:"[Content_Types].xml",d:X+'<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/>'+sheets.map((s,i)=>`<Override PartName="/xl/worksheets/sheet${i+1}.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/>`).join("")+"</Types>"},
+    {n:"_rels/.rels",d:X+`<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="${R}/officeDocument" Target="xl/workbook.xml"/></Relationships>`},
+    {n:"xl/workbook.xml",d:X+`<workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="${R}"><sheets>`+sheets.map((s,i)=>`<sheet name="${xe(s.name)}" sheetId="${i+1}" r:id="rId${i+1}"/>`).join("")+"</sheets></workbook>"},
+    {n:"xl/_rels/workbook.xml.rels",d:X+'<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">'+sheets.map((s,i)=>`<Relationship Id="rId${i+1}" Type="${R}/worksheet" Target="worksheets/sheet${i+1}.xml"/>`).join("")+`<Relationship Id="rId${sheets.length+1}" Type="${R}/styles" Target="styles.xml"/></Relationships>`},
+    {n:"xl/styles.xml",d:STY},...sheets.map((s,i)=>({n:`xl/worksheets/sheet${i+1}.xml`,d:sheetXml(s.rows,s.w)}))];
+  return zip(f.map(x=>({n:x.n,d:te.encode(x.d)})));
+}
+const UN={PC:"pièce",KG:"kg",TR:"tranche",L:"litre",LT:"litre",LI:"litre",FE:"feuille"};
+function closeService({svc,mgr,W,lines,s}){
+  const c=cfg(),r=c.resto||{},now=Date.now(),id=`${svc}-${now}`;
+  const dLong=W.day.toLocaleDateString("fr-FR",{weekday:"long",day:"numeric",month:"long",year:"numeric"});
+  const H=[{v:"WRIN / Code",s:3},{v:"Produit",s:3},{v:"Unité",s:3},{v:"Quantité",s:3},{v:"Prix unitaire",s:3},{v:"Coût",s:3}];
+  const rows=[[{v:`Optima – Pertes ${svc}`,s:2}],["Restaurant",`${r.nom||""} (${r.num||""})`],["Service",`${svc} du ${dLong}`],["Clôturé par",mgr],["Clôturé le",dhm(now)]];
+  for(const [t,T,tot] of [["vides","PERTES VIDES",s.vides],["completes","PERTES COMPLÈTES",s.completes]]){
+    const L=lines.filter(x=>x.t===t);
+    rows.push([],[{v:T,s:2}],H.map(h=>({...h,v:t==="vides"&&h.v==="WRIN / Code"?"WRIN":t!=="vides"&&h.v==="WRIN / Code"?"Code":h.v})));
+    for(const l of L)rows.push([l.p.w,l.p.n,UN[l.p.u]||l.p.u,l.q,{v:l.p.p||0,s:6},{v:l.c,s:4}]);
+    if(!L.length)rows.push([t==="vides"?"Aucune perte vide":"Aucune perte complète"]);
+    rows.push([{v:t==="vides"?"Sous-total pertes vides":"Sous-total pertes complètes",s:1},null,null,{v:L.reduce((a,l)=>a+l.q,0),s:1},null,{v:tot,s:5}]);
+  }
+  rows.push([],[{v:"TOTAL GÉNÉRAL DES PERTES",s:1},null,null,{v:lines.reduce((a,l)=>a+l.q,0),s:1},null,{v:s.vides+s.completes,s:5}]);
+  const J=window.OptimaDLC?window.OptimaDLC.journal(W.start,now):[];
+  const rj=[[{v:`Optima – Traçabilité DLC ${svc}`,s:2}],["Restaurant",`${r.nom||""} (${r.num||""})`],["Service",`${svc} du ${dLong}`],[],[{v:"Produit",s:3},{v:"Zone",s:3},{v:"Sortie",s:3},{v:"Fin de DLC",s:3},{v:"Retiré / changé",s:3},{v:"Statut",s:3}]];
+  for(const j of J)rj.push([j.n,j.z,dhm(j.s),dhm(j.e),j.f?dhm(j.f):"en cours",j.st]);
+  if(!J.length)rj.push(["Aucun produit timé pendant ce service"]);
+  const bytes=xlsx([{name:"Pertes",w:[16,34,10,11,14,14],rows},{name:"DLC",w:[30,18,14,14,16,40],rows:rj}]);
+  const ds=dmy(W.day).replace(/\//g,"-"),name=`Pertes ${svc} ${ds} - ${(r.nom||"Optima").replace(/[\\/:*?"<>|]/g,"")}.xlsx`;
+  const e=n=>n.toLocaleString("fr-FR",{style:"currency",currency:"EUR"});
+  const nb=lines.reduce((a,l)=>a+l.q,0);
+  const body=`Pertes ${svc} du ${dLong} – ${r.nom||""} (${r.num||""})\nClôturé par ${mgr} le ${dhm(now)}.\n\nPertes vides : ${e(s.vides)}\nPertes complètes : ${e(s.completes)}\nTotal : ${e(s.vides+s.completes)} (${nb.toLocaleString("fr-FR")} articles)\nDLC suivies pendant le service : ${J.length}\n\nLe détail et le journal des DLC sont dans le fichier Excel joint.\n— Optima`;
+  const it={id,to:r.to,subject:`Optima – Pertes ${svc} du ${dmy(W.day)} – ${r.nom||""}`,body,name,b64:b64(bytes),t:now};
+  enqueue(it);
+  const msg=!r.to?"Aucune adresse de réception n'est réglée : le fichier est gardé en attente. Demande à l'admin de la renseigner.":!sURL(c)?"Le fichier Excel est prêt et gardé en attente : l'envoi automatique n'est pas encore configuré.":navigator.onLine?`Le fichier Excel part maintenant à ${r.to}.`:`Pas de connexion : le fichier Excel partira automatiquement à ${r.to} dès que le wifi revient.`;
+  return {id,name,b64:it.b64,msg};
+}
+
+/* ---------- file d'envoi ---------- */
+const Q=()=>ld(KQ,[]);
+const sURL=c=>(c&&c.url)||(DATA&&DATA.u)||"";
+function enqueue(it){const q=Q();q.push(it);sv(KQ,q);stUI();setTimeout(flush,300)}
+function why(){const c=cfg();return !sURL(c)?"envoi automatique pas encore configuré":!navigator.onLine?"pas de connexion":"nouvel essai automatique toutes les minutes"}
+async function post(it){
+  try{
+    const r=await fetch(sURL(cfg()),{method:"POST",body:JSON.stringify({token:DATA&&DATA.t,id:it.id,to:it.to,subject:it.subject,body:it.body,filename:it.name,b64:it.b64})});
+    const j=await r.json();return j&&j.ok?{ok:true}:{ok:false,err:(j&&j.err)||"refusé par le script"};
+  }catch(x){return {ok:false,err:"pas de réponse du script (connexion ou adresse du script)"}}
+}
+async function api(body){
+  const r=await fetch(sURL(cfg()),{method:"POST",body:JSON.stringify(Object.assign({token:DATA&&DATA.t},body))});
+  return await r.json();
+}
+let busy=false;
+async function flush(force){
+  if(busy||!DATA)return stUI();const c=cfg();
+  if(!sURL(c)||!Q().length||(!navigator.onLine&&!force))return stUI();
+  busy=true;
+  for(const it of Q()){
+    if(!it.to)continue;
+    const r=await post(it);
+    if(r.ok){sv(KQ,Q().filter(x=>x.id!==it.id));P&&P.markSent(it.id,true)}
+    else{const q=Q(),x=q.find(y=>y.id===it.id);if(x){x.err=r.err;sv(KQ,q)}if(/connexion/.test(r.err))break}
+  }
+  busy=false;stUI();
+}
+function stUI(){
+  const el=$("sendSt");if(!el)return;const n=Q().length;
+  el.hidden=!n;if(n)el.textContent=`${n} fichier${n>1?"s":""} en attente d'envoi · ${why()}`;
+}
+function resend(h){const c=cfg(),r=c.resto||{};enqueue({id:h.id+"-r"+Date.now(),to:r.to,subject:`Optima – Pertes ${h.svc} (renvoi) – ${r.nom||""}`,body:"Renvoi du fichier Excel de la clôture, en pièce jointe.\n— Optima",name:h.fn,b64:h.f,t:Date.now()})}
+const mime="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet";
+function download(b,n){const u=URL.createObjectURL(new Blob([ub64(b)],{type:mime})),a=document.createElement("a");a.href=u;a.download=n;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),5000)}
+async function share(b,n){
+  try{const f=new File([ub64(b)],n,{type:mime});if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],title:n});return}}catch(x){if(x&&x.name==="AbortError")return}
+  download(b,n);
+}
+window.addEventListener("online",()=>flush());
+setInterval(()=>flush(),60000);
+
+/* ---------- mises à jour ---------- */
+let REG=null,wantReload=false;
+function regSW(){
+  if(!("serviceWorker" in navigator)||!(location.protocol==="https:"||location.hostname==="localhost"))return;
+  navigator.serviceWorker.register("sw.js").then(r=>{
+    REG=r;if(r.waiting&&navigator.serviceWorker.controller)$("upd").hidden=false;
+    r.addEventListener("updatefound",()=>{const w=r.installing;w&&w.addEventListener("statechange",()=>{if(w.state==="installed"&&navigator.serviceWorker.controller)$("upd").hidden=false})});
+    setInterval(()=>r.update().catch(()=>{}),30*60000);
+  }).catch(()=>{});
+  navigator.serviceWorker.addEventListener("controllerchange",()=>{if(wantReload)location.reload()});
+}
+$("updB").addEventListener("click",()=>{wantReload=true;if(REG&&REG.waiting)REG.waiting.postMessage("skip");else location.reload()});
+
+
+/* ---------- synchronisation (Firebase) ---------- */
+let CL=null,COMMON=false,BUREAU=false;
+const fmtPair=c=>c.slice(0,4)+" "+c.slice(4,8)+" · "+c.slice(8,11)+" "+c.slice(11);
+async function startCommon(){
+  if(COMMON)return CL;COMMON=true;
+  const cc=cloudCfg(),C=await window.CLOUD_READY;await C.ready();CL=C;
+  C.onResto(cc.rid,r=>{
+    if(!r)return;const c=cfg();
+    if(cc.role==="cuisine"){c.resto=Object.assign(c.resto||{},{nom:r.nom,num:r.num});c.managers=r.managers||[]}
+    c.pin=r.pin||null;sv(KC,c);P&&P.refresh&&P.refresh();
+  });
+  window.OptimaDLC&&window.OptimaDLC.attach(C.live(cc.rid,"dlc"));
+  return C;
+}
+async function startBureau(){
+  const C=await startCommon();if(BUREAU)return;BUREAU=true;
+  const rid=cloudCfg().rid;let prods=null,prix=null;
+  const merge=()=>{if(!prods||!prix||!P)return;
+    const m=(L,px)=>(L||[]).map(x=>Object.assign({},x,{p:px&&px[x.w]!=null?px[x.w]:null}));
+    P.setProducts({v:m(prods.v,prix.v),c:m(prods.c,prix.c)})};
+  C.onProducts(rid,d=>{prods=d;merge()});C.onPrices(rid,d=>{prix=d;merge()});
+  P.attach(C,rid,"bureau");
+  /* clôtures demandées depuis l'écran cuisine : traitées ici (prix + fichier Excel + mail) */
+  C.onSnapshot(C.query(C.col(rid,"clotures"),C.where("status","==","demande")),snap=>{
+    for(const d of snap.docs)processReq(C,rid,d.id).catch(e=>console.warn("clôture",e));
+  },()=>{});
+}
+async function processReq(C,rid,id){
+  const ref=C.cdoc(rid,"clotures",id);let data=null;
+  await C.runTransaction(C.db,async t=>{const s=await t.get(ref);if(!s.exists()||s.data().status!=="demande")return;data=s.data();t.update(ref,{status:"traitement",by:C.UID()})});
+  if(!data)return;
+  const r=P.closeRequest(data);
+  await C.updateDoc(ref,{status:"envoye",msg:r.msg});
+}
+async function enterKitchen(){
+  document.body.classList.add("kitchen");window.OPT_MONEY=false;
+  A.hidden=true;card.innerHTML="";mode="";usr.hidden=false;usr.textContent="Écran cuisine";
+  const cc=cloudCfg();
+  try{
+    const C=await startCommon();
+    C.onProducts(cc.rid,d=>{const D={v:d.v||[],c:d.c||[]};if(!P){P=window.initPertes(D);P.attach(C,cc.rid,"cuisine")}else P.setProducts(D)});
+  }catch(e){console.warn(e)}
+}
+function showPair(msg){
+  mode="pair";
+  screen(`<h1>Écran de la cuisine</h1><p class="amut">${esc(msg||"Sur la tablette du bureau : Admin > Synchronisation et appareils > Relier un écran cuisine. Entre ici le code affiché (valable 15 minutes).")}</p>
+  <form id="fPair" autocomplete="off"><label class="fld"><span>Code de liaison</span><input id="pCode" autocapitalize="characters" spellcheck="false" placeholder="ABCD EFGH · 123 456" required></label>
+  <div class="aerr" id="pErr"></div><button class="abtn" type="submit">Relier cet écran</button></form>
+  <button class="alink" type="button" id="pBack">Retour à l'activation</button>`);
+  $("pBack").addEventListener("click",()=>showActivate());
+  $("fPair").addEventListener("submit",async e=>{
+    e.preventDefault();const err=$("pErr");err.textContent="Liaison en cours…";
+    if(!navigator.onLine)return err.textContent="Pas de connexion : la liaison a besoin d'internet.";
+    try{const C=await window.CLOUD_READY;const r=await C.join($("pCode").value,"cuisine");
+      sv(KC,{cloud:{rid:r.rid,role:"cuisine"},resto:{nom:r.resto.nom,num:r.resto.num},managers:r.resto.managers||[],pin:r.resto.pin||null});
+      enterKitchen();
+    }catch(x){err.textContent=x&&x.message==="format"?"Le code fait 8 lettres puis 6 chiffres.":"Code incorrect ou expiré. Demande un nouveau code sur la tablette du bureau."}
+  });
+  $("pCode").focus();
+}
+/* code manager (pavé numérique) – renvoie true si le code est bon */
+function askPin(title){
+  return new Promise(res=>{
+    const c=cfg(),cc=cloudCfg();
+    if(!c.pin){dlgShow(`<h2>${esc(title||"Code manager")}</h2><p>Aucun code manager n'est encore défini. Le directeur doit le créer sur la tablette du bureau : Admin > Synchronisation et appareils > Code manager de l'écran cuisine.</p><div class="acts"><button class="btn ok" data-x>Fermer</button></div>`);return res(false)}
+    let v="";
+    dlgShow(`<h2>${esc(title||"Code manager")}</h2><p>Tape le code manager.</p><div class="pinv num" id="pinV"></div><div class="pin">${[1,2,3,4,5,6,7,8,9,"C",0,"OK"].map(k=>`<button class="btn pk${k==="OK"?" ok":""}" data-k="${k}">${k==="C"?"Effacer":k}</button>`).join("")}</div><div class="aerr" id="pinE"></div><div class="acts"><button class="btn" id="pinX">Annuler</button></div>`);
+    const show=()=>{$("pinV").textContent="●".repeat(v.length)||"—"};show();
+    $("pinX").addEventListener("click",()=>{closeMenu();res(false)});
+    adlg.querySelector(".pin").addEventListener("click",async e=>{
+      const b=e.target.closest("[data-k]");if(!b)return;const k=b.dataset.k;
+      if(k==="C"){v="";show();return}
+      if(k!=="OK"){if(v.length<8){v+=k;show()}return}
+      const ok=await window.CLOUD.checkPin(cc.rid,v,cfg().pin);
+      if(ok){closeMenu();res(true)}else{v="";show();$("pinE").textContent="Code incorrect."}
+    });
+  });
+}
+function kitchenMenu(){
+  const c=cfg(),cc=cloudCfg();
+  dlgShow(`<h2>Écran cuisine</h2><p>${esc(c.resto?.nom||"")} (${esc(c.resto?.num||"")}) · relié à la tablette du bureau. Les prix ne sont jamais affichés sur cet écran. Optima version ${VERSION}.</p>
+  <div class="acts"><button class="btn" id="kUn">Délier cet écran</button><button class="btn ok" data-x>Fermer</button></div>`);
+  $("kUn").addEventListener("click",async()=>{if(!await askPin("Délier cet écran"))return;
+    try{for(const k of Object.keys(localStorage))if(k.startsWith("optima-"))localStorage.removeItem(k)}catch(x){}location.reload()});
+}
+async function syncMenu(){
+  const cc=cloudCfg(),c=cfg();
+  if(!cc){
+    dlgShow(`<h2>Synchronisation et appareils</h2><p>La synchronisation relie la tablette du bureau et l'écran de la cuisine : pertes, DLC et clôtures sont partagées en direct. Les prix restent uniquement sur les tablettes du bureau.</p>
+    <p>Active-la sur <b>une seule</b> tablette (celle du bureau). Les autres appareils se relient ensuite avec un code.</p>
+    <div class="aerr" id="yErr"></div>
+    <div class="acts"><button class="btn" id="yLink">Relier à un restaurant déjà synchronisé</button><button class="btn" data-x>Fermer</button><button class="btn ok" id="yOn">Activer la synchronisation</button></div>`);
+    $("yOn").addEventListener("click",async()=>{
+      const err=$("yErr");if(!navigator.onLine)return err.textContent="Pas de connexion internet.";
+      err.className="aok";err.textContent="Création de l'espace du restaurant…";
+      try{const x=sess(),D=await openData(ub64(x.dk)),C=await window.CLOUD_READY;
+        const rid=await C.create(c.resto||{},c.managers||[],D);
+        const c2=cfg();c2.cloud={rid,role:"bureau"};sv(KC,c2);
+        P&&P.pushLocal&&await P.pushLocal(C,rid);window.OptimaDLC&&window.OptimaDLC.pushLocal&&await window.OptimaDLC.pushLocal(C.live(rid,"dlc"));
+        await startBureau();syncMenu();
+      }catch(x){console.warn(x);err.className="aerr";err.textContent="Échec de l'activation : "+(x&&x.code||x&&x.message||"erreur")}
+    });
+    $("yLink").addEventListener("click",()=>{
+      dlgShow(`<h2>Relier cette tablette</h2><p>Sur la tablette déjà synchronisée : Admin > Synchronisation et appareils > Relier une autre tablette du bureau. Entre le code affiché.</p>
+      <label class="fld"><span>Code de liaison</span><input id="lkC" autocapitalize="characters" spellcheck="false" placeholder="ABCD EFGH · 123 456"></label><div class="aerr" id="lkE"></div>
+      <div class="acts"><button class="btn" data-x>Annuler</button><button class="btn ok" id="lkOk">Relier</button></div>`);
+      $("lkOk").addEventListener("click",async()=>{const e2=$("lkE");e2.textContent="Liaison…";
+        try{const C=await window.CLOUD_READY,r=await C.join($("lkC").value,"bureau");const c2=cfg();c2.cloud={rid:r.rid,role:"bureau"};sv(KC,c2);await startBureau();syncMenu()}
+        catch(x){e2.textContent="Code incorrect ou expiré."}});
+    });
+    return;
+  }
+  let nb={bureau:0,cuisine:0};
+  try{const m=await (await window.CLOUD_READY).members(cc.rid);for(const r of Object.values(m))nb[r]=(nb[r]||0)+1}catch(x){}
+  dlgShow(`<h2>Synchronisation et appareils</h2><p><b class="plus">Synchronisation active.</b> Restaurant n° ${esc(cc.rid)} · ${nb.bureau} tablette${nb.bureau>1?"s":""} du bureau · ${nb.cuisine} écran${nb.cuisine>1?"s":""} cuisine.</p>
+  <p>Code manager de l'écran cuisine : ${c.pin?"défini":"<b class=\"moins\">pas encore défini</b>"}.</p>
+  <div class="olist"><button class="btn ob" id="yK"><b>Relier un écran cuisine</b><span>Affiche un code à taper sur l'écran de la cuisine.</span></button>
+  <button class="btn ob" id="yP"><b>Code manager de l'écran cuisine</b><span>Demandé en cuisine pour clôturer et pour les actions manager.</span></button>
+  <button class="btn ob" id="yB"><b>Relier une autre tablette du bureau</b><span>Pour une deuxième tablette avec les prix.</span></button></div>
+  <div class="acts"><button class="btn ok" data-x>Fermer</button></div>`);
+  const code=async role=>{const C=await window.CLOUD_READY;dlgShow(`<h2>Code de liaison</h2><p>Génération…</p>`);
+    try{const k=await C.pairCode(cc.rid,role);dlgShow(`<h2>${role==="cuisine"?"Relier l'écran cuisine":"Relier une tablette du bureau"}</h2><p>${role==="cuisine"?"Sur l'écran de la cuisine, ouvre Optima et touche « Cet appareil est l'écran de la cuisine », puis tape :":"Sur l'autre tablette : Admin > Synchronisation et appareils > Relier à un restaurant déjà synchronisé, puis tape :"}</p><div class="pairc num">${fmtPair(k)}</div><p class="amut">Valable 15 minutes.</p><div class="acts"><button class="btn ok" data-x>Terminé</button></div>`)}
+    catch(x){dlgShow(`<h2>Code de liaison</h2><p class="moins">Impossible de créer le code : vérifie la connexion internet.</p><div class="acts"><button class="btn ok" data-x>Fermer</button></div>`)}};
+  $("yK").addEventListener("click",()=>code("cuisine"));
+  $("yB").addEventListener("click",()=>code("bureau"));
+  $("yP").addEventListener("click",()=>{
+    dlgShow(`<h2>Code manager de l'écran cuisine</h2><p>4 à 8 chiffres. À donner uniquement aux managers.</p>
+    <label class="fld"><span>Nouveau code</span><input id="pin1" type="password" inputmode="numeric" autocomplete="off"></label>
+    <label class="fld"><span>Confirmation</span><input id="pin2" type="password" inputmode="numeric" autocomplete="off"></label><div class="aerr" id="pinErr"></div>
+    <div class="acts"><button class="btn" data-x>Annuler</button><button class="btn ok" id="pinOk">Enregistrer</button></div>`);
+    $("pinOk").addEventListener("click",async()=>{const a=$("pin1").value,b=$("pin2").value,e=$("pinErr");
+      if(!/^\d{4,8}$/.test(a))return e.textContent="Le code doit faire 4 à 8 chiffres.";if(a!==b)return e.textContent="Les deux codes ne correspondent pas.";
+      try{await (await window.CLOUD_READY).setPin(cc.rid,a);dlgShow(`<h2>Code manager enregistré</h2><p>Il est actif tout de suite sur l'écran de la cuisine.</p><div class="acts"><button class="btn ok" data-x>Fermer</button></div>`)}catch(x){e.textContent="Échec : vérifie la connexion internet."}});
+  });
+}
+/* ---------- démarrage ---------- */
+window.OPT={service,windowOf,cfg,closeService,share,download,resend,askPin,cloud:cloudCfg,kitchen:()=>(cloudCfg()||{}).role==="cuisine"};
+setInterval(()=>{
+  if(A.hidden){if(!OPT.kitchen()&&!sess()&&cfg().acc){sv(KS,null);usr.hidden=true;showLogin("Connexion expirée après 24 h. Reconnecte-toi.")}}
+  else if(mode==="login"){const el=$("lAl");if(el){const h=alHtml();el.hidden=!h;el.textContent=h}}
+},20000);
+(async()=>{
+  regSW();
+  const c=cfg();
+  if(c.cloud&&c.cloud.role==="cuisine")return enterKitchen();
+  if(c.cloud)startCommon().catch(e=>console.warn("cloud",e));
+  if(!c.acc)return showActivate();
+  const x=sess();if(!x)return showLogin();
+  try{await enter(ub64(x.dk))}catch(e){sv(KS,null);showLogin("Reconnecte-toi pour ouvrir Optima.")}
+})();
+}
+
+</script>
+<script type="module" src="cloud.js"></script>
+</body>
+</html>
