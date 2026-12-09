@@ -299,20 +299,20 @@ body.kitchen.ffopen #modF{display:block!important;grid-column:1/-1;grid-row:2/-1
 /* dictée vocale */
 .vbtn{display:inline-flex;align-items:center;gap:8px;min-height:46px;padding:0 20px;border-radius:12px;background:var(--y);color:var(--ink);font-weight:700;font-size:17px;border:0}
 .vbtn svg{width:22px;height:22px}
-.vov{position:fixed;inset:0;z-index:95;background:rgba(18,30,24,.5);display:grid;place-items:center;padding:16px}
-.vpan{background:#fff;border-radius:18px;width:min(760px,100%);max-height:calc(100vh - 32px);overflow:auto;padding:18px 20px;box-shadow:0 12px 40px rgba(0,0,0,.3)}
-.vtop{display:flex;align-items:center;gap:10px;font-size:20px}
-.vdot{width:14px;height:14px;border-radius:50%;background:#bbb}.vdot.on{background:#d71920;animation:ffbl 1s steps(2) infinite}
-.vmode{margin-left:auto;font-size:13px;color:var(--mut);text-transform:uppercase;letter-spacing:.05em}
-.vtxt{color:var(--mut);font-style:italic;min-height:24px;margin:8px 0}
-.vlist{display:flex;flex-direction:column;gap:8px}
-.vl{display:flex;align-items:center;gap:10px;border:1.5px solid var(--line);border-radius:12px;padding:8px 10px;font-size:18px}
+.vov{position:fixed;right:16px;bottom:16px;z-index:95;pointer-events:none}
+.vpan{pointer-events:auto;background:#fff;border:2px solid var(--g);border-radius:16px;width:min(460px,calc(100vw - 32px));max-height:52vh;overflow:auto;padding:12px 14px;box-shadow:0 10px 30px rgba(0,0,0,.28)}
+.vtop{display:flex;align-items:center;gap:8px;font-size:16px}
+.vdot{width:12px;height:12px;border-radius:50%;background:#bbb;flex:none}.vdot.on{background:#d71920;animation:ffbl 1s steps(2) infinite}
+.vmode{margin-left:auto;font-size:11px;color:var(--mut);text-transform:uppercase;letter-spacing:.05em;white-space:nowrap}
+.vtxt{color:var(--mut);font-style:italic;font-size:14px;min-height:18px;margin:6px 0}
+.vlist{display:flex;flex-direction:column;gap:6px}
+.vl{display:flex;align-items:center;gap:8px;border:1.5px solid var(--line);border-radius:10px;padding:5px 8px;font-size:15px}
 .vl.ok{border-color:var(--g);background:var(--gl)}.vl.bad{border-color:#e8890c;background:#fff4e5}
-.vl .vq{font-weight:800;min-width:70px}.vl .vn{flex:1}.vl small{color:var(--mut);display:block;font-size:13px}
-.vl button{min-width:44px;min-height:44px;border-radius:10px;border:1.5px solid var(--line);background:#fff;font-size:20px;font-weight:700}
-.vch{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}.vch button{font-size:14px;padding:0 10px;min-width:0}
-.vhint{font-size:14px;color:var(--mut)}
-.vacts{display:flex;gap:10px;justify-content:flex-end;flex-wrap:wrap;margin-top:12px}.vacts .btn{min-height:60px;font-size:19px;padding:0 24px}
+.vl .vq{font-weight:800;min-width:42px}.vl .vn{flex:1;min-width:0}.vl small{color:var(--mut);display:block;font-size:12px}
+.vl button{min-width:38px;min-height:38px;border-radius:9px;border:1.5px solid var(--line);background:#fff;font-size:17px;font-weight:700}
+.vch{display:flex;flex-wrap:wrap;gap:5px;margin-top:4px}.vch button{font-size:13px;padding:0 8px;min-width:0}
+.vhint{font-size:12px;color:var(--mut);margin:6px 0 0}
+.vacts{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap;margin-top:8px}.vacts .btn{min-height:48px;font-size:16px;padding:0 16px}
 </style>
 </head>
 <body>
@@ -400,7 +400,7 @@ body.kitchen.ffopen #modF{display:block!important;grid-column:1/-1;grid-row:2/-1
 </main>
 </div>
 <div class="depbar" id="depBar" hidden></div>
-<div class="vov" id="vOv" hidden><div class="vpan"><div class="vtop"><span class="vdot" id="vDot"></span><b id="vTitle">J'écoute…</b><span class="vmode" id="vMode"></span></div><p class="vtxt" id="vTxt"></p><div class="vlist" id="vList"></div><p class="vhint" id="vHint"></p><div class="vacts"><button class="btn" id="vNo">Annuler</button><button class="btn" id="vAgain">Reprendre l'écoute</button><button class="btn ok" id="vOk">Valider</button></div></div></div>
+<div class="vov" id="vOv" hidden><div class="vpan"><div class="vtop"><span class="vdot" id="vDot"></span><b id="vTitle">J'écoute…</b><span class="vmode" id="vMode"></span></div><p class="vtxt" id="vTxt"></p><div class="vlist" id="vList"></div><p class="vhint" id="vHint"></p><div class="vacts"><button class="btn" id="vNo">Annuler</button><button class="btn" id="vAgain">Reprendre</button><button class="btn ok" id="vOk">Valider</button></div></div></div>
 <div id="modF" hidden><div id="ffRoot" class="in"></div></div>
 <div id="modD">
 <header class="bar">
@@ -1385,10 +1385,13 @@ function parse(txt){
 }
 
 /* ---------- écoute ---------- */
-let rec=null,listening=false,finalTxt="",interim="",silT=null,RES={items:[],cmd:null},edits=[];
+let rec=null,listening=false,want=false,finalTxt="",interim="",silT=null,RES={items:[],cmd:null},edits=[],APPLIED={};
+const SIL=10000; /* arrêt après 10 s sans parler */
 function ui(){
   $("vDot").classList.toggle("on",listening);
-  $("vTitle").textContent=listening?"J'écoute… parle maintenant":"Vérifie puis valide";
+  const ff=CTX.mode==="ff";
+  $("vTitle").textContent=listening?(ff?"J'écoute… les équipiers sont placés au fur et à mesure":"J'écoute… prends ton temps"):(ff?"Écoute terminée":"Vérifie puis valide");
+  $("vOk").hidden=ff;$("vNo").textContent=ff?"Fermer":"Annuler";
   $("vMode").textContent=CTX.mode==="ff"?"Football field":"Pertes et DLC";
   $("vTxt").textContent=(finalTxt+" "+interim).trim()||"…";
   const L=RES.items;
@@ -1404,37 +1407,47 @@ function ui(){
       const nm=it.nom.split(" ")[0];
       if(!it.poste)return `<div class="vl bad"><span class="vq">?</span><div class="vn">${esc(nm)} : poste non compris</div><button data-del="${ix}">✕</button></div>`;
       if(!okp)return `<div class="vl bad"><span class="vq">→</span><div class="vn">${esc(nm)} · ${esc(it.poste.n)} : quelle ligne ?<div class="vch">${it.poste.lines.map(l=>`<button data-ln="${ix}:${l}">Ligne ${l}</button>`).join("")}</div></div><button data-del="${ix}">✕</button></div>`;
-      return `<div class="vl ok"><span class="vq">→</span><div class="vn">${esc(it.nom)}<small>${esc(it.poste.n)}${it.line?" ligne "+it.line:""}</small></div><button data-del="${ix}">✕</button></div>`}
-    if(it.kind==="ffdel")return `<div class="vl ok"><span class="vq">✕</span><div class="vn">Retirer ${esc(it.nom)} de son poste</div><button data-del="${ix}">✕</button></div>`;
+      return `<div class="vl ok"><span class="vq">✓</span><div class="vn">${esc(it.nom)}<small>placé : ${esc(it.poste.n)}${it.line?" ligne "+it.line:""}</small></div></div>`}
+    if(it.kind==="ffdel")return `<div class="vl ok"><span class="vq">✓</span><div class="vn">${esc(it.nom)}<small>retiré de son poste</small></div></div>`;
     return `<div class="vl bad"><span class="vq">?</span><div class="vn">Pas compris : « ${esc(it.txt)} »<small>non enregistré</small></div><button data-del="${ix}">✕</button></div>`;
   }).join(""):`<p class="vhint">${listening?"Exemple : « 2 nuggets, 3 viandes 10 1, 1 Big Mac complet » ou « timer salade Mac ligne 1 ».":"Rien compris. Touche « Reprendre l'écoute »."}</p>`;
   const nOk=L.filter(x=>(x.kind==="perte"&&x.p)||(x.kind==="dlc"&&x.pick)||(x.kind==="ff"&&x.poste&&(!x.poste.lines||x.line))||x.kind==="ffdel").length;
   $("vOk").disabled=!nOk||listening&&false;
   $("vOk").textContent=nOk?`Valider (${nOk})`:"Valider";
-  $("vHint").textContent=CTX.mode==="ff"?"« Rudy init ligne 1, Jennifer boissons drive » · « enlève Rudy » · dis « valider » ou « annuler ».":"Les lignes en orange ne seront pas enregistrées. Dis « valider » ou « annuler », ou touche les boutons. Pédale : appui court = valider, long = annuler.";
+  $("vHint").textContent=CTX.mode==="ff"?"« Rudy init ligne 1, Jennifer boissons drive » · « enlève Rudy ».":"Orange = pas enregistré. Dis « valider » ou « annuler ». Pédale : court = valider, long = annuler.";
 }
-function reparse(){const r=parse(finalTxt+" "+interim);RES.items=applyEdits(r.items);RES.cmd=r.cmd;ui();if(r.cmd&&!interim){stop();if(r.cmd==="ok")validate();else cancel()}}
+function reparse(){const r=parse(finalTxt+" "+interim);RES.items=applyEdits(r.items);RES.cmd=r.cmd;
+  if(CTX.mode==="ff"&&!interim)applyFF();
+  ui();if(r.cmd&&!interim){stop();if(CTX.mode==="ff"){cancel();return}if(r.cmd==="ok")validate();else cancel()}}
+/* football field : chaque équipier compris est placé tout de suite, sans validation */
+function applyFF(){const F=window.OptimaFF;if(!F||!F.voice.canEdit())return;
+  for(const it of RES.items){
+    if(it.kind==="ff"&&it.poste&&(!it.poste.lines||it.line)){const slot=it.poste.lines?it.poste.id+":L"+it.line:it.poste.id;if(APPLIED[it.nom]!==slot){F.voice.assign(it.nom,slot);APPLIED[it.nom]=slot}}
+    else if(it.kind==="ffdel"&&APPLIED[it.nom]!=="-"){F.voice.unassign(it.nom);APPLIED[it.nom]="-"}
+  }}
 /* corrections faites au doigt, rejouées après chaque nouvelle phrase */
 function applyEdits(items){for(const e of edits){const it=items[e.ix];if(!it)continue;
   if(e.t==="del")it._del=true;else if(e.t==="q")it.q=Math.max(1,it.q+e.d),it.hist=[it.q];else if(e.t==="ch"){it.p=it.choices[e.j];it.key=it.type+":"+it.p.w;it.choices=null}else if(e.t==="dz"){it.pick=it.choices[e.j]}else if(e.t==="ln")it.line=e.l}
   return items.filter(x=>!x._del)}
-function start(){
+async function start(){
   if(!SR){alert("La dictée n'est pas disponible sur ce navigateur. Utilise Chrome.");return}
-  CTX=context();finalTxt="";interim="";edits=[];RES={items:[],cmd:null};
-  $("vOv").hidden=false;listen();
+  CTX=context();finalTxt="";interim="";edits=[];APPLIED={};RES={items:[],cmd:null};
+  if(CTX.mode==="ff"&&!(await window.OptimaFF.voice.unlock()))return;
+  $("vOv").hidden=false;want=true;listen();
 }
 function listen(){
   try{rec&&rec.abort()}catch(e){}
   rec=new SR();rec.lang="fr-FR";rec.continuous=true;rec.interimResults=true;rec.maxAlternatives=1;
   rec.onresult=e=>{interim="";for(let k=e.resultIndex;k<e.results.length;k++){const r=e.results[k];if(r.isFinal)finalTxt+=" "+r[0].transcript;else interim+=r[0].transcript}
-    clearTimeout(silT);silT=setTimeout(stop,3000);reparse()};
-  rec.onerror=e=>{if(e.error==="not-allowed")$("vTxt").textContent="Micro refusé : autorise le micro pour ce site dans Chrome.";listening=false;ui()};
-  rec.onend=()=>{listening=false;interim="";reparse()};
-  try{rec.start();listening=true;clearTimeout(silT);silT=setTimeout(stop,6000)}catch(e){listening=false}
+    clearTimeout(silT);silT=setTimeout(stop,SIL);reparse()};
+  rec.onerror=e=>{if(e.error==="not-allowed"||e.error==="service-not-allowed"){want=false;$("vTxt").textContent="Micro refusé : autorise le micro pour ce site dans Chrome."}};
+  /* Chrome coupe parfois le micro tout seul : on relance tant que l'écoute n'est pas terminée */
+  rec.onend=()=>{if(interim){finalTxt+=" "+interim;interim=""}if(want){try{rec.start();return}catch(e){}}listening=false;reparse()};
+  try{rec.start();listening=true;clearTimeout(silT);silT=setTimeout(stop,SIL)}catch(e){listening=false}
   ui();
 }
-function stop(){clearTimeout(silT);try{rec&&rec.stop()}catch(e){}listening=false;ui()}
-function cancel(){stop();try{rec&&rec.abort()}catch(e){}$("vOv").hidden=true;log("annulé")}
+function stop(){want=false;clearTimeout(silT);try{rec&&rec.stop()}catch(e){}listening=false;ui()}
+function cancel(){const ff=CTX&&CTX.mode==="ff";stop();try{rec&&rec.abort()}catch(e){}$("vOv").hidden=true;log(ff?"football field":"annulé")}
 async function validate(){
   stop();
   const L=RES.items,P=window.OptimaPertes,D=window.OptimaDLC,F=window.OptimaFF;
@@ -1462,12 +1475,12 @@ $("vList").addEventListener("click",e=>{
   else if(g("ch")){const [ix,j]=g("ch").split(":").map(Number);edits.push({t:"ch",ix,j})}
   else if(g("dz")){const [ix,j]=g("dz").split(":").map(Number);edits.push({t:"dz",ix,j})}
   else if(g("ln")){const [ix,l]=g("ln").split(":");edits.push({t:"ln",ix:+ix,l})}
-  reparse();
+  reparse();if(CTX.mode==="ff")applyFF(),ui();
 });
 $("vOk").addEventListener("click",validate);
 $("vNo").addEventListener("click",cancel);
-$("vAgain").addEventListener("click",()=>{if(!listening)listen()});
-$("vBtn").addEventListener("click",()=>{if($("vOv").hidden)start();else if(listening)stop();else listen()});
+$("vAgain").addEventListener("click",()=>{if(!listening){want=true;listen()}});
+$("vBtn").addEventListener("click",()=>{if($("vOv").hidden)start();else if(listening)stop();else{want=true;listen()}});
 /* pédale (tourne-page Bluetooth = clavier) : appui court = écouter / valider, appui long = annuler */
 const PK=new Set(["PageDown","PageUp","ArrowRight","ArrowLeft","ArrowDown","ArrowUp","Enter"," ","MediaPlayPause","AudioVolumeUp","AudioVolumeDown"]);
 let kd=0;
@@ -1475,9 +1488,9 @@ document.addEventListener("keydown",e=>{if(!PK.has(e.key)||/input|textarea|selec
 document.addEventListener("keyup",e=>{if(!PK.has(e.key)||!kd)return;const long=Date.now()-kd>700;kd=0;e.preventDefault();
   if($("vOv").hidden){if(!long)start();return}
   if(listening){stop();return}
-  if(long)cancel();else validate();},true);
+  if(long||CTX.mode==="ff")cancel();else validate();},true);
 if(SR)$("vBtn").hidden=false;
-window.OptimaVoice={parse:t=>{CTX=context();return parse(t)},start,preview:t=>{CTX=context();finalTxt=t;interim="";edits=[];RES={items:[],cmd:null};$("vOv").hidden=false;listening=false;reparse()}};
+window.OptimaVoice={parse:t=>{CTX=context();return parse(t)},start,preview:t=>{CTX=context();finalTxt=t;interim="";edits=[];RES={items:[],cmd:null};$("vOv").hidden=false;listening=false;APPLIED={};reparse()}};
 })();
 
 </script>
@@ -2744,7 +2757,7 @@ return {QRCode:R("index"),L:R("QRErrorCorrectLevel")};})();
 <script>
 {
 const $=id=>document.getElementById(id);
-const VERSION="2026.12.09-2252";
+const VERSION="2026.12.09-2256";
 window.CLOUD_READY=window.CLOUD?Promise.resolve(window.CLOUD):new Promise(r=>{window.__cloudRes=r});
 const cloudCfg=()=>(ld("optima-cfg-v1",{})||{}).cloud||null;
 const KC="optima-cfg-v1",KS="optima-sess-v1",KQ="optima-queue-v1",DAY=864e5;
