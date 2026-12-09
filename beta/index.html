@@ -2160,7 +2160,7 @@ return {QRCode:R("index"),L:R("QRErrorCorrectLevel")};})();
 <script>
 {
 const $=id=>document.getElementById(id);
-const VERSION="2026.12.09-2135";
+const VERSION="2026.12.09-2200";
 window.CLOUD_READY=window.CLOUD?Promise.resolve(window.CLOUD):new Promise(r=>{window.__cloudRes=r});
 const cloudCfg=()=>(ld("optima-cfg-v1",{})||{}).cloud||null;
 const KC="optima-cfg-v1",KS="optima-sess-v1",KQ="optima-queue-v1",DAY=864e5;
@@ -2589,7 +2589,7 @@ $("updB").addEventListener("click",()=>{wantReload=true;if(REG&&REG.waiting)REG.
 
 /* ---------- synchronisation (Firebase) ---------- */
 let CL=null,COMMON=false,BUREAU=false;
-const fmtPair=c=>c.slice(0,4)+" "+c.slice(4,8)+" · "+c.slice(8,11)+" "+c.slice(11);
+const fmtPair=c=>c.slice(0,3)+" "+c.slice(3);
 async function startCommon(){
   if(COMMON)return CL;COMMON=true;
   const cc=cloudCfg(),C=await window.CLOUD_READY;await C.ready();CL=C;
@@ -2633,7 +2633,7 @@ async function enterKitchen(){
 function showPair(msg){
   mode="pair";
   screen(`<h1>Écran de la cuisine</h1><p class="amut">${esc(msg||"Sur la tablette du bureau : Admin > Synchronisation et appareils > Relier un écran cuisine. Entre ici le code affiché (valable 15 minutes).")}</p>
-  <form id="fPair" autocomplete="off"><label class="fld"><span>Code de liaison</span><input id="pCode" autocapitalize="characters" spellcheck="false" placeholder="ABCD EFGH · 123 456" required></label>
+  <form id="fPair" autocomplete="off"><label class="fld"><span>Code de liaison</span><input id="pCode" autocapitalize="characters" spellcheck="false" placeholder="123 456" inputmode="numeric" required></label>
   <div class="aerr" id="pErr"></div><button class="abtn" type="submit">Relier cet écran</button></form>
   <button class="alink" type="button" id="pBack">Retour à l'activation</button>`);
   $("pBack").addEventListener("click",()=>showActivate());
@@ -2643,7 +2643,7 @@ function showPair(msg){
     try{const C=await window.CLOUD_READY;const r=await C.join($("pCode").value,"cuisine");
       sv(KC,{cloud:{rid:r.rid,role:"cuisine"},resto:{nom:r.resto.nom,num:r.resto.num},managers:r.resto.managers||[],pin:r.resto.pin||null});
       enterKitchen();
-    }catch(x){err.textContent=x&&x.message==="format"?"Le code fait 8 lettres puis 6 chiffres.":"Code incorrect ou expiré. Demande un nouveau code sur la tablette du bureau."}
+    }catch(x){err.textContent=x&&x.message==="format"?"Le code fait 6 chiffres.":"Code incorrect ou expiré. Demande un nouveau code sur la tablette du bureau."}
   });
   $("pCode").focus();
 }
@@ -2691,7 +2691,7 @@ async function syncMenu(){
     });
     $("yLink").addEventListener("click",()=>{
       dlgShow(`<h2>Relier cette tablette</h2><p>Sur la tablette déjà synchronisée : Admin > Synchronisation et appareils > Relier une autre tablette du bureau. Entre le code affiché.</p>
-      <label class="fld"><span>Code de liaison</span><input id="lkC" autocapitalize="characters" spellcheck="false" placeholder="ABCD EFGH · 123 456"></label><div class="aerr" id="lkE"></div>
+      <label class="fld"><span>Code de liaison</span><input id="lkC" autocapitalize="characters" spellcheck="false" placeholder="123 456" inputmode="numeric"></label><div class="aerr" id="lkE"></div>
       <div class="acts"><button class="btn" data-x>Annuler</button><button class="btn ok" id="lkOk">Relier</button></div>`);
       $("lkOk").addEventListener("click",async()=>{const e2=$("lkE");e2.textContent="Liaison…";
         try{const C=await window.CLOUD_READY,r=await C.join($("lkC").value,"bureau");const c2=cfg();c2.cloud={rid:r.rid,role:"bureau"};sv(KC,c2);await startBureau();syncMenu()}

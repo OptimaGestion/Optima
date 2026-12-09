@@ -50,18 +50,27 @@ const api={
     await b.commit();
     return rid;
   },
-  /* bureau : code d'appairage pour un nouvel appareil */
+  /* bureau : code de liaison à 6 chiffres (15 minutes) */
   async pairCode(rid,role){
-    const c=code6();
-    await setDoc(sub(rid,"pair",c),{role,exp:Timestamp.fromMillis(Date.now()+15*60000)});
-    return rid+c;
+    const exp=Timestamp.fromMillis(Date.now()+15*60000);
+    for(let i=0;i<8;i++){
+      const c=code6(),L=doc(db,"liaison",c);
+      const cur=await getDoc(L).catch(()=>null);
+      if(cur&&cur.exists()&&cur.data().exp.toMillis()>Date.now())continue;
+      await setDoc(sub(rid,"pair",c),{role,exp});
+      await setDoc(L,{rid,exp});
+      return c;
+    }
+    throw new Error("code");
   },
-  /* nouvel appareil : rejoindre avec le code (8 lettres + 6 chiffres) */
+  /* nouvel appareil : rejoindre avec le code à 6 chiffres */
   async join(full,role){
-    const s=String(full).toUpperCase().replace(/[^A-Z0-9]/g,"");
-    if(s.length!==14)throw new Error("format");
-    const rid=s.slice(0,8),c=s.slice(8);
+    const c=String(full).replace(/\D/g,"");
+    if(c.length!==6)throw new Error("format");
     await signIn();
+    let rid=null;
+    try{const L=await getDocFromServer(doc(db,"liaison",c));if(L.exists()&&L.data().exp.toMillis()>Date.now())rid=L.data().rid}catch(e){}
+    if(!rid)throw new Error("code");
     /* la règle de sécurité vérifie le code, sa validité et le rôle prévu */
     try{await updateDoc(R(rid),new FieldPath("members",UID),role,"lastCode",c)}catch(e){throw new Error("code")}
     const snap=await getDocFromServer(R(rid));
