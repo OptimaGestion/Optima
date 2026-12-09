@@ -6,7 +6,9 @@ import {initializeFirestore,persistentLocalCache,persistentMultipleTabManager,do
 const CONF={"apiKey":"AIzaSyCh3gQTxVYmXb6K3WR_Y7-zwkuS3T_mVTI","authDomain":"optima-83a11.firebaseapp.com","projectId":"optima-83a11","storageBucket":"optima-83a11.firebasestorage.app","messagingSenderId":"777685900460","appId":"1:777685900460:web:6784bbcf44f2bee6559309"};
 const app=initializeApp(CONF);
 const auth=getAuth(app);
-const db=initializeFirestore(app,{localCache:persistentLocalCache({tabManager:persistentMultipleTabManager()})});
+let db;
+try{db=initializeFirestore(app,{localCache:persistentLocalCache({tabManager:persistentMultipleTabManager()})})}
+catch(e){console.warn("cache local indisponible",e);db=initializeFirestore(app,{})}
 
 let UID=null;
 const authReady=new Promise(res=>{const off=onAuthStateChanged(auth,u=>{if(u){UID=u.uid;off();res(u)}})});
@@ -68,11 +70,13 @@ const api={
     const c=String(full).replace(/\D/g,"");
     if(c.length!==6)throw new Error("format");
     await signIn();
-    let rid=null;
-    try{const L=await getDocFromServer(doc(db,"liaison",c));if(L.exists()&&L.data().exp.toMillis()>Date.now())rid=L.data().rid}catch(e){}
-    if(!rid)throw new Error("code");
+    let rid=null,L=null;
+    try{L=await getDocFromServer(doc(db,"liaison",c))}catch(e){throw Object.assign(new Error("lecture"),{detail:e.code||e.message})}
+    if(!L.exists())throw Object.assign(new Error("code"),{detail:"inconnu"});
+    if(L.data().exp.toMillis()<=Date.now())throw Object.assign(new Error("code"),{detail:"expiré"});
+    rid=L.data().rid;
     /* la règle de sécurité vérifie le code, sa validité et le rôle prévu */
-    try{await updateDoc(R(rid),new FieldPath("members",UID),role,"lastCode",c)}catch(e){throw new Error("code")}
+    try{await updateDoc(R(rid),new FieldPath("members",UID),role,"lastCode",c)}catch(e){throw Object.assign(new Error("code"),{detail:"refusé ("+(e.code||e.message)+")"})}
     const snap=await getDocFromServer(R(rid));
     return {rid,role,resto:snap.data()};
   },

@@ -2160,7 +2160,7 @@ return {QRCode:R("index"),L:R("QRErrorCorrectLevel")};})();
 <script>
 {
 const $=id=>document.getElementById(id);
-const VERSION="2026.12.09-2200";
+const VERSION="2026.12.09-2206";
 window.CLOUD_READY=window.CLOUD?Promise.resolve(window.CLOUD):new Promise(r=>{window.__cloudRes=r});
 const cloudCfg=()=>(ld("optima-cfg-v1",{})||{}).cloud||null;
 const KC="optima-cfg-v1",KS="optima-sess-v1",KQ="optima-queue-v1",DAY=864e5;
@@ -2643,7 +2643,7 @@ function showPair(msg){
     try{const C=await window.CLOUD_READY;const r=await C.join($("pCode").value,"cuisine");
       sv(KC,{cloud:{rid:r.rid,role:"cuisine"},resto:{nom:r.resto.nom,num:r.resto.num},managers:r.resto.managers||[],pin:r.resto.pin||null});
       enterKitchen();
-    }catch(x){err.textContent=x&&x.message==="format"?"Le code fait 6 chiffres.":"Code incorrect ou expiré. Demande un nouveau code sur la tablette du bureau."}
+    }catch(x){console.warn(x);err.textContent=x&&x.message==="format"?"Le code fait 6 chiffres.":x&&x.message==="lecture"?"Impossible de joindre le serveur ("+(x.detail||"")+"). Vérifie la connexion internet.":"Code incorrect ou expiré. Demande un nouveau code sur la tablette du bureau."+(x&&x.detail?" [détail : "+x.detail+"]":"")}
   });
   $("pCode").focus();
 }
