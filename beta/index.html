@@ -973,13 +973,13 @@ const POSTES=[
  {id:"garn34",n:"Garniture",g:"4/11/6/13",lines:["3","4"],v:["garniture","garni"]},
  {id:"init34",n:"Init.",g:"4/13/6/15",lines:["3","4"],v:["init","initiation","initiateur"]},
  {id:"pc3",n:"Prise co. 3",g:"5/15/6/17",v:["prise co 3","prise de commande 3","prise co trois"]},
- {id:"caisse",n:"Caisse",g:"6/1/8/3",v:["caisse","comptoir"]},
- {id:"verif",n:"Vérif",g:"6/4/8/6",v:["verif","verification"]},
- {id:"bcomp",n:"Boissons comptoir",g:"6/7/8/9",v:["boissons comptoir","boisson comptoir"]},
- {id:"grill",n:"Grill",g:"6/11/7/14",v:["grill","grille"]},
- {id:"sat",n:"S.A.T",g:"8/4/9/6",multi:true,v:["s a t","sat"]},
- {id:"plonge",n:"Plonge",g:"7/9/8/12",v:["plonge"]},
- {id:"lobby",n:"Lobby",g:"9/1/10/3",v:["lobby","salle"]}
+ {id:"caisse",n:"Caisse",g:"7/1/9/3",v:["caisse","comptoir"]},
+ {id:"verif",n:"Vérif",g:"8/4/10/6",v:["verif","verification"]},
+ {id:"bcomp",n:"Boissons comptoir",g:"8/7/11/9",v:["boissons comptoir","boisson comptoir"]},
+ {id:"grill",n:"Grill",g:"7/11/8/14",v:["grill","grille"]},
+ {id:"sat",n:"S.A.T",g:"10/4/11/6",multi:true,v:["s a t","sat"]},
+ {id:"plonge",n:"Plonge",g:"9/9/10/12",v:["plonge"]},
+ {id:"lobby",n:"Lobby",g:"10/1/11/3",v:["lobby","salle"]}
 ];
 /* clés d'emplacement : poste simple → id ; lignes → id:L1 (dessous) / id:L2 (dessus) */
 const slotsOf=p=>p.lines?p.lines.map(l=>p.id+":L"+l):[p.id];
@@ -2485,7 +2485,7 @@ return {QRCode:R("index"),L:R("QRErrorCorrectLevel")};})();
 <script>
 {
 const $=id=>document.getElementById(id);
-const VERSION="2026.12.09-2232";
+const VERSION="2026.12.09-2235";
 window.CLOUD_READY=window.CLOUD?Promise.resolve(window.CLOUD):new Promise(r=>{window.__cloudRes=r});
 const cloudCfg=()=>(ld("optima-cfg-v1",{})||{}).cloud||null;
 const KC="optima-cfg-v1",KS="optima-sess-v1",KQ="optima-queue-v1",DAY=864e5;
