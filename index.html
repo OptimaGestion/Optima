@@ -237,6 +237,82 @@ tfoot td{font-weight:700;border:0;border-top:1.5px solid var(--ink);font-size:16
 .upd[hidden]{display:none}
 .upd button{min-height:44px;padding:0 16px;border-radius:10px;background:var(--y);color:var(--ink);font-weight:700}
 .rb{margin:18px 0 6px;font-size:15px;letter-spacing:.04em;text-transform:uppercase;color:var(--g)}.rnone{color:var(--mut);margin:4px 0 8px}.rtot{color:var(--ink);display:flex;justify-content:space-between;align-items:center;border-top:2px solid var(--g);margin-top:16px;padding-top:10px;font-size:17px}.rtot b{font-size:19px}
+/* liaison, code manager */
+.alink{display:block;margin:16px auto 0;background:none;border:0;color:var(--g);font-weight:600;text-decoration:underline;font-size:15px;min-height:44px}
+.pairc{font-size:clamp(30px,5vw,44px);font-weight:700;letter-spacing:.06em;text-align:center;background:var(--gl);color:var(--gd);border-radius:14px;padding:18px 10px;margin:12px 0}
+.pinv{font-size:34px;letter-spacing:.3em;text-align:center;min-height:48px;margin:6px 0 10px}
+.pin{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;max-width:360px;margin:0 auto}
+.pin .pk{min-height:64px;font-size:24px;font-weight:700}
+/* écran cuisine : pertes et DLC côte à côte, sans prix */
+body.kitchen{display:grid;grid-template-columns:56fr 44fr;grid-template-rows:auto minmax(0,1fr);height:100vh;height:100dvh;overflow:hidden}
+body.kitchen>.nav{grid-column:1/-1}
+body.kitchen .mods{display:none}
+body.kitchen #modP,body.kitchen #modD{display:block;overflow:auto;min-height:0;overscroll-behavior:contain}
+body.kitchen #modP[hidden],body.kitchen #modD[hidden]{display:block!important}
+body.kitchen #modP{grid-column:1;grid-row:2;border-right:4px solid var(--g)}
+body.kitchen #modD{grid-column:2;grid-row:2}
+body.kitchen #modP::before,body.kitchen #modD::before{content:"Pertes";display:block;background:#fff;border-bottom:1px solid var(--line);padding:8px 24px;font-weight:700;font-size:14px;letter-spacing:.08em;text-transform:uppercase;color:var(--g)}
+body.kitchen #modD::before{content:"Traçabilité DLC"}
+body.kitchen .cost{display:none}
+body.kitchen .in{max-width:none}
+body.kitchen .grid{grid-template-columns:repeat(auto-fill,minmax(360px,1fr))}body.kitchen .dgrid{grid-template-columns:repeat(auto-fill,minmax(330px,1fr))}
+body.kitchen .dtabs{flex-wrap:wrap}
+@media (orientation:portrait){
+ body.kitchen{grid-template-columns:1fr;grid-template-rows:auto minmax(0,1fr) minmax(0,1fr)}
+ body.kitchen #modP{grid-column:1;grid-row:2;border-right:0;border-bottom:4px solid var(--g)}
+ body.kitchen #modD{grid-column:1;grid-row:3}
+}
+/* football field */
+.kff{display:none;min-height:46px;padding:0 20px;border-radius:10px;background:rgba(255,255,255,.14);color:#fff;font-weight:700;font-size:16px;border:1.5px solid rgba(255,255,255,.4)}
+body.kitchen .kff{display:inline-flex;align-items:center}
+body.kitchen.ffopen .kff{background:#fff;color:var(--gd)}
+body.kitchen #modF{display:none}
+body.kitchen.ffopen #modP,body.kitchen.ffopen #modD{display:none!important}
+body.kitchen.ffopen #modF{display:block!important;grid-column:1/-1;grid-row:2/-1;overflow:auto}
+.ffwrap{display:grid;grid-template-columns:300px minmax(0,1fr);gap:16px;padding:16px 0 24px;align-items:start}
+@media(max-width:900px){.ffwrap{grid-template-columns:minmax(0,1fr)}}
+.ffbox{background:#fff;border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin-bottom:12px}
+.ffbox h3{margin:0 0 8px;font-size:14px;text-transform:uppercase;letter-spacing:.05em;color:var(--g)}
+.ffbox select{width:100%;min-height:44px;font:inherit;border:1.5px solid var(--line);border-radius:10px;padding:0 10px;background:#fff}
+.ffmeta{display:flex;justify-content:space-between;margin-top:10px;font-size:14px}.ffmeta span{color:var(--mut)}
+.ffsv{display:flex;gap:6px;margin-top:10px}
+.fflist{display:flex;flex-wrap:wrap;gap:6px;min-height:56px}
+.ffno{color:var(--mut);font-size:14px;margin:4px 0}
+.ffact{display:flex;flex-wrap:wrap;gap:8px}.ffok{color:var(--g);font-weight:700;align-self:center}
+.ffplan{display:grid;grid-template-columns:repeat(16,minmax(0,1fr));grid-auto-rows:minmax(64px,auto);gap:8px;background:#eef3f0;border:2px solid var(--g);border-radius:14px;padding:10px}
+.ffp{background:#fff;border:1.5px solid var(--g);border-radius:10px;display:flex;flex-direction:column;overflow:hidden;min-width:0}
+.ffh{background:var(--g);color:#fff;font-weight:700;font-size:12px;line-height:1.15;padding:4px 8px;text-transform:uppercase;letter-spacing:.03em}
+.ffp.ln .ffh{text-align:center}
+.ffs{flex:1;min-height:46px;padding:4px;display:flex;flex-wrap:wrap;gap:4px;align-items:center;position:relative}
+.ffs.over{background:var(--gl);outline:2px dashed var(--g);outline-offset:-3px}
+.ffs i{position:absolute;right:5px;bottom:2px;font-size:10px;color:var(--mut);font-style:normal;font-weight:700}
+.ffe{color:#b7c0ba;padding-left:4px}
+.ffc{display:flex;flex-direction:column;align-items:flex-start;background:var(--gl);border:1.5px solid var(--g);border-radius:8px;padding:3px 8px;text-align:left;touch-action:none;min-height:40px;max-width:100%;cursor:grab}
+.ffc b{font-size:14px;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}.ffc small{font-size:11px;color:var(--mut);white-space:nowrap}
+.ffc.sel{background:var(--y);border-color:var(--ink)}
+.ffc.due{background:#d71920;border-color:#d71920;color:#fff;animation:ffbl 1s steps(2) infinite}.ffc.due small{color:#fff}
+@keyframes ffbl{50%{opacity:.45}}
+.ffghost{position:fixed;z-index:200;pointer-events:none;translate:-50% -50%;background:var(--y);padding:8px 14px;border-radius:10px;font-weight:700;box-shadow:0 6px 18px rgba(0,0,0,.25)}
+.depbar{position:fixed;top:84px;left:50%;translate:-50% 0;z-index:60;display:flex;flex-direction:column;gap:8px;max-width:calc(100vw - 32px)}
+.dep{display:flex;gap:16px;align-items:center;justify-content:space-between;background:#d71920;color:#fff;border-radius:14px;padding:10px 12px 10px 20px;font-size:20px;box-shadow:0 8px 24px rgba(0,0,0,.3)}
+.dep .btn.ok{background:#fff;color:#d71920;border-color:#fff;min-height:52px;font-size:18px}
+/* dictée vocale */
+.vbtn{display:inline-flex;align-items:center;gap:8px;min-height:46px;padding:0 20px;border-radius:12px;background:var(--y);color:var(--ink);font-weight:700;font-size:17px;border:0}
+.vbtn svg{width:22px;height:22px}
+.vov{position:fixed;right:16px;bottom:16px;z-index:95;pointer-events:none}
+.vpan{pointer-events:auto;background:#fff;border:2px solid var(--g);border-radius:16px;width:min(460px,calc(100vw - 32px));max-height:52vh;overflow:auto;padding:12px 14px;box-shadow:0 10px 30px rgba(0,0,0,.28)}
+.vtop{display:flex;align-items:center;gap:8px;font-size:16px}
+.vdot{width:12px;height:12px;border-radius:50%;background:#bbb;flex:none}.vdot.on{background:#d71920;animation:ffbl 1s steps(2) infinite}
+.vmode{margin-left:auto;font-size:11px;color:var(--mut);text-transform:uppercase;letter-spacing:.05em;white-space:nowrap}
+.vtxt{color:var(--mut);font-style:italic;font-size:14px;min-height:18px;margin:6px 0}
+.vlist{display:flex;flex-direction:column;gap:6px}
+.vl{display:flex;align-items:center;gap:8px;border:1.5px solid var(--line);border-radius:10px;padding:5px 8px;font-size:15px}
+.vl.ok{border-color:var(--g);background:var(--gl)}.vl.bad{border-color:#e8890c;background:#fff4e5}
+.vl .vq{font-weight:800;min-width:42px}.vl .vn{flex:1;min-width:0}.vl small{color:var(--mut);display:block;font-size:12px}
+.vl button{min-width:38px;min-height:38px;border-radius:9px;border:1.5px solid var(--line);background:#fff;font-size:17px;font-weight:700}
+.vch{display:flex;flex-wrap:wrap;gap:5px;margin-top:4px}.vch button{font-size:13px;padding:0 8px;min-width:0}
+.vhint{font-size:12px;color:var(--mut);margin:6px 0 0}
+.vacts{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap;margin-top:8px}.vacts .btn{min-height:48px;font-size:16px;padding:0 16px}
 </style>
 </head>
 <body>
@@ -275,7 +351,10 @@ tfoot td{font-weight:700;border:0;border-top:1.5px solid var(--ink);font-size:16
     <div class="mods" role="tablist">
       <button class="mod" data-m="P" role="tab">Pertes</button>
       <button class="mod on" data-m="D" role="tab">DLC<span class="bdg num" id="navB" hidden></span></button>
+      <button class="mod" data-m="F" role="tab" id="modFbtn" hidden>Football field</button>
     </div>
+    <button class="kff" id="kFF">Football field</button>
+    <button class="vbtn" id="vBtn" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>Dicter</button>
     <div class="sp1"></div>
     <button class="snd off" id="snd">Touchez l'écran pour activer le son</button>
     <span class="clk num" id="clk"></span>
@@ -320,6 +399,9 @@ tfoot td{font-weight:700;border:0;border-top:1.5px solid var(--ink);font-size:16
   <p class="note" id="mnote" hidden>Listes et prix NP6 du 27/11/2026 : 162 pertes vides (prix par unité d'usage) et 210 pertes complètes (coût sur place). Bascule Open / Close à 15h, à confirmer.</p>
 </main>
 </div>
+<div class="depbar" id="depBar" hidden></div>
+<div class="vov" id="vOv" hidden><div class="vpan"><div class="vtop"><span class="vdot" id="vDot"></span><b id="vTitle">J'écoute…</b><span class="vmode" id="vMode"></span></div><p class="vtxt" id="vTxt"></p><div class="vlist" id="vList"></div><p class="vhint" id="vHint"></p><div class="vacts"><button class="btn" id="vNo">Annuler</button><button class="btn" id="vAgain">Reprendre</button><button class="btn ok" id="vOk">Valider</button></div></div></div>
+<div id="modF" hidden><div id="ffRoot" class="in"></div></div>
 <div id="modD">
 <header class="bar">
   <div class="in top">
@@ -346,11 +428,11 @@ tfoot td{font-weight:700;border:0;border-top:1.5px solid var(--ink);font-size:16
 
 <script>
 window.initPertes=function(D){
-const VIDES=D.v;
-const COMPLETES=D.c;
-const LIST={vides:VIDES,completes:COMPLETES},LBL={vides:"Vide",completes:"Complète"};
+let LIST={vides:D.v,completes:D.c},IDX={};const LBL={vides:"Vide",completes:"Complète"};
+const setIdx=()=>{IDX={vides:new Map(LIST.vides.map(p=>[p.w,p])),completes:new Map(LIST.completes.map(p=>[p.w,p]))}};setIdx();
 const K="optima-pertes-v1";
-const IDX={vides:new Map(VIDES.map(p=>[p.w,p])),completes:new Map(COMPLETES.map(p=>[p.w,p]))};
+const MONEY=()=>window.OPT_MONEY!==false;
+let CLD=null;/* {C,rid,role,live} quand la synchronisation est active */
 const UNIT={PC:"pièce",KG:"kg",TR:"tranche",L:"litre",LT:"litre",LI:"litre",FE:"feuille"};
 const fq=(q,p)=>q&&p.s?q.toLocaleString("fr-FR",{minimumFractionDigits:1,maximumFractionDigits:1}):String(q);
 const nf=x=>x.toLocaleString("fr-FR",{maximumFractionDigits:1});
@@ -367,13 +449,12 @@ const save=()=>{try{localStorage.setItem(K,JSON.stringify(st))}catch(e){}};
 let tab="vides",cat="Tous",query="";
 const service=()=>OPT.service().svc;
 const prod=k=>{const i=k.indexOf(":"),t=k.slice(0,i);return {t,p:IDX[t]?IDX[t].get(k.slice(i+1)):null}};
-for(const k of Object.keys(st.counts))if(!prod(k).p)delete st.counts[k];
-st.log=st.log.filter(l=>prod(l.k).p);
+if(!(OPT.cloud&&OPT.cloud())){for(const k of Object.keys(st.counts))if(!prod(k).p)delete st.counts[k];st.log=st.log.filter(l=>prod(l.k).p)}
 const lim=Date.now()-14*864e5;for(const h of st.hist)if(h.f&&new Date(h.date).getTime()<lim){delete h.f}
 st.hist=st.hist.filter(h=>new Date(h.date).getTime()>Date.now()-120*864e5);
 
 function lines(){
-  return Object.keys(st.counts).filter(k=>st.counts[k]>0).map(k=>{const {t,p}=prod(k);return {k,t,p,q:st.counts[k],c:st.counts[k]*(p.p||0)}})
+  return Object.keys(st.counts).filter(k=>st.counts[k]>0&&prod(k).p).map(k=>{const {t,p}=prod(k);return {k,t,p,q:st.counts[k],c:st.counts[k]*(p.p||0)}})
     .sort((a,b)=>a.t===b.t?LIST[a.t].indexOf(a.p)-LIST[b.t].indexOf(b.p):a.t==="vides"?-1:1);
 }
 /* récap : deux blocs séparés vides / complètes ; money=false → sans aucun montant */
@@ -403,7 +484,7 @@ function renderGrid(){
     const k=tab+":"+p.w,q=st.counts[k]||0;
     return `<div class="tile${q?" has":""}" data-k="${k}">
       <svg class="ic" viewBox="0 0 48 48" aria-hidden="true"><use href="#i-${p.i}"/></svg>
-      <div class="nm"><b>${p.n}</b><span>${tab==="vides"?"WRIN":"Code"} ${p.w} · ${UNIT[p.u]||p.u}${p.p==null?"":" · "+eur(p.p)}</span></div>
+      <div class="nm"><b>${p.n}</b><span>${tab==="vides"?"WRIN":"Code"} ${p.w} · ${UNIT[p.u]||p.u}${p.p==null||!MONEY()?"":" · "+eur(p.p)}</span></div>
       <output class="q num">${fq(q,p)}</output>
       <button class="mi" data-k="${k}" data-d="-1" aria-label="Retirer : ${p.n}">−</button>
       <button class="pl" data-k="${k}" data-d="1" aria-label="Ajouter : ${p.n}">+</button>
@@ -416,23 +497,25 @@ function renderHead(pulse){
   $("split").textContent="Vides "+eur(s.vides)+" · Complètes "+eur(s.completes);
   const d=new Date().toLocaleDateString("fr-FR",{weekday:"long",day:"numeric",month:"long"});
   $("when").innerHTML=SV0.open?`<i class="dot"></i>${svc} en cours · ${d}`:`Restaurant fermé · dernier service : ${svc} · ${d}`;
-  $("cV").textContent=s.nv?`${nf(s.nv)} · ${eur(s.vides)}`:"";
-  $("cC").textContent=s.nc?`${nf(s.nc)} · ${eur(s.completes)}`:"";
+  $("cV").textContent=s.nv?(MONEY()?`${nf(s.nv)} · ${eur(s.vides)}`:nf(s.nv)):"";
+  $("cC").textContent=s.nc?(MONEY()?`${nf(s.nc)} · ${eur(s.completes)}`:nf(s.nc)):"";
   $("cH").textContent=st.hist.length?`${st.hist.length} clôture${st.hist.length>1?"s":""}`:"";
   const SV=OPT.service();for(const b of document.querySelectorAll(".clo"))b.classList.toggle("now",b.dataset.s===svc);
   $("cloNuit").hidden=!SV.hasNuit;
   for(const b of document.querySelectorAll(".tab")){const on=b.dataset.t===tab;b.classList.toggle("on",on);b.setAttribute("aria-selected",on)}
   const last=st.log[st.log.length-1];
   $("undo").disabled=!last;
-  $("undoL").textContent=last?`Annuler : ${last.d>0?"+1":"−1"} ${prod(last.k).p.n}`:"Annuler";
+  $("undoL").textContent=last&&prod(last.k).p?`Annuler : ${last.d>0?"+1":"−1"} ${prod(last.k).p.n}`:"Annuler";
   $("jn").textContent=st.log.length?`(${st.log.length})`:"";
 }
 function change(k,d,log=true){
-  const P=prod(k).p,cur=st.counts[k]||0,q=Math.max(0,Math.round((cur+d*(P.s||1))*10)/10);
+  const P=prod(k).p;if(!P)return;const cur=st.counts[k]||0,q=Math.max(0,Math.round((cur+d*(P.s||1))*10)/10);
   if(q===cur)return;
   if(q)st.counts[k]=q;else delete st.counts[k];
-  if(log)st.log.push({k,d,t:Date.now()});
+  const e={k,d,t:Date.now(),id:Math.random().toString(36).slice(2,10)};
+  if(log)st.log.push(e);
   save();
+  if(CLD){const L=CLD.live,args=[L.fp("counts",k),CLD.C.increment(Math.round((q-cur)*10)/10)];if(log)args.push("log",CLD.C.arrayUnion(e));L.update(...args)}
   const tile=grid.querySelector(`.tile[data-k="${k}"]`);
   if(tile){tile.querySelector(".q").textContent=fq(q,P);tile.classList.toggle("has",q>0)}
   renderHead(true);
@@ -447,7 +530,7 @@ for(const b of document.querySelectorAll(".tab"))b.addEventListener("click",()=>
 });
 $("chips").addEventListener("click",e=>{const b=e.target.closest(".chip");if(!b)return;cat=b.dataset.c;renderChips();renderGrid()});
 $("q").addEventListener("input",e=>{query=e.target.value;renderGrid()});
-$("undo").addEventListener("click",()=>{const l=st.log.pop();if(!l)return;change(l.k,-l.d,false);save();renderHead()});
+$("undo").addEventListener("click",()=>{const l=st.log.pop();if(!l)return;change(l.k,-l.d,false);save();renderHead();if(CLD)CLD.live.update("log",CLD.C.arrayRemove(l))});
 
 function close(){ov.classList.remove("on")}
 ov.addEventListener("click",e=>{if(e.target===ov)close()});
@@ -479,16 +562,24 @@ function recap(svc,mgr){
   ${L.length?blocks(rowsOf(L),window.OPT_MONEY!==false):""}
   <div class="acts"><button class="btn" data-x>Annuler</button><button class="btn ok" id="dOk">Valider et envoyer</button></div>`);
   $("dChg").addEventListener("click",()=>openClo(svc));
-  $("dOk").addEventListener("click",()=>{
+  $("dOk").addEventListener("click",async()=>{
+    if(CLD&&CLD.role==="cuisine"){
+      const id=`${svc}-${Date.now()}`;
+      await CLD.C.setDoc(CLD.C.cdoc(CLD.rid,"clotures",id),{status:"demande",svc,mgr,at:Date.now(),lines:L.map(l=>({k:l.k,q:l.q}))});
+      st.counts={};st.log=[];save();CLD.live.set({counts:{},log:[]},false);renderGrid();renderHead();
+      show(`<h2>${svc} clôturé</h2><p>Clôture faite par <b class="who">${esc(mgr)}</b> : ${nf(s.nv+s.nc)} articles. Les compteurs sont remis à zéro.</p><p>La tablette du bureau calcule les coûts et envoie le fichier Excel par mail.</p><div class="acts"><button class="btn ok" data-x>Fermer</button></div>`);
+      return;
+    }
     const R=OPT.closeService({svc,mgr,W,lines:L,s});
     st.hist.push({id:R.id,svc,mgr,date:new Date().toISOString(),sd:W.day.toISOString(),f:R.b64,fn:R.name,sent:false,lines:L.map(l=>({n:l.p.n,w:l.p.w,t:l.t,u:l.p.u,q:l.q,c:l.c}))});
     st.counts={};st.log=[];save();renderGrid();renderHead();
+    if(CLD){CLD.live.set({counts:{},log:[]},false);CLD.C.setDoc(CLD.C.cdoc(CLD.rid,"clotures",R.id),{status:"envoye",svc,mgr,at:Date.now(),lines:L.map(l=>({k:l.k,q:l.q}))}).catch(()=>{})}
     show(`<h2>${svc} clôturé</h2><p>Clôture faite par <b class="who">${esc(mgr)}</b> : ${nf(s.nv+s.nc)} articles perdus pour ${eur(tot)}. Les compteurs et le journal sont remis à zéro.</p>
     <p>${esc(R.msg)}</p>
     <div class="acts"><button class="btn ok" data-x>Fermer</button></div>`);
   });
 }
-for(const b of document.querySelectorAll(".clo"))b.addEventListener("click",()=>openClo(b.dataset.s));
+for(const b of document.querySelectorAll(".clo"))b.addEventListener("click",async()=>{if(OPT.kitchen&&OPT.kitchen()&&!await OPT.askPin("Clôturer "+b.dataset.s))return;openClo(b.dataset.s)});
 
 const fmtD=t=>new Date(t).toLocaleDateString("fr-FR",{weekday:"short",day:"2-digit",month:"2-digit"});
 const sumH=h=>{const r={v:0,c:0,n:0};for(const l of h.lines){l.t==="vides"?r.v+=l.c:r.c+=l.c;r.n+=l.q}return r};
@@ -533,7 +624,27 @@ hv.addEventListener("click",e=>{
 save();renderChips();renderGrid();renderHead();
 setInterval(()=>renderHead(),60000);
 function markSent(id,ok){const h=st.hist.find(x=>x.id===id);if(h){h.sent=ok;save()}if(!hv.hidden)renderHist()}
-return {refresh:()=>{renderHead();if(!hv.hidden)renderHist()},markSent};
+function setProducts(D2){LIST={vides:D2.v||[],completes:D2.c||[]};setIdx();if(tab!=="hist"){renderChips();renderGrid()}renderHead()}
+function attach(C,rid,role){
+  const live=C.live(rid,"pertes");CLD={C,rid,role,live};
+  if(role==="cuisine"){const h=document.querySelector('.tab[data-t="hist"]');if(h)h.hidden=true}
+  live.listen(d=>{st.counts=d.counts||{};st.log=(d.log||[]).slice().sort((a,b)=>a.t-b.t);save();
+    for(const t of grid.querySelectorAll(".tile")){const k=t.dataset.k,q=st.counts[k]||0,P=prod(k).p;if(!P)continue;const o=t.querySelector(".q"),v=fq(q,P);if(o.textContent!==v){o.textContent=v;t.classList.toggle("has",q>0)}}
+    renderHead()});
+}
+async function pushLocal(C,rid){const live=C.live(rid,"pertes");await live.set({counts:st.counts||{},log:st.log||[]},false)}
+function closeRequest(R0){
+  const L=(R0.lines||[]).map(x=>{const {t,p}=prod(x.k);return p?{k:x.k,t,p,q:x.q,c:x.q*(p.p||0)}:null}).filter(Boolean)
+    .sort((a,b)=>a.t===b.t?LIST[a.t].indexOf(a.p)-LIST[b.t].indexOf(b.p):a.t==="vides"?-1:1);
+  const s={vides:0,completes:0,nv:0,nc:0};for(const l of L){s[l.t]+=l.c;l.t==="vides"?s.nv+=l.q:s.nc+=l.q}
+  const W=OPT.windowOf(R0.svc,R0.at||Date.now());
+  const R=OPT.closeService({svc:R0.svc,mgr:R0.mgr+" (écran cuisine)",W,lines:L,s});
+  st.hist.push({id:R.id,svc:R0.svc,mgr:R0.mgr,date:new Date(R0.at||Date.now()).toISOString(),sd:W.day.toISOString(),f:R.b64,fn:R.name,sent:false,lines:L.map(l=>({n:l.p.n,w:l.p.w,t:l.t,u:l.p.u,q:l.q,c:l.c}))});
+  save();renderHead();if(!hv.hidden)renderHist();
+  return R;
+}
+return window.OptimaPertes={refresh:()=>{renderHead();if(!hv.hidden)renderHist()},markSent,setProducts,attach,pushLocal,closeRequest,
+  voice:{lists:()=>LIST,add:(t,w,q)=>{const k=t+":"+w;for(let i=0;i<Math.round(q);i++)change(k,1)}}};
 };
 </script>
 <script>
@@ -633,9 +744,19 @@ const NOTE="Vert : DLC en cours. Rouge : moins de 5 minutes, bip toutes les 30 s
 const K="optima-dlc-v1";
 let S={lots:{},rec:[],n:0,seed:false,demo:false};
 try{S=Object.assign(S,JSON.parse(localStorage.getItem(K)||"{}"))}catch(e){}
-const save=()=>{const lim=Date.now()-4*864e5;S.rec=S.rec.filter(r=>r.f==null||r.f>lim);try{localStorage.setItem(K,JSON.stringify(S))}catch(e){}};
+let SYN=null,LAST={lots:{},rec:{}};
+const store=()=>{try{localStorage.setItem(K,JSON.stringify(S))}catch(e){}};
+const save=()=>{const lim=Date.now()-4*864e5;S.rec=S.rec.filter(r=>r.f==null||r.f>lim);store();if(SYN)push()};
+function push(){
+  const C=window.CLOUD,args=[],cl=S.lots,cr=Object.fromEntries(S.rec.map(r=>[r.id,r]));
+  for(const [f,cur] of [["lots",cl],["rec",cr]]){
+    const ks=new Set([...Object.keys(LAST[f]),...Object.keys(cur)]);
+    for(const k of ks){const v=cur[k]===undefined?undefined:JSON.stringify(cur[k]);if(v!==LAST[f][k]){args.push(SYN.fp(f,k),v===undefined?C.deleteField():cur[k]);if(v===undefined)delete LAST[f][k];else LAST[f][k]=v}}
+  }
+  if(args.length)SYN.update(...args);
+}
 const recOf=k=>{const id=S.lots[k];return id?S.rec.find(r=>r.id===id)||null:null};
-function newRec(z,i,s){const r={id:"r"+(++S.n),z,i,s,e:s+prod(z,i).ms,f:null,o:null};S.rec.push(r);S.lots[z+":"+i]=r.id;return r}
+function newRec(z,i,s){const r={id:"r"+Date.now().toString(36)+Math.random().toString(36).slice(2,6),z,i,s,e:s+prod(z,i).ms,f:null,o:null};S.rec.push(r);S.lots[z+":"+i]=r.id;return r}
 function closeK(k,o,t){const r=recOf(k);if(r){r.f=t;r.o=o}delete S.lots[k]}
 const snap=()=>JSON.stringify({lots:S.lots,rec:S.rec,n:S.n});
 const p2=n=>String(n).padStart(2,"0");
@@ -814,16 +935,564 @@ function tick(){
 }
 
 const mP=$("modP"),mD=$("modD");
-function setMod(m){mP.hidden=m!=="P";mD.hidden=m!=="D";for(const b of document.querySelectorAll(".mod"))b.classList.toggle("on",b.dataset.m===m);window.scrollTo({top:0})}
+function setMod(m){mP.hidden=m!=="P";mD.hidden=m!=="D";$("modF").hidden=m!=="F";for(const b of document.querySelectorAll(".mod"))b.classList.toggle("on",b.dataset.m===m);window.scrollTo({top:0})}
 for(const b of document.querySelectorAll(".mod"))b.addEventListener("click",()=>setMod(b.dataset.m));
 
-window.OptimaDLC={journal(from,to){
+function attach(live){
+  SYN=live;
+  live.listen(d=>{
+    S.lots=d.lots||{};S.rec=Object.values(d.rec||{});
+    LAST={lots:Object.fromEntries(Object.entries(S.lots).map(([k,v])=>[k,JSON.stringify(v)])),rec:Object.fromEntries(S.rec.map(r=>[r.id,JSON.stringify(r)]))};
+    store();refresh();
+  });
+}
+async function pushLocal(live){await live.set({lots:S.lots,rec:Object.fromEntries(S.rec.map(r=>[r.id,r]))},false)}
+window.OptimaDLC={attach,pushLocal,
+  items(){const out=[];for(const z of ZONES)LISTS[z.l].forEach((p,i)=>{if(!p.t)out.push({z:z.id,zn:z.n,i,n:p.n})});return out},
+  apply(z,i){const k=z+":"+i;act(S.lots[k]?"chg":"start",k)},
+  journal(from,to){
   const now=Date.now(),strip=x=>String(x).replace(/<[^>]+>/g,"");
   return S.rec.filter(r=>r.s<to&&(r.f==null||r.f>=from)).sort((a,b)=>a.s-b.s).map(r=>{const p=prod(r.z,r.i);return {n:p.n+(p.t?" (tempering)":""),z:ZN[r.z].n,s:r.s,e:r.e,f:r.f,st:strip(stat(r,now))}});
 }};
 refresh();sndUI();tick();setInterval(tick,1000);
 setMod("D");
 }
+</script>
+<script>
+/* Optima – Football field (placement des équipiers) + annonces de fin de shift */
+(function(){
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const norm=s=>String(s||"").normalize("NFD").replace(/[̀-ͯ]/g,"").toLowerCase().replace(/[^a-z0-9 ]/g," ").replace(/\s+/g," ").trim();
+const p2=n=>String(n).padStart(2,"0");
+const ymd=d=>d.getFullYear()+"-"+p2(d.getMonth()+1)+"-"+p2(d.getDate());
+const addD=(d,n)=>{const x=new Date(d);x.setDate(x.getDate()+n);return x};
+const mins=s=>{const m=/^(\d{1,2}):(\d{2})$/.exec(s||"");return m?+m[1]*60+ +m[2]:null};
+const hhmm=m=>p2(Math.floor(((m%1440)+1440)%1440/60))+":"+p2(m%60);
+const cap=w=>w.charAt(0).toUpperCase()+w.slice(1).toLowerCase();
+const prenom=n=>cap(String(n).trim().split(/\s+/)[0]).replace(/-(\w)/g,(a,b)=>"-"+b.toUpperCase());
+const court=n=>{const t=String(n).trim().split(/\s+/);return prenom(n)+(t[1]?" "+t[1].charAt(0).toUpperCase()+".":"")};
+/* heure de bascule matin / soir : 17:00 du lundi au mercredi, 16:00 du jeudi au dimanche */
+const bascule=d=>[1,2,3].includes(d.getDay())?17*60:16*60;
+const hasNuit=d=>[4,5,6].includes(d.getDay());
+
+/* ---------- plan des postes (feuille football field de Saint-Gratien) ---------- */
+/* g : position dans la grille 16 colonnes ; slots : emplacements ; multi : plusieurs équipiers */
+const POSTES=[
+ {id:"park",n:"Park ext",g:"1/1/2/3",v:["park ext","parking","park"]},
+ {id:"drive2",n:"Drive 2",g:"1/4/2/7",v:["drive 2","drive deux","drive"]},
+ {id:"aig",n:"Aiguilleur",g:"1/15/2/17",v:["aiguilleur"]},
+ {id:"bdrive",n:"Boissons drive",g:"2/1/4/3",v:["boissons drive","boisson drive"]},
+ {id:"frites",n:"Frites",g:"2/6/3/8",v:["frites","frite"]},
+ {id:"sfrites",n:"Soutien frites",g:"2/8/3/10",v:["soutien frites","soutien frite","soutien"]},
+ {id:"pfrits",n:"Produits frits",g:"2/10/3/12",v:["produits frits","produit frit","produits frit"]},
+ {id:"enc",n:"Encaissement",g:"2/15/3/17",v:["encaissement","caisse drive"]},
+ {id:"pc1",n:"Prise co. 1",g:"3/15/4/17",v:["prise co 1","prise de commande 1","prise co un"]},
+ {id:"pc2",n:"Prise co. 2",g:"4/15/5/17",v:["prise co 2","prise de commande 2","prise co deux"]},
+ {id:"oat",n:"O.A.T",g:"4/3/6/5",v:["o a t","oat"]},
+ {id:"init12",n:"Init.",g:"4/5/6/7",lines:["1","2"],v:["init","initiation","initiateur"]},
+ {id:"garn12",n:"Garniture",g:"4/7/6/9",lines:["1","2"],v:["garniture","garni"]},
+ {id:"uhc",n:"UHC",g:"4/9/6/11",lines:["1","2"],v:["u h c","uhc"]},
+ {id:"garn34",n:"Garniture",g:"4/11/6/13",lines:["3","4"],v:["garniture","garni"]},
+ {id:"init34",n:"Init.",g:"4/13/6/15",lines:["3","4"],v:["init","initiation","initiateur"]},
+ {id:"pc3",n:"Prise co. 3",g:"5/15/6/17",v:["prise co 3","prise de commande 3","prise co trois"]},
+ {id:"caisse",n:"Caisse",g:"7/1/9/3",v:["caisse","comptoir"]},
+ {id:"verif",n:"Vérif",g:"8/4/10/6",v:["verif","verification"]},
+ {id:"bcomp",n:"Boissons comptoir",g:"9/7/11/9",max:2,v:["boissons comptoir","boisson comptoir"]},
+ {id:"grill",n:"Grill",g:"7/11/8/14",v:["grill","grille"]},
+ {id:"sat",n:"S.A.T",g:"10/4/11/6",multi:true,v:["s a t","sat"]},
+ {id:"plonge",n:"Plonge",g:"9/9/10/12",v:["plonge"]},
+ {id:"lobby",n:"Lobby",g:"10/1/11/3",v:["lobby","salle"]}
+];
+/* clés d'emplacement : poste simple → id ; lignes → id:L1 (dessous) / id:L2 (dessus) */
+const slotsOf=p=>p.lines?p.lines.map(l=>p.id+":L"+l):[p.id];
+const slotName=k=>{const [id,l]=k.split(":");const p=POSTES.find(x=>x.id===id);return p?p.n+(l?" ligne "+l.slice(1):""):k};
+const MULTI=new Set(POSTES.filter(p=>p.multi||p.max).map(p=>p.id));
+const MAX=Object.fromEntries(POSTES.filter(p=>p.max).map(p=>[p.id,p.max]));
+
+/* ---------- planning → équipiers par service ---------- */
+const isMgr=(nom,M)=>{const n=norm(nom),f=n.split(" ")[0];return (M||[]).some(m=>{const x=norm(m);return x===n||(!x.includes(" ")&&x===f)})};
+function team(day,svc,P0,P1,M){
+  /* P0 : shifts du jour (date de début = jour) ; P1 : shifts du lendemain (pour la nuit)
+     Open : l'équipier doit travailler pendant le rush de midi (12:00-14:00).
+     Close : il doit travailler pendant le rush du soir (19:00-21:00).
+     Nuit (jeudi, vendredi, samedi) : shifts du lendemain entre 00:00 et 08:00. */
+  const B=bascule(day),nightPrev=hasNuit(addD(day,-1)),per=new Map();
+  for(const s of (P0||[])){
+    if(isMgr(s.nom,M))continue;
+    const a=mins(s.deb);let b=mins(s.fin);if(a==null||b==null)continue;if(b<=a)b+=1440;
+    if(nightPrev&&a<480)continue;            /* fait partie de la nuit précédente */
+    if(!per.has(s.nom))per.set(s.nom,[]);per.get(s.nom).push({s,a,b});
+  }
+  const out=[];
+  if(svc==="Nuit"){
+    if(!hasNuit(day))return [];
+    const m=new Map();for(const s of (P1||[])){const a=mins(s.deb);if(a!=null&&a<480&&!isMgr(s.nom,M)){if(!m.has(s.nom))m.set(s.nom,[]);m.get(s.nom).push(s)}}
+    for(const [nom,seg] of m)out.push({nom,seg});
+  }else{
+    const [r1,r2]=svc==="Open"?[720,840]:[1140,1260];
+    for(const [nom,L] of per){
+      if(!L.some(x=>x.a<r2&&x.b>r1))continue;                    /* pas de rush : pas sur ce football field */
+      const seg=L.filter(x=>svc==="Open"?x.a<r2:x.b>r1).map(x=>x.s);   /* horaires affichés : ceux du rush concerné, pas l'après-midi */
+      out.push({nom,seg:seg.length?seg:L.map(x=>x.s)});
+    }
+  }
+  return out.map(o=>(o.seg.sort((x,y)=>mins(x.deb)-mins(y.deb)),o)).sort((x,y)=>mins(x.seg[0].deb)-mins(y.seg[0].deb)||x.nom.localeCompare(y.nom));
+}
+const horaires=o=>o.seg.map(s=>s.deb+"-"+s.fin).join(" · ");
+
+/* ---------- import du planning (texte copié depuis Easy@work) ---------- */
+const MOIS={janv:0,"févr":1,fevr:1,mars:2,avr:3,mai:4,juin:5,juil:6,"août":7,aout:7,sept:8,oct:9,nov:10,"déc":11,dec:11};
+function parsePlanning(txt){
+  /* lignes du type : NOM \n 1 \n jeu. 1 janv. 2026, 10:00 \n jeu. 1 janv. 2026, 12:00 */
+  const L=String(txt).split(/\n+/).map(x=>x.replace(/\t/g," ").trim()).filter(Boolean);
+  const re=/^(?:[a-zéû]+\.?\s+)?(\d{1,2})\s+([a-zéû]+)\.?\s+(\d{4}),?\s+(\d{1,2}:\d{2})$/i;
+  const byDay={};
+  for(let i=0;i<L.length;i++){
+    const m1=re.exec(L[i]);if(!m1)continue;const m2=re.exec(L[i+1]||"");if(!m2)continue;
+    let j=i-1;while(j>=0&&/^\d+$/.test(L[j]))j--;            /* saute le numéro de semaine */
+    const nom=(L[j]||"").replace(/\s*warning\s*$/i,"").trim();
+    if(!nom||re.test(nom)||/^(employé|semaine|de|à|postes)$/i.test(nom)){continue}
+    const mo=MOIS[m1[2].toLowerCase().replace(/\.$/,"")];if(mo==null)continue;
+    const d=new Date(+m1[3],mo,+m1[1]),k=ymd(d);
+    (byDay[k]=byDay[k]||[]).push({nom,deb:m1[4].padStart(5,"0"),fin:m2[4].padStart(5,"0")});
+    i++;
+  }
+  return byDay;
+}
+
+/* ---------- état ---------- */
+let C=null,RID=null,ROLE=null,M=()=>(window.OPT&&OPT.cfg().managers)||[];
+const PL={};            /* planning par jour */
+let FF={resp:"",slots:{}},ACK={},unsub=[];
+let curDay=null,curSvc="Open",sel=null,unlockUntil=0;
+const canEdit=()=>ROLE!=="cuisine"||Date.now()<unlockUntil;
+function serviceNow(){const S=window.OPT?OPT.service():{svc:"Open",day:new Date()};return {svc:S.svc,day:new Date(S.day)}}
+
+function subPlanning(day){
+  for(const d of [day,addD(day,1),addD(day,-1)]){const k=ymd(d);if(PL[k]!==undefined)continue;PL[k]=null;
+    unsub.push(C.live(RID,"planning_"+k).listen(x=>{PL[k]=x&&x.shifts?x:null;render();tickDep(true)}))}
+}
+let ffUnsub=null;
+function subFF(){
+  if(ffUnsub)ffUnsub();
+  ffUnsub=C.live(RID,`ff_${ymd(curDay)}_${curSvc}`).listen(d=>{FF={resp:d.resp||"",slots:d.slots||{}};render()});
+}
+const live=()=>C.live(RID,`ff_${ymd(curDay)}_${curSvc}`);
+
+/* ---------- affichage ---------- */
+function people(){const k=ymd(curDay);return team(curDay,curSvc,PL[k]&&PL[k].shifts,PL[ymd(addD(curDay,1))]&&PL[ymd(addD(curDay,1))].shifts,M())}
+function placedSet(){const s=new Set();for(const v of Object.values(FF.slots||{}))for(const n of (v||[]))s.add(n);return s}
+function chip(o,where){
+  const due=dueSet.has(o.nom);
+  return `<button class="ffc${sel===o.nom?" sel":""}${due?" due":""}" data-n="${esc(o.nom)}" data-w="${where||""}"><b>${esc(court(o.nom))}</b><small class="num">${esc(horaires(o))}</small></button>`;
+}
+function render(){
+  const root=$("ffRoot");if(!root||!C)return;
+  const P=people(),byN=new Map(P.map(o=>[o.nom,o])),pl=placedSet();
+  const k=ymd(curDay),have=!!PL[k];
+  const dl=curDay.toLocaleDateString("fr-FR",{weekday:"long",day:"numeric",month:"long"});
+  const svcs=["Open","Close"].concat(hasNuit(curDay)?["Nuit"]:[]);
+  const slotHtml=key=>{const v=(FF.slots||{})[key]||[];return v.length?v.map(n=>chip(byN.get(n)||{nom:n,seg:[]},key)).join(""):`<span class="ffe">—</span>`};
+  const cell=p=>{
+    if(p.lines){const [a,b]=p.lines;
+      return `<div class="ffp ln" style="grid-area:${p.g}"><div class="ffs" data-s="${p.id}:L${b}" title="Ligne ${b}">${slotHtml(p.id+":L"+b)}<i>L${b}</i></div><div class="ffh">${esc(p.n)}</div><div class="ffs" data-s="${p.id}:L${a}" title="Ligne ${a}">${slotHtml(p.id+":L"+a)}<i>L${a}</i></div></div>`}
+    return `<div class="ffp" style="grid-area:${p.g}"><div class="ffh">${esc(p.n)}</div><div class="ffs${p.multi||p.max?" multi":""}" data-s="${p.id}">${slotHtml(p.id)}</div></div>`;
+  };
+  const libres=P.filter(o=>!pl.has(o.nom));
+  root.innerHTML=`<div class="ffwrap">
+   <aside class="ffside">
+    <div class="ffbox"><h3>Responsable de quart</h3>
+      <select id="ffResp"${canEdit()?"":" disabled"}><option value="">—</option>${M().map(m=>`<option${m===FF.resp?" selected":""}>${esc(m)}</option>`).join("")}</select>
+      <div class="ffmeta"><span>Date</span><b>${esc(dl)}</b></div>
+      <div class="ffsv">${svcs.map(s=>`<button class="chip${s===curSvc?" on":""}" data-svc="${s}">${s}</button>`).join("")}</div></div>
+    <div class="ffbox"><h3>À placer <span class="num">${libres.length}</span></h3>
+      ${!have?`<p class="ffno">Planning du jour pas encore reçu d'Easy@work.${ROLE!=="cuisine"?" Tu peux le coller à la main avec « Importer le planning ».":""}</p>`:""}
+      <div class="fflist">${libres.map(o=>chip(o,"")).join("")||(have?`<p class="ffno">Tout le monde est placé.</p>`:"")}</div></div>
+    <div class="ffact">${ROLE==="cuisine"?(canEdit()?`<span class="ffok">Mode manager actif</span>`:`<button class="btn" id="ffUnlock">Modifier (code manager)</button>`):`<button class="btn" id="ffImp">Importer le planning</button>`}
+      ${canEdit()?`<button class="btn" id="ffClear">Vider le football field</button>`:""}</div>
+    <p class="hint">${canEdit()?"Touche un équipier puis un poste, ou fais-le glisser. Touche un équipier placé pour le retirer.":"Lecture seule. Le code manager permet de modifier."}</p>
+   </aside>
+   <div class="ffplan">${POSTES.map(cell).join("")}</div></div>`;
+}
+
+/* ---------- placement ---------- */
+function assign(nom,key){
+  if(!canEdit())return;
+  const base=key.split(":")[0],args=[],cur=FF.slots||{};
+  for(const [k,v] of Object.entries(cur))if((v||[]).includes(nom)&&k!==key){const nv=v.filter(x=>x!==nom);args.push(live().fp("slots",k),nv.length?nv:C.deleteField())}
+  let nv=MULTI.has(base)?[...new Set([...(cur[key]||[]),nom])]:[nom];
+  if(MAX[base]&&nv.length>MAX[base])nv=nv.slice(-MAX[base]);   /* poste limité (ex. 2 personnes) : le plus ancien laisse sa place */
+  args.push(live().fp("slots",key),nv);
+  FF.slots[key]=nv;
+  live().update(...args).catch(()=>live().set({slots:{[key]:nv}}));
+  sel=null;render();
+}
+function unassign(nom){
+  if(!canEdit())return;const args=[];
+  for(const [k,v] of Object.entries(FF.slots||{}))if((v||[]).includes(nom)){const nv=v.filter(x=>x!==nom);FF.slots[k]=nv;args.push(live().fp("slots",k),nv.length?nv:C.deleteField())}
+  if(args.length)live().update(...args);render();
+}
+/* glisser-déposer au doigt ou à la souris */
+let drag=null;
+function onDown(e){
+  const c=e.target.closest(".ffc");if(!c||!canEdit())return;
+  drag={nom:c.dataset.n,from:c.dataset.w,x:e.clientX,y:e.clientY,el:null,moved:false};
+}
+function onMove(e){
+  if(!drag)return;
+  if(!drag.moved&&Math.hypot(e.clientX-drag.x,e.clientY-drag.y)<10)return;
+  e.preventDefault();
+  if(!drag.moved){drag.moved=true;drag.el=document.createElement("div");drag.el.className="ffghost";drag.el.textContent=court(drag.nom);document.body.appendChild(drag.el)}
+  drag.el.style.left=e.clientX+"px";drag.el.style.top=e.clientY+"px";
+  for(const s of document.querySelectorAll(".ffs.over"))s.classList.remove("over");
+  const t=document.elementFromPoint(e.clientX,e.clientY),s=t&&t.closest(".ffs");if(s)s.classList.add("over");
+}
+function onUp(e){
+  if(!drag)return;const d=drag;drag=null;
+  for(const s of document.querySelectorAll(".ffs.over"))s.classList.remove("over");
+  if(d.el){d.el.remove();const t=document.elementFromPoint(e.clientX,e.clientY),s=t&&t.closest(".ffs");
+    if(s)assign(d.nom,s.dataset.s);else if(t&&t.closest(".fflist"))unassign(d.nom);return}
+  /* simple appui */
+  if(d.from){if(sel&&sel!==d.nom){assign(sel,d.from);return}askRemove(d.nom,d.from);return}
+  sel=sel===d.nom?null:d.nom;render();
+}
+function askRemove(nom,from){
+  const ov=$("ov"),dlg=$("dlg");
+  dlg.innerHTML=`<h2>${esc(court(nom))}</h2><p>Placé : ${esc(slotName(from))}.</p><div class="acts"><button class="btn" data-x>Fermer</button><button class="btn" id="ffMv">Déplacer</button><button class="btn ok" id="ffRm">Retirer du poste</button></div>`;
+  for(const b of dlg.querySelectorAll("[data-x]"))b.addEventListener("click",()=>ov.classList.remove("on"));
+  $("ffRm").addEventListener("click",()=>{ov.classList.remove("on");unassign(nom)});
+  $("ffMv").addEventListener("click",()=>{ov.classList.remove("on");sel=nom;render()});
+  ov.classList.add("on");
+}
+function onClick(e){
+  const sv=e.target.closest("[data-svc]");if(sv){curSvc=sv.dataset.svc;sel=null;subFF();render();return}
+  const s=e.target.closest(".ffs");if(s&&sel&&!e.target.closest(".ffc")){assign(sel,s.dataset.s);return}
+  if(e.target.id==="ffUnlock"){OPT.askPin("Modifier le football field").then(ok=>{if(ok){unlockUntil=Date.now()+15*60000;render()}});return}
+  if(e.target.id==="ffImp"){importDlg();return}
+  if(e.target.id==="ffClear"){if(confirmClear())return}
+}
+function confirmClear(){
+  const ov=$("ov"),dlg=$("dlg");
+  dlg.innerHTML=`<h2>Vider le football field ?</h2><p>${curSvc} du ${esc(curDay.toLocaleDateString("fr-FR",{weekday:"long",day:"numeric",month:"long"}))} : tous les équipiers repassent dans « À placer ».</p><div class="acts"><button class="btn" data-x>Annuler</button><button class="btn ok" id="ffCl">Vider</button></div>`;
+  for(const b of dlg.querySelectorAll("[data-x]"))b.addEventListener("click",()=>ov.classList.remove("on"));
+  $("ffCl").addEventListener("click",()=>{ov.classList.remove("on");FF.slots={};live().set({slots:{},resp:FF.resp||""},false);render()});
+  ov.classList.add("on");return true;
+}
+function importDlg(){
+  const ov=$("ov"),dlg=$("dlg");
+  dlg.innerHTML=`<h2>Importer le planning</h2><p>Dans Easy@work : Planning > Horaires de travail, affiche les shifts du jour, sélectionne toute la page (Ctrl+A ou Cmd+A), copie, puis colle ici.</p>
+  <textarea id="ffTxt" rows="8" style="width:100%"></textarea><div class="aerr" id="ffErr"></div>
+  <div class="acts"><button class="btn" data-x>Annuler</button><button class="btn ok" id="ffGo">Importer</button></div>`;
+  for(const b of dlg.querySelectorAll("[data-x]"))b.addEventListener("click",()=>ov.classList.remove("on"));
+  $("ffGo").addEventListener("click",async()=>{const r=parsePlanning($("ffTxt").value),ks=Object.keys(r);
+    if(!ks.length){$("ffErr").textContent="Aucun shift reconnu dans le texte collé.";return}
+    for(const k of ks)await savePlanning(k,r[k],"manuel");
+    ov.classList.remove("on");render();});
+  ov.classList.add("on");
+}
+async function savePlanning(k,shifts,src){await C.live(RID,"planning_"+k).set({shifts,src:src||"easyatwork",t:Date.now()},false)}
+
+/* ---------- annonces « il faut dépointer » ---------- */
+let dueSet=new Set(),lastSay=0,AC0=null;
+function dueList(now){
+  const out=[];
+  for(const back of [0,1]){
+    const day=addD(new Date(now),-back),k=ymd(day),P=PL[k];if(!P||!P.shifts)continue;
+    for(const s of P.shifts){
+      if(isMgr(s.nom,M()))continue;
+      const a=mins(s.deb);let b=mins(s.fin);if(a==null||b==null)continue;if(b<=a)b+=1440;
+      const end=new Date(day);end.setHours(0,0,0,0);const t=end.getTime()+b*60000;
+      if(now>=t-60000&&now<t+3*3600000){const key=`${s.nom}|${k}|${s.fin}`;if(!ACK[key])out.push({key,nom:s.nom,fin:s.fin,t})}
+    }
+  }
+  return out.sort((x,y)=>x.t-y.t);
+}
+function say(txt){try{const u=new SpeechSynthesisUtterance(txt);u.lang="fr-FR";u.rate=0.95;const v=speechSynthesis.getVoices().find(v=>/^fr/i.test(v.lang));if(v)u.voice=v;speechSynthesis.speak(u)}catch(e){}}
+function tickDep(force){
+  if(!C)return;const now=Date.now(),L=dueList(now);
+  dueSet=new Set(L.map(x=>x.nom));
+  const bar=$("depBar");
+  if(bar){bar.hidden=!L.length;bar.innerHTML=L.map(x=>`<div class="dep"><span><b>${esc(prenom(x.nom))}</b> doit dépointer <span class="num">(fin ${esc(x.fin)})</span></span><button class="btn ok" data-ack="${esc(x.key)}">J'ai dépointé</button></div>`).join("")}
+  if(L.length&&(now-lastSay>=60000)){lastSay=now;for(const x of L)say(`${prenom(x.nom)}, il faut dépointer`)}
+  if(!L.length)lastSay=0;
+  if(force)render();
+}
+function ackClick(e){
+  const b=e.target.closest("[data-ack]");if(!b)return;const k=b.dataset.ack;ACK[k]=true;
+  const day=k.split("|")[1];C.live(RID,"depointe_"+day).update(C.live(RID,"x").fp("acks",k),true);tickDep(true);
+}
+
+/* ---------- démarrage ---------- */
+function attach(c,rid,role){
+  C=c;RID=rid;ROLE=role;
+  const S=serviceNow();curDay=S.day;curSvc=S.svc;
+  subPlanning(curDay);subPlanning(new Date());subFF();
+  for(const d of [new Date(),addD(new Date(),-1)]){const k=ymd(d);C.live(RID,"depointe_"+k).listen(x=>{Object.assign(ACK,x.acks||{});tickDep(true)})}
+  const root=$("ffRoot");
+  root.addEventListener("pointerdown",onDown);
+  window.addEventListener("pointermove",onMove,{passive:false});
+  window.addEventListener("pointerup",onUp);
+  root.addEventListener("click",onClick);
+  root.addEventListener("change",e=>{if(e.target.id==="ffResp"&&canEdit()){FF.resp=e.target.value;live().update("resp",FF.resp)}});
+  $("depBar").addEventListener("click",ackClick);
+  setInterval(()=>{tickDep(false);
+    /* changement de service : on suit le service en cours */
+    const S=serviceNow();if(ymd(S.day)!==ymd(curDay)){curDay=S.day;curSvc=S.svc;subPlanning(curDay);subFF();render()}
+    if(ROLE==="cuisine"&&unlockUntil&&Date.now()>unlockUntil){unlockUntil=0;render()}
+  },5000);
+  render();tickDep(true);
+}
+window.OptimaFF={attach,parsePlanning,savePlanning:(k,s,src)=>savePlanning(k,s,src),team,render:()=>render(),
+  voice:{postes:POSTES,people:()=>C?people():[],placed:()=>FF.slots||{},assign:(n,k)=>assign(n,k),unassign:n=>unassign(n),canEdit:()=>canEdit(),
+    unlock:async()=>{if(canEdit())return true;const ok=await OPT.askPin("Football field à la voix");if(ok){unlockUntil=Date.now()+15*60000;render()}return ok},
+    visible:()=>{const m=$("modF");return document.body.classList.contains("ffopen")||(m&&!m.hidden)},ready:()=>!!C,svc:()=>curSvc}};
+})();
+
+</script>
+<script>
+/* Optima – dictée vocale (pertes, DLC, football field) : appuyer puis parler, liste à l'écran, valider */
+(function(){
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+const NUM={zero:0,un:1,une:1,deux:2,trois:3,quatre:4,cinq:5,six:6,sept:7,huit:8,neuf:9,dix:10,onze:11,douze:12,treize:13,quatorze:14,quinze:15,seize:16,vingt:20,trente:30,quarante:40,cinquante:50};
+const deacc=s=>String(s).normalize("NFD").replace(/[̀-ͯ]/g,"").toLowerCase();
+function tok(w){
+  w=deacc(w).replace(/[^a-z0-9]/g,"");if(!w)return "";
+  if(NUM[w]!=null)return String(NUM[w]);
+  if(w.length>3&&/[sx]$/.test(w)&&!/^\d+$/.test(w))w=w.slice(0,-1);   /* pluriel */
+  return w;
+}
+/* découpe : lettres épelées regroupées (« o a t » → « oat »), « dix-sept » géré, 10/1 → 10 1 */
+function words(txt){
+  const raw=deacc(txt).replace(/(\d)[\/,.](\d)/g,"$1 $2").replace(/-/g," ").split(/[^a-z0-9]+/).filter(Boolean);
+  const out=[];
+  for(let i=0;i<raw.length;i++){
+    let w=raw[i];
+    if(w.length===1&&/[a-z]/.test(w)&&!["a","y"].includes(w)||(w.length===1&&/[a-z]/.test(w)&&raw[i+1]&&raw[i+1].length===1)){
+      let j=i,acc="";while(j<raw.length&&raw[j].length===1&&/[a-z]/.test(raw[j])){acc+=raw[j];j++}
+      if(acc.length>1){out.push(acc);i=j-1;continue}
+    }
+    if(w==="dix"&&["sept","huit","neuf"].includes(raw[i+1])){out.push(String(10+NUM[raw[i+1]]));i++;continue}
+    if(["vingt","trente","quarante","cinquante"].includes(w)&&NUM[raw[i+1]]!=null&&NUM[raw[i+1]]<10){out.push(String(NUM[w]+NUM[raw[i+1]]));i++;continue}
+    const t=tok(w);if(t)out.push(t);
+  }
+  return out;
+}
+const lev=(a,b)=>{if(Math.abs(a.length-b.length)>1)return 9;const d=Array.from({length:a.length+1},(_,i)=>[i]);for(let j=1;j<=b.length;j++)d[0][j]=j;for(let i=1;i<=a.length;i++)for(let j=1;j<=b.length;j++)d[i][j]=Math.min(d[i-1][j]+1,d[i][j-1]+1,d[i-1][j-1]+(a[i-1]===b[j-1]?0:1));return d[a.length][b.length]};
+const same=(a,b)=>a===b||(a.length>=5&&b.length>=5&&!/^\d/.test(a)&&lev(a,b)<=1);
+const ptoks=n=>words(n);
+/* score d'un morceau de phrase contre un nom */
+function score(span,nameT){
+  /* mots collés à l'oral (« big mac » → « bigmac ») */
+  const S=[];for(let k=0;k<span.length;k++){if(k+1<span.length&&nameT.includes(span[k]+span[k+1])&&!nameT.includes(span[k])){S.push(span[k]+span[k+1]);k++}else S.push(span[k])}
+  const used=new Array(nameT.length).fill(false);let m=0,alpha=0;const hit=[];
+  for(const w of S){const j=nameT.findIndex((x,k)=>!used[k]&&same(w,x));hit.push(j>=0);if(j>=0){used[j]=true;m++;if(!/^\d+$/.test(w))alpha++}}
+  if(!alpha||!hit[0]||!hit[hit.length-1]||m<Math.ceil(nameT.length*0.5))return -1;   /* le morceau doit commencer et finir sur un mot du nom */
+  return m*2-2*(S.length-m)-0.6*(nameT.length-m);
+}
+/* meilleur élément d'une liste à partir de la position i ; renvoie {len, best:[candidats]} */
+function bestMatch(W,i,cands,maxLen=6){
+  let top=null;
+  for(let L=1;L<=maxLen&&i+L<=W.length;L++){
+    const span=W.slice(i,i+L);if(/^\d+$/.test(span[0])&&L===1)continue;
+    let bs=-1,bc=[];
+    for(const c of cands){const sc=score(span,c.t);if(sc>bs+1e-9){bs=sc;bc=[c]}else if(sc>=0&&Math.abs(sc-bs)<1e-9)bc.push(c)}
+    if(bs<0)continue;
+    if(!top||bs>top.s+1e-9||(Math.abs(bs-top.s)<1e-9&&L>top.len))top={s:bs,len:L,best:bc};
+  }
+  return top;
+}
+const CORR=[["ah","non"],["non"],["pardon"],["en","fait"],["plutot"],["enfin"],["je","veux","dire"],["je","me","suis","trompe"],["corrige"],["oup"],["oups"],["correction"]];
+const isCorr=(W,i)=>{for(const c of CORR)if(c.every((x,k)=>W[i+k]===x))return c.length;return 0};
+const STOP=new Set(["et","puis","plus","aussi","de","du","des","le","la","les","l","a","au","en","sur","il","y","je","ai","met","mets","mettre","ajoute","ajouter","perte","perdu","jete","jeter","poubelle","alor","euh","ben","bon","virgule","stp"]);
+
+/* ---------- interprétation ---------- */
+let CTX=null;
+function context(){
+  const P=window.OptimaPertes,FF=window.OptimaFF,D=window.OptimaDLC;
+  const ffOn=FF&&FF.voice&&FF.voice.visible()&&FF.voice.ready();
+  if(ffOn){
+    const people=FF.voice.people().map(o=>({nom:o.nom,t:words(o.nom)}));
+    const postes=[];for(const p of FF.voice.postes)for(const v of p.v)postes.push({p,t:words(v)});
+    return {mode:"ff",people,postes};
+  }
+  const L=P?P.voice.lists():{vides:[],completes:[]};
+  const mk=t=>(L[t]||[]).map(p=>({t:ptoks(p.n),p,type:t}));
+  const dlc=D?D.items().map(x=>Object.assign(x,{t:ptoks(x.n)})):[];
+  return {mode:"pertes",vides:mk("vides"),completes:mk("completes"),dlc};
+}
+const ZW=[[["ligne","1"],"L1"],[["ligne","2"],"L2"],[["frigo"],"FP"],[["positif"],"FP"],[["ambiant"],"AMB"],[["mccafe"],"MC"],[["cafe"],"MC"],[["dessert"],"DS"],[["hygiene"],"HYG"]];
+function parse(txt){
+  const W=words(txt),items=[];let cmd=null,mode=null,corr=false,i=0;
+  const push=it=>{
+    if(corr){corr=false;
+      if(it.kind==="num"){const last=items[items.length-1];if(last&&last.kind==="perte"){last.q=it.q;last.hist=[it.q];return}}
+      if(it.kind==="perte"){const ex=items.find(x=>x.kind==="perte"&&x.key===it.key);if(ex){ex.q=it.q;ex.hist=[it.q];return}}
+      if(it.kind==="ff"){const ex=items.find(x=>x.kind==="ff"&&x.nom===it.nom);if(ex){Object.assign(ex,it);return}}
+    }
+    if(it.kind==="num")return;
+    if(it.kind==="perte"&&it.key){const ex=items.find(x=>x.kind==="perte"&&x.key===it.key);if(ex){ex.hist.push(it.q);ex.q+=it.q;return}}
+    items.push(it);
+  };
+  while(i<W.length){
+    const w=W[i];
+    if(w==="valider"||w==="valide"||w==="validez"){cmd="ok";i++;continue}
+    if(w==="annuler"||w==="annule"||w==="annulez"){cmd="no";i++;continue}
+    const c=isCorr(W,i);if(c){corr=true;i+=c;continue}
+    if(CTX.mode==="ff"){
+      if(["enleve","retire","enlever","retirer","supprime"].includes(w)){const m=bestMatch(W,i+1,CTX.people,3);if(m){push({kind:"ffdel",nom:m.best[0].nom,alt:m.best.length>1?m.best.map(x=>x.nom):null});i+=1+m.len;continue}i++;continue}
+      const posteAt=(k,it)=>{const pm=bestMatch(W,k,CTX.postes,4);if(!pm)return k;k+=pm.len;let line=null;
+        if(W[k]==="ligne"&&/^\d$/.test(W[k+1]||"")){line=W[k+1];k+=2}else if(/^[1-4]$/.test(W[k]||"")&&pm.best[0].p.lines){line=W[k];k++}
+        const b=(line&&pm.best.find(x=>x.p.lines&&x.p.lines.includes(line)))||pm.best[0];it.poste=b.p;it.line=b.p.lines?line:null;return k};
+      const lastFF=[...items].reverse().find(x=>x.kind==="ff");
+      if(corr&&lastFF){const k=posteAt(i,lastFF);if(k>i){corr=false;i=k;continue}}
+      const m=bestMatch(W,i,CTX.people,3);
+      if(m){i+=m.len;let it={kind:"ff",nom:m.best[0].nom,alt:m.best.length>1?m.best.map(x=>x.nom):null,poste:null,line:null};
+        i=posteAt(i,it);push(it);continue}
+      i++;continue;
+    }
+    /* DLC : « timer … » */
+    if(["timer","time","timez","chrono","changer","change","lancer"].includes(w)){mode="dlc";i++;continue}
+    if(mode==="dlc"){
+      const m=bestMatch(W,i,CTX.dlc,4);
+      if(m){i+=m.len;let zone=null;for(const [zw,z] of ZW)if(zw.every((x,k)=>W[i+k]===x)){zone=z;i+=zw.length;break}
+        const cands=m.best.length>1||!zone?CTX.dlc.filter(x=>m.best.some(b=>b.n===x.n)):[];
+        let pick=zone?CTX.dlc.find(x=>x.z===zone&&m.best.some(b=>b.n===x.n)):null;
+        if(!pick&&cands.length===1)pick=cands[0];
+        items.push({kind:"dlc",n:m.best[0].n,pick,choices:pick?null:cands});continue}
+      if(!STOP.has(w))items.push({kind:"bad",txt:w});i++;continue;
+    }
+    /* pertes : [quantité] produit [complète] */
+    let q=1,qi=i;if(/^\d+$/.test(w)&&!(/^\d+$/.test(W[i+1]||""))){q=+w;qi=i+1}
+    /* vide par défaut ; « complet(e) » juste après le produit = perte complète */
+    const isC=k=>/^complet/.test(W[k]||"");
+    let typ="vides",m=bestMatch(W,qi,CTX.vides,6);
+    const mc=bestMatch(W,qi,CTX.completes,6);
+    if(mc&&isC(qi+mc.len)&&(!m||isC(qi+m.len)||mc.len>=m.len)){typ="completes";m=mc}
+    else if(!m&&mc){items.push({kind:"bad",txt:W.slice(qi,qi+mc.len).join(" ")+" (dis « complet » pour une perte complète)"});i=qi+mc.len;continue}
+    if(m){i=qi+m.len;if(isC(i))i++;
+      const names=new Set(m.best.map(b=>b.p.n));const b=m.best[0];
+      push({kind:"perte",type:typ,q,hist:[q],key:names.size===1?typ+":"+b.p.w:"?"+typ+":"+[...names].sort().join("|"),p:names.size===1?b.p:null,choices:names.size>1?m.best.map(x=>x.p):null});continue}
+    if(/^\d+$/.test(w)){push({kind:"num",q:+w});i++;continue}
+    if(!STOP.has(w)&&!/^complet/.test(w))items.push({kind:"bad",txt:w});
+    i++;
+  }
+  /* mots inconnus consécutifs regroupés */
+  const out=[];for(const it of items){const l=out[out.length-1];if(it.kind==="bad"&&l&&l.kind==="bad")l.txt+=" "+it.txt;else out.push(it)}
+  return {items:out,cmd};
+}
+
+/* ---------- écoute ---------- */
+let rec=null,listening=false,want=false,finalTxt="",interim="",silT=null,RES={items:[],cmd:null},edits=[],APPLIED={};
+const SIL=10000; /* arrêt après 10 s sans parler */
+function ui(){
+  $("vDot").classList.toggle("on",listening);
+  const ff=CTX.mode==="ff";
+  $("vTitle").textContent=listening?(ff?"J'écoute… les équipiers sont placés au fur et à mesure":"J'écoute… prends ton temps"):(ff?"Écoute terminée":"Vérifie puis valide");
+  $("vOk").hidden=ff;$("vNo").textContent=ff?"Fermer":"Annuler";
+  $("vMode").textContent=CTX.mode==="ff"?"Football field":"Pertes et DLC";
+  $("vTxt").textContent=(finalTxt+" "+interim).trim()||"…";
+  const L=RES.items;
+  $("vList").innerHTML=L.length?L.map((it,ix)=>{
+    if(it.kind==="perte"){
+      if(it.choices)return `<div class="vl bad"><span class="vq">${it.q}×</span><div class="vn">Quel produit ?<div class="vch">${it.choices.map((p,j)=>`<button data-ch="${ix}:${j}">${esc(p.n)} · ${p.w}</button>`).join("")}</div></div><button data-del="${ix}">✕</button></div>`;
+      return `<div class="vl ok"><span class="vq num">${it.hist.length>1?it.hist.join(" + ")+" = ":""}${it.q}</span><div class="vn">${esc(it.p.n)}<small>${it.type==="vides"?"Perte vide · WRIN":"Perte complète · code"} ${esc(it.p.w)}</small></div><button data-m="${ix}">−</button><button data-p="${ix}">+</button><button data-del="${ix}">✕</button></div>`}
+    if(it.kind==="dlc"){
+      if(!it.pick)return `<div class="vl bad"><span class="vq">DLC</span><div class="vn">${esc(it.n)} : quel emplacement ?<div class="vch">${(it.choices||[]).map((x,j)=>`<button data-dz="${ix}:${j}">${esc(x.zn)}</button>`).join("")}</div></div><button data-del="${ix}">✕</button></div>`;
+      return `<div class="vl ok"><span class="vq">DLC</span><div class="vn">Timer ${esc(it.pick.n)}<small>${esc(it.pick.zn)}</small></div><button data-del="${ix}">✕</button></div>`}
+    if(it.kind==="ff"){
+      const okp=it.poste&&(!it.poste.lines||it.line);
+      const nm=it.nom.split(" ")[0];
+      if(!it.poste)return `<div class="vl bad"><span class="vq">?</span><div class="vn">${esc(nm)} : poste non compris</div><button data-del="${ix}">✕</button></div>`;
+      if(!okp)return `<div class="vl bad"><span class="vq">→</span><div class="vn">${esc(nm)} · ${esc(it.poste.n)} : quelle ligne ?<div class="vch">${it.poste.lines.map(l=>`<button data-ln="${ix}:${l}">Ligne ${l}</button>`).join("")}</div></div><button data-del="${ix}">✕</button></div>`;
+      return `<div class="vl ok"><span class="vq">✓</span><div class="vn">${esc(it.nom)}<small>placé : ${esc(it.poste.n)}${it.line?" ligne "+it.line:""}</small></div></div>`}
+    if(it.kind==="ffdel")return `<div class="vl ok"><span class="vq">✓</span><div class="vn">${esc(it.nom)}<small>retiré de son poste</small></div></div>`;
+    return `<div class="vl bad"><span class="vq">?</span><div class="vn">Pas compris : « ${esc(it.txt)} »<small>non enregistré</small></div><button data-del="${ix}">✕</button></div>`;
+  }).join(""):`<p class="vhint">${listening?"Exemple : « 2 nuggets, 3 viandes 10 1, 1 Big Mac complet » ou « timer salade Mac ligne 1 ».":"Rien compris. Touche « Reprendre l'écoute »."}</p>`;
+  const nOk=L.filter(x=>(x.kind==="perte"&&x.p)||(x.kind==="dlc"&&x.pick)||(x.kind==="ff"&&x.poste&&(!x.poste.lines||x.line))||x.kind==="ffdel").length;
+  $("vOk").disabled=!nOk||listening&&false;
+  $("vOk").textContent=nOk?`Valider (${nOk})`:"Valider";
+  $("vHint").textContent=CTX.mode==="ff"?"« Rudy init ligne 1, Jennifer boissons drive » · « enlève Rudy ».":"Orange = pas enregistré. Dis « valider » ou « annuler ». Pédale : court = valider, long = annuler.";
+}
+function reparse(){const r=parse(finalTxt+" "+interim);RES.items=applyEdits(r.items);RES.cmd=r.cmd;
+  if(CTX.mode==="ff"&&!interim)applyFF();
+  ui();if(r.cmd&&!interim){stop();if(CTX.mode==="ff"){cancel();return}if(r.cmd==="ok")validate();else cancel()}}
+/* football field : chaque équipier compris est placé tout de suite, sans validation */
+function applyFF(){const F=window.OptimaFF;if(!F||!F.voice.canEdit())return;
+  for(const it of RES.items){
+    if(it.kind==="ff"&&it.poste&&(!it.poste.lines||it.line)){const slot=it.poste.lines?it.poste.id+":L"+it.line:it.poste.id;if(APPLIED[it.nom]!==slot){F.voice.assign(it.nom,slot);APPLIED[it.nom]=slot}}
+    else if(it.kind==="ffdel"&&APPLIED[it.nom]!=="-"){F.voice.unassign(it.nom);APPLIED[it.nom]="-"}
+  }}
+/* corrections faites au doigt, rejouées après chaque nouvelle phrase */
+function applyEdits(items){for(const e of edits){const it=items[e.ix];if(!it)continue;
+  if(e.t==="del")it._del=true;else if(e.t==="q")it.q=Math.max(1,it.q+e.d),it.hist=[it.q];else if(e.t==="ch"){it.p=it.choices[e.j];it.key=it.type+":"+it.p.w;it.choices=null}else if(e.t==="dz"){it.pick=it.choices[e.j]}else if(e.t==="ln")it.line=e.l}
+  return items.filter(x=>!x._del)}
+async function start(){
+  if(!SR){alert("La dictée n'est pas disponible sur ce navigateur. Utilise Chrome.");return}
+  CTX=context();finalTxt="";interim="";edits=[];APPLIED={};RES={items:[],cmd:null};
+  if(CTX.mode==="ff"&&!(await window.OptimaFF.voice.unlock()))return;
+  $("vOv").hidden=false;want=true;listen();
+}
+function listen(){
+  try{rec&&rec.abort()}catch(e){}
+  rec=new SR();rec.lang="fr-FR";rec.continuous=true;rec.interimResults=true;rec.maxAlternatives=1;
+  rec.onresult=e=>{interim="";for(let k=e.resultIndex;k<e.results.length;k++){const r=e.results[k];if(r.isFinal)finalTxt+=" "+r[0].transcript;else interim+=r[0].transcript}
+    clearTimeout(silT);silT=setTimeout(stop,SIL);reparse()};
+  rec.onerror=e=>{if(e.error==="not-allowed"||e.error==="service-not-allowed"){want=false;$("vTxt").textContent="Micro refusé : autorise le micro pour ce site dans Chrome."}};
+  /* Chrome coupe parfois le micro tout seul : on relance tant que l'écoute n'est pas terminée */
+  rec.onend=()=>{if(interim){finalTxt+=" "+interim;interim=""}if(want){try{rec.start();return}catch(e){}}listening=false;reparse()};
+  try{rec.start();listening=true;clearTimeout(silT);silT=setTimeout(stop,SIL)}catch(e){listening=false}
+  ui();
+}
+function stop(){want=false;clearTimeout(silT);try{rec&&rec.stop()}catch(e){}listening=false;ui()}
+function cancel(){const ff=CTX&&CTX.mode==="ff";stop();try{rec&&rec.abort()}catch(e){}$("vOv").hidden=true;log(ff?"football field":"annulé")}
+async function validate(){
+  stop();
+  const L=RES.items,P=window.OptimaPertes,D=window.OptimaDLC,F=window.OptimaFF;
+  if(CTX.mode==="ff"&&L.some(x=>x.kind==="ff"||x.kind==="ffdel")){if(!(await F.voice.unlock()))return}
+  let n=0;
+  for(const it of L){
+    if(it.kind==="perte"&&it.p){P.voice.add(it.type,it.p.w,it.q);n++}
+    else if(it.kind==="dlc"&&it.pick){D.apply(it.pick.z,it.pick.i);n++}
+    else if(it.kind==="ff"&&it.poste&&(!it.poste.lines||it.line)){F.voice.assign(it.nom,it.poste.lines?it.poste.id+":L"+it.line:it.poste.id);n++}
+    else if(it.kind==="ffdel"){F.voice.unassign(it.nom);n++}
+  }
+  $("vOv").hidden=true;log("validé ("+n+")");
+}
+/* journal des dictées (pour améliorer la reconnaissance) */
+function log(res){
+  try{const C=window.CLOUD,cc=OPT.cloud&&OPT.cloud();if(!C||!cc||!(finalTxt.trim()))return;
+    const d=new Date(),k=d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
+    C.live(cc.rid,"dictees_"+k).update("l",C.arrayUnion({t:Date.now(),txt:finalTxt.trim(),res,lu:RES.items.map(x=>x.kind==="perte"&&x.p?x.q+" "+x.p.n:x.kind==="dlc"&&x.pick?"DLC "+x.pick.n+" "+x.pick.zn:x.kind==="ff"?x.nom+" → "+(x.poste?x.poste.n+(x.line?" L"+x.line:""):"?"):x.kind==="bad"?"? "+x.txt:x.kind)}))}catch(e){}
+}
+$("vList").addEventListener("click",e=>{
+  const b=e.target.closest("button");if(!b)return;const g=k=>b.dataset[k];
+  if(g("del")!=null)edits.push({t:"del",ix:+g("del")});
+  else if(g("p")!=null)edits.push({t:"q",ix:+g("p"),d:1});
+  else if(g("m")!=null)edits.push({t:"q",ix:+g("m"),d:-1});
+  else if(g("ch")){const [ix,j]=g("ch").split(":").map(Number);edits.push({t:"ch",ix,j})}
+  else if(g("dz")){const [ix,j]=g("dz").split(":").map(Number);edits.push({t:"dz",ix,j})}
+  else if(g("ln")){const [ix,l]=g("ln").split(":");edits.push({t:"ln",ix:+ix,l})}
+  reparse();if(CTX.mode==="ff")applyFF(),ui();
+});
+$("vOk").addEventListener("click",validate);
+$("vNo").addEventListener("click",cancel);
+$("vAgain").addEventListener("click",()=>{if(!listening){want=true;listen()}});
+$("vBtn").addEventListener("click",()=>{if($("vOv").hidden)start();else if(listening)stop();else{want=true;listen()}});
+/* pédale (tourne-page Bluetooth = clavier) : appui court = écouter / valider, appui long = annuler */
+const PK=new Set(["PageDown","PageUp","ArrowRight","ArrowLeft","ArrowDown","ArrowUp","Enter"," ","MediaPlayPause","AudioVolumeUp","AudioVolumeDown"]);
+let kd=0;
+document.addEventListener("keydown",e=>{if(!PK.has(e.key)||/input|textarea|select/i.test((e.target.tagName||""))||e.repeat)return;if(!$("auth").hidden)return;e.preventDefault();kd=Date.now()},true);
+document.addEventListener("keyup",e=>{if(!PK.has(e.key)||!kd)return;const long=Date.now()-kd>700;kd=0;e.preventDefault();
+  if($("vOv").hidden){if(!long)start();return}
+  if(listening){stop();return}
+  if(long||CTX.mode==="ff")cancel();else validate();},true);
+if(SR)$("vBtn").hidden=false;
+window.OptimaVoice={parse:t=>{CTX=context();return parse(t)},start,preview:t=>{CTX=context();finalTxt=t;interim="";edits=[];RES={items:[],cmd:null};$("vOv").hidden=false;listening=false;APPLIED={};reparse()}};
+})();
+
 </script>
 <script>
 /* QR Code generator: Copyright (c) 2009 Kazuhiko Arase, MIT license (d-project.com), via qrcode-terminal (Apache-2.0). "QR Code" is a registered trademark of DENSO WAVE INCORPORATED. */
@@ -2088,7 +2757,9 @@ return {QRCode:R("index"),L:R("QRErrorCorrectLevel")};})();
 <script>
 {
 const $=id=>document.getElementById(id);
-const VERSION="2026.12.09-2127";
+const VERSION="2026.12.09-2256";
+window.CLOUD_READY=window.CLOUD?Promise.resolve(window.CLOUD):new Promise(r=>{window.__cloudRes=r});
+const cloudCfg=()=>(ld("optima-cfg-v1",{})||{}).cloud||null;
 const KC="optima-cfg-v1",KS="optima-sess-v1",KQ="optima-queue-v1",DAY=864e5;
 const ld=(k,d=null)=>{try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}};
 const sv=(k,v)=>{try{v==null?localStorage.removeItem(k):localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
@@ -2139,7 +2810,7 @@ async function openData(dk){if(!DATA)DATA=JSON.parse(td.decode(await dec(dk,awai
 
 /* ---------- écrans d'accès ---------- */
 const A=$("auth"),card=$("acard"),aov=$("aov"),adlg=$("adlg"),usr=$("usr");
-const ROLE={admin:"Admin",resto:"Restaurant"};
+const ROLE={admin:"Admin",resto:"Restaurant",cuisine:"Écran cuisine"};
 let fails=0,lockUntil=0,mode="";
 const cfg=()=>ld(KC,{});
 const sess=()=>{const x=ld(KS);return x&&x.exp>Date.now()?x:null};
@@ -2152,7 +2823,9 @@ function showActivate(msg){
   mode="act";
   screen(`<h1>Activer Optima</h1><p class="amut">${esc(msg||"Première utilisation sur cette tablette. Entre le code d'activation fourni par ton directeur.")}</p>
   <form id="fAct" autocomplete="off"><label class="fld"><span>Code d'activation</span><input id="aCode" autocapitalize="characters" spellcheck="false" placeholder="OPTI-XXXX-XXXX-XXXX-XXXX" required></label>
-  <div class="aerr" id="aErr"></div><button class="abtn" type="submit">Activer</button></form>`);
+  <div class="aerr" id="aErr"></div><button class="abtn" type="submit">Activer</button></form>
+  <button class="alink" type="button" id="aKit">Cet appareil est l'écran de la cuisine</button>`);
+  $("aKit").addEventListener("click",()=>showPair());
   $("fAct").addEventListener("submit",async e=>{
     e.preventDefault();const err=$("aErr");
     if(!hasCrypto)return err.textContent="Ce navigateur ne permet pas le chiffrement. Ouvre Optima dans Chrome, à son adresse https.";
@@ -2227,6 +2900,7 @@ async function enter(dk){
   await openData(dk);
   if(!P)P=window.initPertes(DATA);else P.refresh();
   A.hidden=true;card.innerHTML="";mode="";renderUsr();stUI();flush();
+  if(cloudCfg())startBureau().catch(e=>console.warn("cloud",e));
 }
 function renderUsr(){const x=sess();usr.hidden=!x;if(x)usr.textContent=ROLE[x.role]||"Connecté"}
 
@@ -2239,10 +2913,10 @@ function menu(){
   const c=cfg(),q=Q();
   dlgShow(`<h2>${ROLE[x.role]}</h2><p>${esc(c.resto?.nom||"")} (${esc(c.resto?.num||"")}) · identifiant <b>${esc(x.u)}</b>, connecté depuis ${fdt(x.t)}, jusqu'au ${fdt(x.exp)}.</p>
   <p>${q.length?`<b class="moins">${q.length} fichier${q.length>1?"s":""} en attente d'envoi</b> (${esc(why())}).`:"Tous les fichiers Excel sont envoyés."} Optima version ${VERSION}.</p>
-  <div class="acts">${q.length?`<button class="btn" id="mFl">Réessayer l'envoi</button>`:""}${x.role==="admin"?`<button class="btn" id="mSet">Réglages du restaurant</button><button class="btn" id="mQR">Configurer une autre tablette</button><button class="btn" id="mAcc">Gestion des accès</button><button class="btn" id="mRaz">Réinitialiser la tablette</button>`:""}<button class="btn" id="mOut">Déconnexion</button><button class="btn ok" data-x>Fermer</button></div>`);
+  <div class="acts">${q.length?`<button class="btn" id="mFl">Réessayer l'envoi</button>`:""}${x.role==="admin"?`<button class="btn" id="mSet">Réglages du restaurant</button><button class="btn" id="mSync">Synchronisation et appareils</button><button class="btn" id="mQR">Configurer une autre tablette</button><button class="btn" id="mAcc">Gestion des accès</button><button class="btn" id="mRaz">Réinitialiser la tablette</button>`:""}<button class="btn" id="mOut">Déconnexion</button><button class="btn ok" data-x>Fermer</button></div>`);
   $("mOut").addEventListener("click",()=>{sv(KS,null);usr.hidden=true;showLogin("Tu es déconnecté.")});
   if($("mFl"))$("mFl").addEventListener("click",()=>{closeMenu();flush(true)});
-  if($("mSet")){$("mSet").addEventListener("click",settings);$("mAcc").addEventListener("click",manage);$("mQR").addEventListener("click",showQR);$("mRaz").addEventListener("click",razT)}
+  if($("mSet")){$("mSet").addEventListener("click",settings);$("mSync").addEventListener("click",syncMenu);$("mAcc").addEventListener("click",manage);$("mQR").addEventListener("click",showQR);$("mRaz").addEventListener("click",razT)}
   aov.classList.add("on");
 }
 function settings(){
@@ -2256,7 +2930,8 @@ function settings(){
   </div><div class="aerr" id="eErr"></div>
   <div class="acts"><button class="btn" type="button" id="eTest">Tester l'envoi</button><button class="btn" type="button" data-x>Annuler</button><button class="btn ok" type="submit">Enregistrer</button></div></form>`);
   const read=()=>Object.assign(cfg(),{resto:{nom:$("eNom").value.trim(),num:$("eNum").value.trim(),to:$("eTo").value.trim()},url:$("eUrl").value.trim(),managers:$("eMgr").value.split("\n").map(x=>x.trim()).filter(Boolean)});
-  $("fSet").addEventListener("submit",e=>{e.preventDefault();sv(KC,read());closeMenu();P&&P.refresh();flush()});
+  $("fSet").addEventListener("submit",e=>{e.preventDefault();const c2=read();sv(KC,c2);closeMenu();P&&P.refresh();flush();
+    const cc=cloudCfg();if(cc)window.CLOUD_READY.then(C=>C.updResto(cc.rid,{nom:c2.resto.nom,num:c2.resto.num,to:c2.resto.to,managers:c2.managers})).catch(()=>{})});
   $("eTest").addEventListener("click",async()=>{
     const c2=read(),err=$("eErr");sv(KC,c2);
     if(!sURL(c2))return err.textContent="Aucune adresse de script d'envoi n'est disponible.";
@@ -2306,7 +2981,7 @@ function razT(){
     location.reload();
   });
 }
-usr.addEventListener("click",menu);
+usr.addEventListener("click",()=>{if(OPT.kitchen())kitchenMenu();else menu()});
 
 
 /* ---------- transfert de configuration (QR code) ---------- */
@@ -2508,15 +3183,155 @@ function regSW(){
 }
 $("updB").addEventListener("click",()=>{wantReload=true;if(REG&&REG.waiting)REG.waiting.postMessage("skip");else location.reload()});
 
+
+/* ---------- synchronisation (Firebase) ---------- */
+let CL=null,COMMON=false,BUREAU=false;
+const fmtPair=c=>c.slice(0,3)+" "+c.slice(3);
+async function startCommon(){
+  if(COMMON)return CL;COMMON=true;
+  const cc=cloudCfg(),C=await window.CLOUD_READY;await C.ready();CL=C;
+  C.onResto(cc.rid,r=>{
+    if(!r)return;const c=cfg();
+    if(cc.role==="cuisine"){c.resto=Object.assign(c.resto||{},{nom:r.nom,num:r.num});c.managers=r.managers||[]}
+    c.pin=r.pin||null;sv(KC,c);P&&P.refresh&&P.refresh();
+  });
+  window.OptimaDLC&&window.OptimaDLC.attach(C.live(cc.rid,"dlc"));
+  try{window.OptimaFF&&window.OptimaFF.attach(C,cc.rid,cc.role);const fb=$("modFbtn");if(fb)fb.hidden=false}catch(e){console.warn("ff",e)}
+  return C;
+}
+async function startBureau(){
+  const C=await startCommon();if(BUREAU)return;BUREAU=true;
+  const rid=cloudCfg().rid;let prods=null,prix=null;
+  const merge=()=>{if(!prods||!prix||!P)return;
+    const m=(L,px)=>(L||[]).map(x=>Object.assign({},x,{p:px&&px[x.w]!=null?px[x.w]:null}));
+    P.setProducts({v:m(prods.v,prix.v),c:m(prods.c,prix.c)})};
+  C.onProducts(rid,d=>{prods=d;merge()});C.onPrices(rid,d=>{prix=d;merge()});
+  P.attach(C,rid,"bureau");
+  /* clôtures demandées depuis l'écran cuisine : traitées ici (prix + fichier Excel + mail) */
+  C.onSnapshot(C.query(C.col(rid,"clotures"),C.where("status","==","demande")),snap=>{
+    for(const d of snap.docs)processReq(C,rid,d.id).catch(e=>console.warn("clôture",e));
+  },()=>{});
+}
+async function processReq(C,rid,id){
+  const ref=C.cdoc(rid,"clotures",id);let data=null;
+  await C.runTransaction(C.db,async t=>{const s=await t.get(ref);if(!s.exists()||s.data().status!=="demande")return;data=s.data();t.update(ref,{status:"traitement",by:C.UID()})});
+  if(!data)return;
+  const r=P.closeRequest(data);
+  await C.updateDoc(ref,{status:"envoye",msg:r.msg});
+}
+$("kFF").addEventListener("click",()=>{const o=document.body.classList.toggle("ffopen");$("kFF").textContent=o?"Retour pertes et DLC":"Football field"});
+async function enterKitchen(){
+  document.body.classList.add("kitchen");window.OPT_MONEY=false;
+  A.hidden=true;card.innerHTML="";mode="";usr.hidden=false;usr.textContent="Écran cuisine";
+  const cc=cloudCfg();
+  try{
+    const C=await startCommon();
+    C.onProducts(cc.rid,d=>{const D={v:d.v||[],c:d.c||[]};if(!P){P=window.initPertes(D);P.attach(C,cc.rid,"cuisine")}else P.setProducts(D)});
+  }catch(e){console.warn(e)}
+}
+function showPair(msg){
+  mode="pair";
+  screen(`<h1>Écran de la cuisine</h1><p class="amut">${esc(msg||"Sur la tablette du bureau : Admin > Synchronisation et appareils > Relier un écran cuisine. Entre ici le code affiché (valable 15 minutes).")}</p>
+  <form id="fPair" autocomplete="off"><label class="fld"><span>Code de liaison</span><input id="pCode" autocapitalize="characters" spellcheck="false" placeholder="123 456" inputmode="numeric" required></label>
+  <div class="aerr" id="pErr"></div><button class="abtn" type="submit">Relier cet écran</button></form>
+  <button class="alink" type="button" id="pBack">Retour à l'activation</button>`);
+  $("pBack").addEventListener("click",()=>showActivate());
+  $("fPair").addEventListener("submit",async e=>{
+    e.preventDefault();const err=$("pErr");err.textContent="Liaison en cours…";
+    if(!navigator.onLine)return err.textContent="Pas de connexion : la liaison a besoin d'internet.";
+    try{const C=await window.CLOUD_READY;const r=await C.join($("pCode").value,"cuisine");
+      sv(KC,{cloud:{rid:r.rid,role:"cuisine"},resto:{nom:r.resto.nom,num:r.resto.num},managers:r.resto.managers||[],pin:r.resto.pin||null});
+      enterKitchen();
+    }catch(x){console.warn(x);err.textContent=x&&x.message==="format"?"Le code fait 6 chiffres.":x&&x.message==="lecture"?"Impossible de joindre le serveur ("+(x.detail||"")+"). Vérifie la connexion internet.":"Code incorrect ou expiré. Demande un nouveau code sur la tablette du bureau."+(x&&x.detail?" [détail : "+x.detail+"]":"")}
+  });
+  $("pCode").focus();
+}
+/* code manager (pavé numérique) – renvoie true si le code est bon */
+function askPin(title){
+  return new Promise(res=>{
+    const c=cfg(),cc=cloudCfg();
+    if(!c.pin){dlgShow(`<h2>${esc(title||"Code manager")}</h2><p>Aucun code manager n'est encore défini. Le directeur doit le créer sur la tablette du bureau : Admin > Synchronisation et appareils > Code manager de l'écran cuisine.</p><div class="acts"><button class="btn ok" data-x>Fermer</button></div>`);return res(false)}
+    let v="";
+    dlgShow(`<h2>${esc(title||"Code manager")}</h2><p>Tape le code manager.</p><div class="pinv num" id="pinV"></div><div class="pin">${[1,2,3,4,5,6,7,8,9,"C",0,"OK"].map(k=>`<button class="btn pk${k==="OK"?" ok":""}" data-k="${k}">${k==="C"?"Effacer":k}</button>`).join("")}</div><div class="aerr" id="pinE"></div><div class="acts"><button class="btn" id="pinX">Annuler</button></div>`);
+    const show=()=>{$("pinV").textContent="●".repeat(v.length)||"—"};show();
+    $("pinX").addEventListener("click",()=>{closeMenu();res(false)});
+    adlg.querySelector(".pin").addEventListener("click",async e=>{
+      const b=e.target.closest("[data-k]");if(!b)return;const k=b.dataset.k;
+      if(k==="C"){v="";show();return}
+      if(k!=="OK"){if(v.length<8){v+=k;show()}return}
+      const ok=await window.CLOUD.checkPin(cc.rid,v,cfg().pin);
+      if(ok){closeMenu();res(true)}else{v="";show();$("pinE").textContent="Code incorrect."}
+    });
+  });
+}
+function kitchenMenu(){
+  const c=cfg(),cc=cloudCfg();
+  dlgShow(`<h2>Écran cuisine</h2><p>${esc(c.resto?.nom||"")} (${esc(c.resto?.num||"")}) · relié à la tablette du bureau. Les prix ne sont jamais affichés sur cet écran. Optima version ${VERSION}.</p>
+  <div class="acts"><button class="btn" id="kUn">Délier cet écran</button><button class="btn ok" data-x>Fermer</button></div>`);
+  $("kUn").addEventListener("click",async()=>{if(!await askPin("Délier cet écran"))return;
+    try{for(const k of Object.keys(localStorage))if(k.startsWith("optima-"))localStorage.removeItem(k)}catch(x){}location.reload()});
+}
+async function syncMenu(){
+  const cc=cloudCfg(),c=cfg();
+  if(!cc){
+    dlgShow(`<h2>Synchronisation et appareils</h2><p>La synchronisation relie la tablette du bureau et l'écran de la cuisine : pertes, DLC et clôtures sont partagées en direct. Les prix restent uniquement sur les tablettes du bureau.</p>
+    <p>Active-la sur <b>une seule</b> tablette (celle du bureau). Les autres appareils se relient ensuite avec un code.</p>
+    <div class="aerr" id="yErr"></div>
+    <div class="acts"><button class="btn" id="yLink">Relier à un restaurant déjà synchronisé</button><button class="btn" data-x>Fermer</button><button class="btn ok" id="yOn">Activer la synchronisation</button></div>`);
+    $("yOn").addEventListener("click",async()=>{
+      const err=$("yErr");if(!navigator.onLine)return err.textContent="Pas de connexion internet.";
+      err.className="aok";err.textContent="Création de l'espace du restaurant…";
+      try{const x=sess(),D=await openData(ub64(x.dk)),C=await window.CLOUD_READY;
+        const rid=await C.create(c.resto||{},c.managers||[],D);
+        const c2=cfg();c2.cloud={rid,role:"bureau"};sv(KC,c2);
+        P&&P.pushLocal&&await P.pushLocal(C,rid);window.OptimaDLC&&window.OptimaDLC.pushLocal&&await window.OptimaDLC.pushLocal(C.live(rid,"dlc"));
+        await startBureau();syncMenu();
+      }catch(x){console.warn(x);err.className="aerr";err.textContent="Échec de l'activation : "+(x&&x.code||x&&x.message||"erreur")}
+    });
+    $("yLink").addEventListener("click",()=>{
+      dlgShow(`<h2>Relier cette tablette</h2><p>Sur la tablette déjà synchronisée : Admin > Synchronisation et appareils > Relier une autre tablette du bureau. Entre le code affiché.</p>
+      <label class="fld"><span>Code de liaison</span><input id="lkC" autocapitalize="characters" spellcheck="false" placeholder="123 456" inputmode="numeric"></label><div class="aerr" id="lkE"></div>
+      <div class="acts"><button class="btn" data-x>Annuler</button><button class="btn ok" id="lkOk">Relier</button></div>`);
+      $("lkOk").addEventListener("click",async()=>{const e2=$("lkE");e2.textContent="Liaison…";
+        try{const C=await window.CLOUD_READY,r=await C.join($("lkC").value,"bureau");const c2=cfg();c2.cloud={rid:r.rid,role:"bureau"};sv(KC,c2);await startBureau();syncMenu()}
+        catch(x){e2.textContent="Code incorrect ou expiré."}});
+    });
+    return;
+  }
+  let nb={bureau:0,cuisine:0};
+  try{const m=await (await window.CLOUD_READY).members(cc.rid);for(const r of Object.values(m))nb[r]=(nb[r]||0)+1}catch(x){}
+  dlgShow(`<h2>Synchronisation et appareils</h2><p><b class="plus">Synchronisation active.</b> Restaurant n° ${esc(cc.rid)} · ${nb.bureau} tablette${nb.bureau>1?"s":""} du bureau · ${nb.cuisine} écran${nb.cuisine>1?"s":""} cuisine.</p>
+  <p>Code manager de l'écran cuisine : ${c.pin?"défini":"<b class=\"moins\">pas encore défini</b>"}.</p>
+  <div class="olist"><button class="btn ob" id="yK"><b>Relier un écran cuisine</b><span>Affiche un code à taper sur l'écran de la cuisine.</span></button>
+  <button class="btn ob" id="yP"><b>Code manager de l'écran cuisine</b><span>Demandé en cuisine pour clôturer et pour les actions manager.</span></button>
+  <button class="btn ob" id="yB"><b>Relier une autre tablette du bureau</b><span>Pour une deuxième tablette avec les prix.</span></button></div>
+  <div class="acts"><button class="btn ok" data-x>Fermer</button></div>`);
+  const code=async role=>{const C=await window.CLOUD_READY;dlgShow(`<h2>Code de liaison</h2><p>Génération…</p>`);
+    try{const k=await C.pairCode(cc.rid,role);dlgShow(`<h2>${role==="cuisine"?"Relier l'écran cuisine":"Relier une tablette du bureau"}</h2><p>${role==="cuisine"?"Sur l'écran de la cuisine, ouvre Optima et touche « Cet appareil est l'écran de la cuisine », puis tape :":"Sur l'autre tablette : Admin > Synchronisation et appareils > Relier à un restaurant déjà synchronisé, puis tape :"}</p><div class="pairc num">${fmtPair(k)}</div><p class="amut">Valable 15 minutes.</p><div class="acts"><button class="btn ok" data-x>Terminé</button></div>`)}
+    catch(x){dlgShow(`<h2>Code de liaison</h2><p class="moins">Impossible de créer le code : vérifie la connexion internet.</p><div class="acts"><button class="btn ok" data-x>Fermer</button></div>`)}};
+  $("yK").addEventListener("click",()=>code("cuisine"));
+  $("yB").addEventListener("click",()=>code("bureau"));
+  $("yP").addEventListener("click",()=>{
+    dlgShow(`<h2>Code manager de l'écran cuisine</h2><p>4 à 8 chiffres. À donner uniquement aux managers.</p>
+    <label class="fld"><span>Nouveau code</span><input id="pin1" type="password" inputmode="numeric" autocomplete="off"></label>
+    <label class="fld"><span>Confirmation</span><input id="pin2" type="password" inputmode="numeric" autocomplete="off"></label><div class="aerr" id="pinErr"></div>
+    <div class="acts"><button class="btn" data-x>Annuler</button><button class="btn ok" id="pinOk">Enregistrer</button></div>`);
+    $("pinOk").addEventListener("click",async()=>{const a=$("pin1").value,b=$("pin2").value,e=$("pinErr");
+      if(!/^\d{4,8}$/.test(a))return e.textContent="Le code doit faire 4 à 8 chiffres.";if(a!==b)return e.textContent="Les deux codes ne correspondent pas.";
+      try{await (await window.CLOUD_READY).setPin(cc.rid,a);dlgShow(`<h2>Code manager enregistré</h2><p>Il est actif tout de suite sur l'écran de la cuisine.</p><div class="acts"><button class="btn ok" data-x>Fermer</button></div>`)}catch(x){e.textContent="Échec : vérifie la connexion internet."}});
+  });
+}
 /* ---------- démarrage ---------- */
-window.OPT={service,windowOf,cfg,closeService,share,download,resend};
+window.OPT={service,windowOf,cfg,closeService,share,download,resend,askPin,cloud:cloudCfg,kitchen:()=>(cloudCfg()||{}).role==="cuisine"};
 setInterval(()=>{
-  if(A.hidden){if(!sess()&&cfg().acc){sv(KS,null);usr.hidden=true;showLogin("Connexion expirée après 24 h. Reconnecte-toi.")}}
+  if(A.hidden){if(!OPT.kitchen()&&!sess()&&cfg().acc){sv(KS,null);usr.hidden=true;showLogin("Connexion expirée après 24 h. Reconnecte-toi.")}}
   else if(mode==="login"){const el=$("lAl");if(el){const h=alHtml();el.hidden=!h;el.textContent=h}}
 },20000);
 (async()=>{
   regSW();
   const c=cfg();
+  if(c.cloud&&c.cloud.role==="cuisine")return enterKitchen();
+  if(c.cloud)startCommon().catch(e=>console.warn("cloud",e));
   if(!c.acc)return showActivate();
   const x=sess();if(!x)return showLogin();
   try{await enter(ub64(x.dk))}catch(e){sv(KS,null);showLogin("Reconnecte-toi pour ouvrir Optima.")}
@@ -2524,5 +3339,6 @@ setInterval(()=>{
 }
 
 </script>
+<script type="module" src="cloud.js"></script>
 </body>
 </html>
