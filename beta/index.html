@@ -1067,7 +1067,10 @@ const PL={};            /* planning par jour */
 let FF={resp:"",slots:{}},ACK={},unsub=[];
 let curDay=null,curSvc="Open",sel=null,unlockUntil=0;
 const canEdit=()=>ROLE!=="cuisine"||Date.now()<unlockUntil;
-function serviceNow(){const S=window.OPT?OPT.service():{svc:"Open",day:new Date()};return {svc:S.svc,day:new Date(S.day)}}
+function serviceNow(){const S=window.OPT?OPT.service():{svc:"Open",day:new Date(),open:true};
+  /* entre deux services (ex. 2h30-9h) : on prépare le prochain service, l'Open du jour, pas le service de la veille */
+  if(window.OPT&&!S.open){const d=new Date();d.setHours(0,0,0,0);if(new Date(S.day).getTime()<d.getTime())return {svc:"Open",day:d}}
+  return {svc:S.svc,day:new Date(S.day)}}
 
 function subPlanning(day){
   for(const d of [day,addD(day,1),addD(day,-1)]){const k=ymd(d);if(PL[k]!==undefined)continue;PL[k]=null;
@@ -2760,7 +2763,7 @@ return {QRCode:R("index"),L:R("QRErrorCorrectLevel")};})();
 <script>
 {
 const $=id=>document.getElementById(id);
-const VERSION="2026.12.09-2333";
+const VERSION="2026.12.10-0854";
 window.CLOUD_READY=window.CLOUD?Promise.resolve(window.CLOUD):new Promise(r=>{window.__cloudRes=r});
 const cloudCfg=()=>(ld("optima-cfg-v1",{})||{}).cloud||null;
 const KC="optima-cfg-v1",KS="optima-sess-v1",KQ="optima-queue-v1",DAY=864e5;
