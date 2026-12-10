@@ -291,6 +291,10 @@ body.kitchen.ffopen #modF{display:block!important;grid-column:1/-1;grid-row:2/-1
 .ffc b{font-size:14px;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}.ffc small{font-size:11px;color:var(--mut);white-space:nowrap}
 .ffc.sel{background:var(--y);border-color:var(--ink)}
 .ffc.due{background:#d71920;border-color:#d71920;color:#fff;animation:ffbl 1s steps(2) infinite}.ffc.due small{color:#fff}
+.ffc.xtra{border-style:dashed}.ffc.ab{background:#f1f1f1;border-color:#bbb;color:#888;text-decoration:line-through}.ffc.ab small{text-decoration:none}
+.ffadj{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}.ffadj .btn{min-height:40px;font-size:14px;padding:0 12px}
+.ffsub{margin:12px 0 6px;font-size:12px;text-transform:uppercase;letter-spacing:.05em;color:var(--mut)}
+.ffhr{display:grid;grid-template-columns:1fr 1fr;gap:12px}
 @keyframes ffbl{50%{opacity:.45}}
 .ffghost{position:fixed;z-index:200;pointer-events:none;translate:-50% -50%;background:var(--y);padding:8px 14px;border-radius:10px;font-weight:700;box-shadow:0 6px 18px rgba(0,0,0,.25)}
 .depbar{position:fixed;top:84px;left:50%;translate:-50% 0;z-index:60;display:flex;flex-direction:column;gap:8px;max-width:calc(100vw - 32px)}
@@ -1065,6 +1069,8 @@ function parsePlanning(txt){
 let C=null,RID=null,ROLE=null,M=()=>(window.OPT&&OPT.cfg().managers)||[];
 const PL={};            /* planning par jour */
 let FF={resp:"",slots:{}},ACK={},unsub=[];
+const AJ={};            /* ajustements par jour : ajouts et absents (ajust_AAAA-MM-JJ) */
+let ROSTER={};          /* équipiers déjà vus dans les plannings */
 let curDay=null,curSvc="Open",sel=null,unlockUntil=0;
 const canEdit=()=>ROLE!=="cuisine"||Date.now()<unlockUntil;
 function serviceNow(){const S=window.OPT?OPT.service():{svc:"Open",day:new Date(),open:true};
@@ -1074,8 +1080,18 @@ function serviceNow(){const S=window.OPT?OPT.service():{svc:"Open",day:new Date(
 
 function subPlanning(day){
   for(const d of [day,addD(day,1),addD(day,-1)]){const k=ymd(d);if(PL[k]!==undefined)continue;PL[k]=null;
-    unsub.push(C.live(RID,"planning_"+k).listen(x=>{PL[k]=x&&x.shifts?x:null;render();tickDep(true)}))}
+    unsub.push(C.live(RID,"planning_"+k).listen(x=>{PL[k]=x&&x.shifts?x:null;learn(PL[k]&&PL[k].shifts);render();tickDep(true)}))}
+  for(const d of [day,addD(day,-1)]){const k=ymd(d);if(AJ[k]!==undefined)continue;AJ[k]={};
+    unsub.push(C.live(RID,"ajust_"+k).listen(x=>{AJ[k]=x||{};render();tickDep(true)}))}
 }
+/* liste des équipiers connus (pour l'ajout manuel) : alimentée par chaque planning reçu */
+function learn(shifts){
+  if(!C||!shifts)return;const args=[];
+  for(const x of shifts){const n=String(x.nom||"").trim(),k=norm(n);if(!n||!k||ROSTER[k]||isMgr(n,M()))continue;ROSTER[k]=n;args.push(C.live(RID,"x").fp("n",k),n)}
+  if(args.length)C.live(RID,"equipiers").update(...args);
+}
+const ajKey=nom=>curSvc+"|"+nom;
+const aj=()=>AJ[ymd(curDay)]||{};
 let ffUnsub=null;
 function subFF(){
   if(ffUnsub)ffUnsub();
@@ -1084,11 +1100,18 @@ function subFF(){
 const live=()=>C.live(RID,`ff_${ymd(curDay)}_${curSvc}`);
 
 /* ---------- affichage ---------- */
-function people(){const k=ymd(curDay);return team(curDay,curSvc,PL[k]&&PL[k].shifts,PL[ymd(addD(curDay,1))]&&PL[ymd(addD(curDay,1))].shifts,M())}
+function planned(){const k=ymd(curDay);return team(curDay,curSvc,PL[k]&&PL[k].shifts,PL[ymd(addD(curDay,1))]&&PL[ymd(addD(curDay,1))].shifts,M())}
+function people(){
+  const A=aj(),abs=A.abs||{},add=A.add||{},out=planned().filter(o=>!abs[ajKey(o.nom)]);
+  for(const [k,e] of Object.entries(add)){if(!k.startsWith(curSvc+"|")||!e||!e.nom||abs[k])continue;
+    if(out.some(o=>norm(o.nom)===norm(e.nom)))continue;
+    out.push({nom:e.nom,seg:e.deb&&e.fin?[{nom:e.nom,deb:e.deb,fin:e.fin}]:[],extra:true})}
+  return out}
+function absents(){const abs=aj().abs||{};return Object.entries(abs).filter(([k,v])=>k.startsWith(curSvc+"|")&&v).map(([k,v])=>({nom:k.slice(curSvc.length+1),seg:(v.seg||[])}))}
 function placedSet(){const s=new Set();for(const v of Object.values(FF.slots||{}))for(const n of (v||[]))s.add(n);return s}
 function chip(o,where){
   const due=dueSet.has(o.nom);
-  return `<button class="ffc${sel===o.nom?" sel":""}${due?" due":""}" data-n="${esc(o.nom)}" data-w="${where||""}"><b>${esc(court(o.nom))}</b><small class="num">${esc(horaires(o))}</small></button>`;
+  return `<button class="ffc${sel===o.nom?" sel":""}${due?" due":""}${o.extra?" xtra":""}" data-n="${esc(o.nom)}" data-w="${where||""}"><b>${esc(court(o.nom))}</b><small class="num">${o.extra?"ajouté"+(o.seg.length?" · ":""):""}${esc(horaires(o))}</small></button>`;
 }
 function render(){
   const root=$("ffRoot");if(!root||!C)return;
@@ -1102,7 +1125,7 @@ function render(){
       return `<div class="ffp ln" style="grid-area:${p.g}"><div class="ffs" data-s="${p.id}:L${b}" title="Ligne ${b}">${slotHtml(p.id+":L"+b)}<i>L${b}</i></div><div class="ffh">${esc(p.n)}</div><div class="ffs" data-s="${p.id}:L${a}" title="Ligne ${a}">${slotHtml(p.id+":L"+a)}<i>L${a}</i></div></div>`}
     return `<div class="ffp" style="grid-area:${p.g}"><div class="ffh">${esc(p.n)}</div><div class="ffs${p.multi||p.max?" multi":""}" data-s="${p.id}">${slotHtml(p.id)}</div></div>`;
   };
-  const libres=P.filter(o=>!pl.has(o.nom));
+  const libres=P.filter(o=>!pl.has(o.nom)),abss=absents();
   root.innerHTML=`<div class="ffwrap">
    <aside class="ffside">
     <div class="ffbox"><h3>Responsable de quart</h3>
@@ -1111,10 +1134,12 @@ function render(){
       <div class="ffsv">${svcs.map(s=>`<button class="chip${s===curSvc?" on":""}" data-svc="${s}">${s}</button>`).join("")}</div></div>
     <div class="ffbox"><h3>À placer <span class="num">${libres.length}</span></h3>
       ${!have?`<p class="ffno">Planning du jour pas encore reçu d'Easy@work.${ROLE!=="cuisine"?" Tu peux le coller à la main avec « Importer le planning ».":""}</p>`:""}
-      <div class="fflist">${libres.map(o=>chip(o,"")).join("")||(have?`<p class="ffno">Tout le monde est placé.</p>`:"")}</div></div>
+      <div class="fflist">${libres.map(o=>chip(o,"")).join("")||(have?`<p class="ffno">Tout le monde est placé.</p>`:"")}</div>
+      ${canEdit()?`<div class="ffadj">${sel&&byN.has(sel)?`<button class="btn" id="ffAbs">${byN.get(sel).extra?"Retirer "+esc(prenom(sel)):esc(prenom(sel))+" absent"}</button>`:""}<button class="btn" id="ffAdd">+ Ajouter un équipier</button></div>`:""}
+      ${abss.length?`<h4 class="ffsub">Absents <span class="num">${abss.length}</span></h4><div class="fflist abs">${abss.map(o=>`<button class="ffc ab" data-ab="${esc(o.nom)}"><b>${esc(court(o.nom))}</b><small>absent</small></button>`).join("")}</div>`:""}</div>
     <div class="ffact">${ROLE==="cuisine"?(canEdit()?`<span class="ffok">Mode manager actif</span>`:`<button class="btn" id="ffUnlock">Modifier (code manager)</button>`):`<button class="btn" id="ffImp">Importer le planning</button>`}
       ${canEdit()?`<button class="btn" id="ffClear">Vider le football field</button>`:""}</div>
-    <p class="hint">${canEdit()?"Touche un équipier puis un poste, ou fais-le glisser. Touche un équipier placé pour le retirer.":"Lecture seule. Le code manager permet de modifier."}</p>
+    <p class="hint">${canEdit()?"Touche un équipier puis un poste, ou fais-le glisser. Touche un équipier placé pour le retirer ou le noter absent.":"Lecture seule. Le code manager permet de modifier."}</p>
    </aside>
    <div class="ffplan">${POSTES.map(cell).join("")}</div></div>`;
 }
@@ -1139,7 +1164,7 @@ function unassign(nom){
 /* glisser-déposer au doigt ou à la souris */
 let drag=null;
 function onDown(e){
-  const c=e.target.closest(".ffc");if(!c||!canEdit())return;
+  const c=e.target.closest(".ffc");if(!c||!canEdit()||c.dataset.ab)return;
   drag={nom:c.dataset.n,from:c.dataset.w,x:e.clientX,y:e.clientY,el:null,moved:false};
 }
 function onMove(e){
@@ -1162,8 +1187,9 @@ function onUp(e){
 }
 function askRemove(nom,from){
   const ov=$("ov"),dlg=$("dlg");
-  dlg.innerHTML=`<h2>${esc(court(nom))}</h2><p>Placé : ${esc(slotName(from))}.</p><div class="acts"><button class="btn" data-x>Fermer</button><button class="btn" id="ffMv">Déplacer</button><button class="btn ok" id="ffRm">Retirer du poste</button></div>`;
+  dlg.innerHTML=`<h2>${esc(court(nom))}</h2><p>Placé : ${esc(slotName(from))}.</p><div class="acts"><button class="btn" data-x>Fermer</button><button class="btn" id="ffAb2">Absent</button><button class="btn" id="ffMv">Déplacer</button><button class="btn ok" id="ffRm">Retirer du poste</button></div>`;
   for(const b of dlg.querySelectorAll("[data-x]"))b.addEventListener("click",()=>ov.classList.remove("on"));
+  $("ffAb2").addEventListener("click",()=>{ov.classList.remove("on");markAbsent(nom)});
   $("ffRm").addEventListener("click",()=>{ov.classList.remove("on");unassign(nom)});
   $("ffMv").addEventListener("click",()=>{ov.classList.remove("on");sel=nom;render()});
   ov.classList.add("on");
@@ -1173,6 +1199,9 @@ function onClick(e){
   const s=e.target.closest(".ffs");if(s&&sel&&!e.target.closest(".ffc")){assign(sel,s.dataset.s);return}
   if(e.target.id==="ffUnlock"){OPT.askPin("Modifier le football field").then(ok=>{if(ok){unlockUntil=Date.now()+15*60000;render()}});return}
   if(e.target.id==="ffImp"){importDlg();return}
+  if(e.target.id==="ffAdd"){addDlg();return}
+  if(e.target.id==="ffAbs"&&sel){const n=sel;sel=null;markAbsent(n);return}
+  const ab=e.target.closest("[data-ab]");if(ab&&canEdit()){backDlg(ab.dataset.ab);return}
   if(e.target.id==="ffClear"){if(confirmClear())return}
 }
 function confirmClear(){
@@ -1194,16 +1223,73 @@ function importDlg(){
     ov.classList.remove("on");render();});
   ov.classList.add("on");
 }
+/* ---------- ajouts manuels et absents (ne sont pas écrasés par le planning Easy@work) ---------- */
+const ajLive=()=>C.live(RID,"ajust_"+ymd(curDay));
+function markAbsent(nom){
+  if(!canEdit())return;const o=people().find(x=>x.nom===nom);if(!o)return;
+  const k=ajKey(nom),A=aj();
+  if(o.extra){ /* un équipier ajouté à la main est simplement retiré */
+    A.add=A.add||{};delete A.add[k];ajLive().update(ajLive().fp("add",k),C.deleteField());
+  }else{
+    const seg=o.seg.map(s=>({deb:s.deb,fin:s.fin,day:shiftDay(s)}));
+    A.abs=A.abs||{};A.abs[k]={seg,t:Date.now()};ajLive().update(ajLive().fp("abs",k),A.abs[k]);
+  }
+  AJ[ymd(curDay)]=A;unassign(nom);tickDep(true);render();
+}
+/* jour de début d'un shift du football field (la nuit : le lendemain) */
+const shiftDay=s=>ymd(curSvc==="Nuit"?addD(curDay,1):curDay);
+function backDlg(nom){
+  const ov=$("ov"),dlg=$("dlg");
+  dlg.innerHTML=`<h2>${esc(court(nom))}</h2><p>Noté absent pour le ${esc(curSvc)}.</p><div class="acts"><button class="btn" data-x>Fermer</button><button class="btn ok" id="ffBk">Il est là finalement</button></div>`;
+  for(const b of dlg.querySelectorAll("[data-x]"))b.addEventListener("click",()=>ov.classList.remove("on"));
+  $("ffBk").addEventListener("click",()=>{ov.classList.remove("on");const k=ajKey(nom),A=aj();if(A.abs)delete A.abs[k];ajLive().update(ajLive().fp("abs",k),C.deleteField());tickDep(true);render()});
+  ov.classList.add("on");
+}
+function addDlg(){
+  if(!canEdit())return;
+  const ov=$("ov"),dlg=$("dlg"),here=new Set(people().map(o=>norm(o.nom)));
+  const known=Object.values(ROSTER).filter(n=>!here.has(norm(n))&&!isMgr(n,M())).sort((a,b)=>a.localeCompare(b,"fr"));
+  dlg.innerHTML=`<h2>Ajouter un équipier</h2><p>${esc(curSvc)} du ${esc(curDay.toLocaleDateString("fr-FR",{weekday:"long",day:"numeric",month:"long"}))}, pour quelqu'un qui n'est pas au planning.</p>
+   <label class="fld"><span>Nom</span><input id="ffNm" list="ffKnown" autocomplete="off" placeholder="Choisis dans la liste ou tape un nom"></label>
+   <datalist id="ffKnown">${known.map(n=>`<option value="${esc(n)}">`).join("")}</datalist>
+   <div class="ffhr"><label class="fld"><span>Début (facultatif)</span><input id="ffDb" type="time"></label><label class="fld"><span>Fin (facultatif)</span><input id="ffFn" type="time"></label></div>
+   <p class="hint">Avec les horaires, l'annonce « il faut dépointer » marche aussi pour lui.</p>
+   <div class="aerr" id="ffAe"></div>
+   <div class="acts"><button class="btn" data-x>Annuler</button><button class="btn ok" id="ffAg">Ajouter</button></div>`;
+  for(const b of dlg.querySelectorAll("[data-x]"))b.addEventListener("click",()=>ov.classList.remove("on"));
+  $("ffAg").addEventListener("click",()=>{
+    let nom=$("ffNm").value.replace(/\s+/g," ").trim();const deb=$("ffDb").value,fin=$("ffFn").value;
+    if(!nom){$("ffAe").textContent="Indique un nom.";return}
+    if((deb&&!fin)||(!deb&&fin)){$("ffAe").textContent="Mets le début et la fin, ou aucun des deux.";return}
+    const kn=Object.values(ROSTER).find(n=>norm(n)===norm(nom));if(kn)nom=kn;
+    if(people().some(o=>norm(o.nom)===norm(nom))){$("ffAe").textContent=`${court(nom)} est déjà dans la liste.`;return}
+    const k=ajKey(nom),A=aj();
+    if(A.abs&&A.abs[k]){delete A.abs[k];ajLive().update(ajLive().fp("abs",k),C.deleteField())}   /* noté absent par erreur : il revient */
+    else{const e={nom,deb:deb||"",fin:fin||"",day:shiftDay(),t:Date.now()};A.add=A.add||{};A.add[k]=e;ajLive().update(ajLive().fp("add",k),e)}
+    AJ[ymd(curDay)]=A;if(!kn&&!isMgr(nom,M())){ROSTER[norm(nom)]=nom;C.live(RID,"equipiers").update(C.live(RID,"x").fp("n",norm(nom)),nom)}
+    ov.classList.remove("on");sel=nom;tickDep(true);render();
+  });
+  ov.classList.add("on");setTimeout(()=>$("ffNm").focus(),50);
+}
+
 async function savePlanning(k,shifts,src){await C.live(RID,"planning_"+k).set({shifts,src:src||"easyatwork",t:Date.now()},false)}
 
 /* ---------- annonces « il faut dépointer » ---------- */
 let dueSet=new Set(),lastSay=0,AC0=null;
+function absentNom(){const S=new Set();for(const A of Object.values(AJ))for(const [k,v] of Object.entries((A&&A.abs)||{}))for(const g of (v&&v.seg)||[])S.add(k.split("|").slice(1).join("|")+"|"+g.day+"|"+g.deb+"|"+g.fin);return S}
 function dueList(now){
-  const out=[];
+  const out=[],AB=absentNom();
+  /* équipiers ajoutés à la main, avec horaires */
+  for(const A of Object.values(AJ))for(const e of Object.values((A&&A.add)||{})){
+    if(!e||!e.deb||!e.fin||!e.day)continue;const a=mins(e.deb);let b=mins(e.fin);if(a==null||b==null)continue;if(b<=a)b+=1440;
+    const d0=new Date(e.day+"T00:00:00");const t=d0.getTime()+b*60000;
+    if(now>=t-60000&&now<t+3*3600000){const key=`${e.nom}|${e.day}|${e.fin}`;if(!ACK[key])out.push({key,nom:e.nom,fin:e.fin,t})}
+  }
   for(const back of [0,1]){
     const day=addD(new Date(now),-back),k=ymd(day),P=PL[k];if(!P||!P.shifts)continue;
     for(const s of P.shifts){
       if(isMgr(s.nom,M()))continue;
+      if(AB.has(s.nom+"|"+k+"|"+s.deb+"|"+s.fin))continue;   /* noté absent : pas d'annonce */
       const a=mins(s.deb);let b=mins(s.fin);if(a==null||b==null)continue;if(b<=a)b+=1440;
       const end=new Date(day);end.setHours(0,0,0,0);const t=end.getTime()+b*60000;
       if(now>=t-60000&&now<t+3*3600000){const key=`${s.nom}|${k}|${s.fin}`;if(!ACK[key])out.push({key,nom:s.nom,fin:s.fin,t})}
@@ -1231,6 +1317,7 @@ function attach(c,rid,role){
   C=c;RID=rid;ROLE=role;
   const S=serviceNow();curDay=S.day;curSvc=S.svc;
   subPlanning(curDay);subPlanning(new Date());subFF();
+  unsub.push(C.live(RID,"equipiers").listen(x=>{Object.assign(ROSTER,(x&&x.n)||{});}));
   for(const d of [new Date(),addD(new Date(),-1)]){const k=ymd(d);C.live(RID,"depointe_"+k).listen(x=>{Object.assign(ACK,x.acks||{});tickDep(true)})}
   const root=$("ffRoot");
   root.addEventListener("pointerdown",onDown);
@@ -2763,7 +2850,7 @@ return {QRCode:R("index"),L:R("QRErrorCorrectLevel")};})();
 <script>
 {
 const $=id=>document.getElementById(id);
-const VERSION="2026.12.10-0854";
+const VERSION="2026.12.10-1246";
 window.CLOUD_READY=window.CLOUD?Promise.resolve(window.CLOUD):new Promise(r=>{window.__cloudRes=r});
 const cloudCfg=()=>(ld("optima-cfg-v1",{})||{}).cloud||null;
 const KC="optima-cfg-v1",KS="optima-sess-v1",KQ="optima-queue-v1",DAY=864e5;
